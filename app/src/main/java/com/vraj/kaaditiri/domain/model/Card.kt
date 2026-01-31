@@ -1,8 +1,11 @@
 package com.vraj.kaaditiri.domain.model
 
+import java.util.UUID
+
 data class Card(
     val suit: Suit,
-    val rank: Rank
+    val rank: Rank,
+    val uniqueId: String = UUID.randomUUID().toString()
 ) {
 
     fun points(): Int = when {

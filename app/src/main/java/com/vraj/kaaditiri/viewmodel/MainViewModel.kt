@@ -38,6 +38,8 @@ class MainViewModel @Inject constructor(
     private val _selectedCard = MutableStateFlow<Card?>(null)
     var selectedCard = _selectedCard.asStateFlow()
 
+    var isPlayingCard = false
+
     fun onUsernameChange(newName: String) {
         if (newName.length <= 15)
             _username.value = newName
@@ -176,6 +178,9 @@ class MainViewModel @Inject constructor(
             !isValidMove(card) ->
                 showToast(AppToast.StringResource(R.string.txt_you_must_follow_suit))
 
+            // If playing card in progress then return
+            isPlayingCard -> return
+
             // Playing stage, your turn, card selected, valid move, so play the card
             else -> {
                 playCard(card)
@@ -245,6 +250,7 @@ class MainViewModel @Inject constructor(
         } + playedCardDto
 
         viewModelScope.launch {
+            isPlayingCard = true
             val allHands = currentState.playingCards.toMutableMap()
             allHands[currentUser] = newHand
             setPlayerHands(currentRoomCode, allHands)
@@ -275,6 +281,7 @@ class MainViewModel @Inject constructor(
                 val nextPlayer = currentState.participants[nextIndex]
                 updateTurn(currentRoomCode, nextPlayer)
             }
+            isPlayingCard = false
         }
     }
 
