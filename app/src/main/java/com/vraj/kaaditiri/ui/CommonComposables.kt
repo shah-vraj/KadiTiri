@@ -1,0 +1,26 @@
+package com.vraj.kaaditiri.ui
+
+import android.widget.Toast
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.vraj.kaaditiri.util.AppToast
+import com.vraj.kaaditiri.viewmodel.BaseViewModel
+
+@Composable
+fun HandleToast(viewModel: BaseViewModel, length: Int = Toast.LENGTH_SHORT) {
+    val context = LocalContext.current
+    val appToast by viewModel.toastMessage.collectAsState()
+
+    when (val toast = appToast) {
+        is AppToast.StringResource ->
+            Toast.makeText(context, stringResource(toast.id), length).show()
+
+        is AppToast.Message ->
+            Toast.makeText(context, toast.message, length).show()
+
+        is AppToast.Nothing -> {}
+    }.also { viewModel.onToastMessageShown() }
+}

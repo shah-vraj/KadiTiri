@@ -1,0 +1,305 @@
+package com.vraj.kaaditiri.viewmodel
+
+import androidx.lifecycle.viewModelScope
+import com.vraj.kaaditiri.R
+import com.vraj.kaaditiri.data.DeckGenerator
+import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_CARDS_IN_ONE_DECK
+import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_POINTS_IN_ONE_DECK
+import com.vraj.kaaditiri.data.models.PlayedCardDto
+import com.vraj.kaaditiri.data.models.RoomDto
+import com.vraj.kaaditiri.domain.model.Card
+import com.vraj.kaaditiri.domain.model.Suit
+import com.vraj.kaaditiri.domain.repository.GameRepository
+import com.vraj.kaaditiri.ui.model.GameUiState
+import com.vraj.kaaditiri.util.AppToast
+import com.vraj.kaaditiri.util.CardSerializer
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class MainViewModel @Inject constructor(
+    private val repository: GameRepository
+) : BaseViewModel() {
+
+    private val _uiState = MutableStateFlow(GameUiState())
+    val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
+
+    private val _username = MutableStateFlow("")
+    val username = _username.asStateFlow()
+
+    private val _roomCode = MutableStateFlow("")
+    val roomCode = _roomCode.asStateFlow()
+
+    fun onUsernameChange(newName: String) {
+        if (newName.length <= 15)
+            _username.value = newName
+    }
+
+    fun onRoomCodeChange(code: String) {
+        _roomCode.value = code.filter { !it.isWhitespace() }.uppercase()
+    }
+
+    fun createRoom() {
+        val host = username.value.trim()
+        if (host.isBlank()) {
+            showToast(AppToast.StringResource(R.string.error_create_room))
+            return
+        }
+
+        viewModelScope.launch {
+            runCatching { _roomCode.value = repository.createRoom(host).trim() }
+                .onSuccess { connectToRoom(_roomCode.value) }
+                .onFailure { showToast(AppToast.Message(it.message.orEmpty())) }
+        }
+    }
+
+    fun joinRoom() {
+        val code = roomCode.value.trim()
+        val user = username.value.trim()
+        if (code.isBlank() || user.isBlank()) {
+            showToast(AppToast.StringResource(R.string.error_join_room))
+            return
+        }
+
+        viewModelScope.launch {
+            runCatching { repository.joinRoom(code, user) }
+                .onSuccess { connectToRoom(code) }
+                .onFailure { showToast(AppToast.Message(it.message.orEmpty())) }
+        }
+    }
+
+    fun leaveRoom() {
+        val code = roomCode.value.trim()
+        val user = username.value.trim()
+        viewModelScope.launch {
+            runCatching { repository.leaveRoom(code, user).also { exitGame() } }
+                .onFailure { showToast(AppToast.Message(it.message.orEmpty())) }
+        }
+    }
+
+    fun exitGame() {
+        _roomCode.value = ""
+        _uiState.value = GameUiState()
+    }
+
+    fun startGame() {
+        val currentRoomCode = roomCode.value.trim()
+        val currentParticipants = _uiState.value.participants
+        if (currentRoomCode.isBlank()) {
+            showToast(AppToast.StringResource(R.string.txt_room_code_is_empty))
+            return
+        }
+
+        viewModelScope.launch {
+            val shuffledParticipants = currentParticipants.shuffled()
+            repository.updateParticipants(currentRoomCode, shuffledParticipants)
+            val deck = DeckGenerator.generateDeck(shuffledParticipants.size)
+            setPlayerHands(
+                currentRoomCode,
+                distributeCards(deck, shuffledParticipants)
+            )
+
+            // Calculate initial bid from the deck size
+            // Initial bid will be half amount of total points from all decks
+            val initialBid = ((((deck.size - 1) / TOTAL_CARDS_IN_ONE_DECK) + 1)
+                    * TOTAL_POINTS_IN_ONE_DECK) / 2
+            repository.initializeBidding(currentRoomCode, shuffledParticipants, initialBid)
+        }
+    }
+
+    fun placeBid(amount: Int) {
+        val currentState = _uiState.value
+        val currentRoomCode = currentState.roomCode
+        val currentUser = _username.value
+
+        val activeBidders = currentState.activeBidders
+        val nextPlayer = getNextBidder(activeBidders, currentUser)
+
+        viewModelScope.launch {
+            repository.placeBid(currentRoomCode, currentUser, amount, nextPlayer)
+        }
+    }
+
+    fun passBid() {
+        val currentState = _uiState.value
+        val currentRoomCode = currentState.roomCode
+        val currentUser = _username.value
+
+        val activeBidders = currentState.activeBidders
+        val remainingBidders = activeBidders - currentUser
+
+        viewModelScope.launch {
+            if (remainingBidders.size == 1) {
+                val winner = remainingBidders.first()
+                if (currentState.bidWinner == null) {
+                    repository.placeBid(currentRoomCode, winner, currentState.currentBid, winner)
+                }
+                repository.updateTurn(currentRoomCode, winner)
+                repository.updateState(currentRoomCode, RoomDto.State.TRUMP_SELECTION.name)
+            } else {
+                val nextPlayer = getNextBidder(activeBidders, currentUser)
+                repository.passBid(currentRoomCode, currentUser, nextPlayer)
+            }
+        }
+    }
+
+    private fun getNextBidder(participants: List<String>, current: String?): String {
+        if (participants.isEmpty()) return ""
+        val idx = participants.indexOf(current)
+        if (idx == -1) return participants.first()
+        return participants[(idx + 1) % participants.size]
+    }
+
+    fun setTrumpSuitAndPlayer(roomCode: String, suit: Suit, friends: List<String>) {
+        viewModelScope.launch {
+            repository.setTrumpAndFriends(roomCode, suit, friends)
+            updateTurn(roomCode, uiState.value.bidWinner.orEmpty())
+        }
+    }
+
+    fun isValidMove(card: Card, state: GameUiState): Boolean {
+        if (state.currentGame.isEmpty())
+            return true
+        val leadSuit = state.currentGame.first().suit
+        val playerHand = state.playingCards[state.turn] ?: return false
+        if (playerHand.any { it.suit == leadSuit })
+            return card.suit == leadSuit
+        return true
+    }
+
+    fun playCard(card: Card) {
+        val currentState = _uiState.value
+        val currentRoomCode = currentState.roomCode.trim()
+        val currentUser = _username.value
+
+        if (currentState.turn != currentUser)
+            return
+
+        val currentHand = currentState.playingCards[currentUser] ?: return
+        val newHand = currentHand - card
+        val playedCardDto = PlayedCardDto(player = currentUser, card = CardSerializer.toJson(card))
+
+        val newTable = currentState.currentGameWithPlayer.map { (player, pCard) ->
+            PlayedCardDto(player, CardSerializer.toJson(pCard))
+        } + playedCardDto
+
+        viewModelScope.launch {
+            val allHands = currentState.playingCards.toMutableMap()
+            allHands[currentUser] = newHand
+            setPlayerHands(currentRoomCode, allHands)
+            setCurrentGameCards(currentRoomCode, newTable)
+
+            if (newTable.size == currentState.participants.size) {
+                delay(3000)
+                val winner = determineWinner(
+                    newTable.map { it.toPlayedCard() },
+                    currentState.trumpSuit
+                )
+                setRoundWinner(currentRoomCode, winner)
+                delay(3000)
+                setRoundWinner(currentRoomCode, null)
+
+                val cardsOnTable = newTable.map { it.toPlayedCard().second }
+                repository.addWinningCards(currentRoomCode, winner, cardsOnTable)
+
+                setCurrentGameCards(currentRoomCode, emptyList())
+
+                if (newHand.isEmpty())
+                    updateState(currentRoomCode, RoomDto.State.RESULT.name)
+                else
+                    updateTurn(currentRoomCode, winner)
+            } else {
+                val currentIndex = currentState.participants.indexOf(currentUser)
+                val nextIndex = (currentIndex + 1) % currentState.participants.size
+                val nextPlayer = currentState.participants[nextIndex]
+                updateTurn(currentRoomCode, nextPlayer)
+            }
+        }
+    }
+
+    fun calculateScores(winningCards: Map<String, List<Card>>): Map<String, Int> =
+        winningCards.mapValues { (_, cards) ->
+            cards.sumOf { it.points() }
+        }
+
+    private fun connectToRoom(roomCode: String) {
+        repository.observeRoom(roomCode) { dto ->
+            _uiState.value = dto.toUiState(roomCode)
+            if (dto.state == RoomDto.State.NOT_READY.name)
+                updateState(roomCode, RoomDto.State.WAITING.name)
+        }
+    }
+
+    private fun distributeCards(
+        deck: List<Card>,
+        participants: List<String>
+    ): Map<String, List<Card>> = buildMap {
+        val cardsPerPlayer = deck.size / participants.size
+        participants.forEachIndexed { index, player ->
+            val start = index * cardsPerPlayer
+            val end = start + cardsPerPlayer
+            this[player] = deck.subList(start, end)
+                .sortedWith(compareBy({ it.suit }, { it.rank.value }))
+        }
+    }
+
+    private fun determineWinner(
+        playedCards: List<Pair<String, Card>>,
+        trumpSuitName: String?
+    ): String {
+        if (playedCards.isEmpty() || trumpSuitName == null)
+            return ""
+
+        val trumpSuit = Suit.valueOf(trumpSuitName)
+        val leadSuit = playedCards.first().second.suit
+
+        var potentialWinningCards = playedCards.filter { it.second.suit == trumpSuit }
+        if (potentialWinningCards.isEmpty()) {
+            potentialWinningCards = playedCards.filter { it.second.suit == leadSuit }
+        }
+
+        if (potentialWinningCards.isEmpty()) return ""
+
+        val maxRankValue = potentialWinningCards.maxOf { it.second.rank.value }
+        val highestCards = potentialWinningCards.filter { it.second.rank.value == maxRankValue }
+
+        return highestCards.last().first
+    }
+
+    //region Repository functions
+    private fun updateTurn(roomCode: String, username: String) {
+        viewModelScope.launch {
+            repository.updateTurn(roomCode.trim(), username)
+        }
+    }
+
+    private fun updateState(roomCode: String, state: String) {
+        viewModelScope.launch {
+            repository.updateState(roomCode.trim(), state)
+        }
+    }
+
+    private fun setPlayerHands(roomCode: String, hands: Map<String, List<Card>>) {
+        viewModelScope.launch {
+            repository.setPlayerHands(roomCode, hands)
+        }
+    }
+
+    private fun setCurrentGameCards(roomCode: String, cards: List<PlayedCardDto>) {
+        viewModelScope.launch {
+            repository.setCurrentGameCards(roomCode.trim(), cards)
+        }
+    }
+
+    private fun setRoundWinner(roomCode: String, winner: String?) {
+        viewModelScope.launch {
+            repository.setRoundWinner(roomCode.trim(), winner)
+        }
+    }
+    //endregion
+}

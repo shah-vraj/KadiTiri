@@ -1,0 +1,22 @@
+package com.vraj.kaaditiri.ui.model
+
+import com.vraj.kaaditiri.data.models.RoomDto
+import com.vraj.kaaditiri.domain.model.Card
+
+data class GameUiState(
+    val roomCode: String = "",
+    val host: String = "",
+    val participants: List<String> = emptyList(),
+    val state: String = RoomDto.State.NOT_READY.name,
+    val trumpSuit: String? = null,
+    val turn: String? = null,
+    val playingCards: Map<String, List<Card>> = emptyMap(),
+    val currentGame: List<Card> = emptyList(),
+    val currentGameWithPlayer: List<Pair<String, Card>> = emptyList(),
+    val winningCards: Map<String, List<Card>> = emptyMap(),
+    val currentBid: Int = 0,
+    val bidWinner: String? = null,
+    val activeBidders: List<String> = emptyList(),
+    val friendCards: List<String> = emptyList(),
+    val roundWinner: String? = null
+)

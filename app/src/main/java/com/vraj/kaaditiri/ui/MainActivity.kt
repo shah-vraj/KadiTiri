@@ -1,0 +1,113 @@
+package com.vraj.kaaditiri.ui
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.vraj.kaaditiri.data.models.RoomDto
+import com.vraj.kaaditiri.ui.game.GameScreen
+import com.vraj.kaaditiri.ui.theme.KadiTiriTheme
+import com.vraj.kaaditiri.util.HomeScreen
+import com.vraj.kaaditiri.util.ResultsScreen
+import com.vraj.kaaditiri.util.WaitingScreen
+import com.vraj.kaaditiri.viewmodel.MainViewModel
+import dagger.hilt.android.AndroidEntryPoint
+import com.vraj.kaaditiri.util.GameScreen as GameScreenRoute
+
+@AndroidEntryPoint
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            KadiTiriTheme {
+                val navHostController = rememberNavController()
+                val viewModel: MainViewModel = hiltViewModel()
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.primary)
+                        .padding(15.dp)
+                ) {
+                    MainScreens(
+                        navHostController = navHostController,
+                        viewModel = viewModel,
+                        modifier = Modifier.padding(bottom = 40.dp)
+                    )
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun MainScreens(
+        navHostController: NavHostController,
+        viewModel: MainViewModel,
+        modifier: Modifier = Modifier
+    ) {
+        val uiState by viewModel.uiState.collectAsState()
+        val roomCode by viewModel.roomCode.collectAsState()
+
+        LaunchedEffect(uiState.state, roomCode) {
+            if (roomCode.isBlank()) {
+                if (navHostController.currentDestination?.route != HomeScreen::class.qualifiedName)
+                    navHostController.navigate(HomeScreen) { popUpTo(0) }
+                return@LaunchedEffect
+            }
+            when (uiState.state) {
+                RoomDto.State.WAITING.name ->
+                    if (navHostController.currentDestination?.route != WaitingScreen::class.qualifiedName)
+                        navHostController.navigate(WaitingScreen) { popUpTo(HomeScreen) }
+
+                RoomDto.State.BIDDING.name,
+                RoomDto.State.TRUMP_SELECTION.name,
+                RoomDto.State.PLAYING.name ->
+                    if (navHostController.currentDestination?.route != GameScreenRoute::class.qualifiedName)
+                        navHostController.navigate(GameScreenRoute) { popUpTo(HomeScreen) }
+
+                RoomDto.State.RESULT.name ->
+                    if (navHostController.currentDestination?.route != ResultsScreen::class.qualifiedName)
+                        navHostController.navigate(ResultsScreen)
+            }
+        }
+
+        NavHost(
+            navController = navHostController,
+            startDestination = HomeScreen,
+            modifier = modifier
+        ) {
+            composable<HomeScreen> {
+                com.vraj.kaaditiri.ui.home.HomeScreen(viewModel)
+            }
+
+            composable<WaitingScreen> {
+                com.vraj.kaaditiri.ui.waiting.WaitingScreen(viewModel)
+            }
+
+            composable<GameScreenRoute> {
+                GameScreen(viewModel)
+            }
+
+            composable<ResultsScreen> {
+                ResultsScreen(viewModel)
+            }
+        }
+    }
+}

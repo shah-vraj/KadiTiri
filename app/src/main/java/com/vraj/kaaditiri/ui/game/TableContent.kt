@@ -1,0 +1,179 @@
+package com.vraj.kaaditiri.ui.game
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.vraj.kaaditiri.R
+import com.vraj.kaaditiri.ui.model.GameUiState
+import com.vraj.kaaditiri.ui.theme.TableBackgroundColor
+import com.vraj.kaaditiri.ui.theme.TableBorderColor
+import kotlinx.coroutines.launch
+import com.vraj.kaaditiri.domain.model.Card as GameCard
+
+@Composable
+fun TableContent(
+    uiState: GameUiState,
+    isMyTurn: Boolean,
+    nextPlayer: String
+) {
+    val playedCards = uiState.currentGameWithPlayer
+    val lazyListState = rememberLazyListState()
+
+    LaunchedEffect(playedCards.size) {
+        if (playedCards.isNotEmpty())
+            launch { lazyListState.animateScrollToItem(playedCards.size - 1) }
+    }
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = if (isMyTurn) stringResource(R.string.txt_your_turn) else stringResource(R.string.txt_players_turn, uiState.turn.orEmpty()),
+            style = MaterialTheme.typography.headlineMedium,
+            color = if (isMyTurn) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onPrimary,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(top = 16.dp, start = 16.dp, end = 16.dp)
+        )
+        Text(
+            text = "Next: $nextPlayer",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f),
+            modifier = Modifier.padding(bottom = 16.dp)
+        )
+
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(16.dp)
+                .background(TableBackgroundColor, RoundedCornerShape(16.dp))
+                .border(2.dp, TableBorderColor, RoundedCornerShape(16.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            if (uiState.currentGame.isEmpty()) {
+                Text(
+                    stringResource(R.string.txt_table_empty),
+                    color = Color.White.copy(alpha = 0.5f),
+                    style = MaterialTheme.typography.titleMedium
+                )
+            } else {
+                LazyRow(
+                    state = lazyListState,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 24.dp)
+                ) {
+                    items(playedCards) { (player, card) ->
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            PlayingCard(card = card, onClick = {})
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = player,
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun PlayingCard(
+    card: GameCard,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = modifier
+            .width(90.dp)
+            .height(130.dp)
+            .clickable(onClick = onClick)
+            .border(1.dp, Color.LightGray, RoundedCornerShape(8.dp)),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+        shape = RoundedCornerShape(8.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(6.dp)
+        ) {
+            Column(
+                modifier = Modifier.align(Alignment.TopStart),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = card.rank.shortName(),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = card.suit.color(),
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = card.suit.symbol(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = card.suit.color()
+                )
+            }
+
+            Text(
+                text = card.suit.symbol(),
+                style = MaterialTheme.typography.displayLarge,
+                color = card.suit.color(),
+                modifier = Modifier.align(Alignment.Center),
+                fontSize = 48.sp
+            )
+
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .rotate(180f),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = card.rank.shortName(),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = card.suit.color(),
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = card.suit.symbol(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = card.suit.color()
+                )
+            }
+        }
+    }
+}
