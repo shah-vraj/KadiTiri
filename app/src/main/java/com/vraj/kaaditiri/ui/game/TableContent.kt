@@ -114,13 +114,13 @@ fun TableContent(
 fun PlayingCard(
     card: GameCard,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit
+    onClick: (GameCard) -> Unit
 ) {
     Card(
         modifier = modifier
             .width(90.dp)
             .height(130.dp)
-            .clickable(onClick = onClick)
+            .clickable(onClick = { onClick(card) })
             .border(1.dp, Color.LightGray, RoundedCornerShape(8.dp)),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),

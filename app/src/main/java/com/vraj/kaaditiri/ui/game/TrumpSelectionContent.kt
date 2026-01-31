@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -36,13 +35,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vraj.kaaditiri.R
+import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_CARDS_IN_ONE_DECK
+import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_POINTS_IN_ONE_DECK
 import com.vraj.kaaditiri.domain.model.Rank
 import com.vraj.kaaditiri.domain.model.Suit
+import com.vraj.kaaditiri.ui.base.BaseButton
 import com.vraj.kaaditiri.ui.model.GameUiState
+import kotlin.math.floor
 
 @Composable
 fun TrumpSelectionContent(
@@ -51,11 +56,15 @@ fun TrumpSelectionContent(
     onConfirm: (Suit, List<String>) -> Unit
 ) {
     val isCurrentUserBidWinner = uiState.bidWinner == currentUser
+    var selectedSuit by remember { mutableStateOf(Suit.HEARTS) }
 
     if (!isCurrentUserBidWinner) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = "Waiting for ${uiState.bidWinner} to select trump and friends...",
+                text = stringResource(
+                    R.string.txt_waiting_for_to_select_trump_and_friends,
+                    uiState.bidWinner ?: "bidWinner"
+                ),
                 color = MaterialTheme.colorScheme.onPrimary,
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center
@@ -64,25 +73,19 @@ fun TrumpSelectionContent(
         return
     }
 
-    var selectedSuit by remember { mutableStateOf(Suit.HEARTS) }
-
     // Determine friend count logic
-    // 2 decks if participants >= 5
-    // If 1 deck: 1 friend.
-    // If 2 decks:
-    //    Bid < 320 -> 2 friends
-    //    Bid >= 320 -> 3 friends
-    val isDoubleDeck = uiState.participants.size >= 5
-    val friendsCount = if (!isDoubleDeck) {
-        1
-    } else {
-        if (uiState.currentBid >= 320) 3 else 2
-    }
+    val totalPlayers = uiState.participants.size
+    val baseFriends = floor(totalPlayers / 2.0).toInt() - 1
+
+    // Bonus Friend Threshold
+    val deckCount = ((uiState.playingCards.values.flatten().size - 1) / TOTAL_CARDS_IN_ONE_DECK) + 1
+    val highBidThreshold = ((deckCount * TOTAL_POINTS_IN_ONE_DECK) * 0.70).toInt()
+    val bonusFriends = if (uiState.currentBid >= highBidThreshold) 1 else 0
+    val friendsCount = (baseFriends + bonusFriends).coerceAtMost(totalPlayers - 1)
 
     // State for friends selection
-    // List of Triple(Suit, Rank, InstanceIndex 1 or 2)
     val friends = remember {
-        mutableStateOf(List(friendsCount) { Triple(Suit.SPADES, Rank.KING, 1) })
+        mutableStateOf(List(friendsCount) { Triple(Suit.SPADES, Rank.ACE, 1) })
     }
 
     Column(
@@ -94,35 +97,21 @@ fun TrumpSelectionContent(
             .padding(16.dp)
     ) {
         Text(
-            text = "Select Trump Suit",
+            text = stringResource(R.string.txt_select_trump_suit),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
         )
 
         // Suit Selection
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(vertical = 8.dp)
-        ) {
-            items(Suit.entries) { suit ->
-                val isSelected = selectedSuit == suit
-                Card(
-                    onClick = { selectedSuit = suit },
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
-                    ),
-                    modifier = Modifier.size(60.dp, 80.dp)
-                ) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(suit.symbol(), fontSize = 24.sp, color = suit.color())
-                    }
-                }
-            }
-        }
+        SuitSelection(
+            selectedSuit = selectedSuit,
+            onSelectSuit = { selectedSuit = it }
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
+
         Text(
-            text = "Select Friends ($friendsCount)",
+            text = stringResource(R.string.txt_select_friends, friendsCount),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
         )
@@ -132,27 +121,27 @@ fun TrumpSelectionContent(
             FriendSelector(
                 index = index,
                 selection = selection,
-                isDoubleDeck = isDoubleDeck,
+                deckCount = deckCount,
                 onUpdate = { newSelection ->
                     val newList = friends.value.toMutableList()
                     newList[index] = newSelection
                     friends.value = newList
                 }
             )
+
             Spacer(modifier = Modifier.height(8.dp))
         }
 
         Spacer(modifier = Modifier.height(24.dp))
-        Button(
-            onClick = {
-                val formattedFriends = friends.value.map { (s, r, i) ->
-                    "${s.name}:${r.name}:$i"
-                }
-                onConfirm(selectedSuit, formattedFriends)
-            },
-            modifier = Modifier.fillMaxWidth()
+
+        BaseButton(
+            text = stringResource(R.string.txt_start_game),
+            backgroundColor = MaterialTheme.colorScheme.primary
         ) {
-            Text("Start Game")
+            val formattedFriends = friends.value.map { (s, r, i) ->
+                "${s.symbol()}:${r.value}:${i.toOrdinal()}"
+            }
+            onConfirm(selectedSuit, formattedFriends)
         }
     }
 }
@@ -161,13 +150,9 @@ fun TrumpSelectionContent(
 fun FriendSelector(
     index: Int,
     selection: Triple<Suit, Rank, Int>,
-    isDoubleDeck: Boolean,
+    deckCount: Int,
     onUpdate: (Triple<Suit, Rank, Int>) -> Unit
 ) {
-    var suitExpanded by remember { mutableStateOf(false) }
-    var rankExpanded by remember { mutableStateOf(false) }
-    var instanceExpanded by remember { mutableStateOf(false) }
-
     val (suit, rank, instance) = selection
 
     Card(
@@ -175,98 +160,118 @@ fun FriendSelector(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(modifier = Modifier.padding(8.dp)) {
-            Text("Friend ${index + 1}", fontWeight = FontWeight.SemiBold)
+            Text(
+                text = stringResource(R.string.txt_friend_nth, index + 1),
+                fontWeight = FontWeight.SemiBold
+            )
+
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                // Suit Dropdown
-                Box {
-                    OutlinedButton(onClick = { suitExpanded = true }) {
-                        Text(
-                            text = "${suit.symbol()} ${suit.name}",
-                            style = MaterialTheme.typography.labelSmall
-                        )
-                        Icon(Icons.Default.ArrowDropDown, null)
-                    }
-                    DropdownMenu(
-                        expanded = suitExpanded,
-                        onDismissRequest = { suitExpanded = false }) {
-                        Suit.entries.forEach { s ->
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        text = "${s.symbol()} ${s.name}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onPrimary
-                                    )
-                                },
-                                onClick = {
-                                    onUpdate(selection.copy(first = s))
-                                    suitExpanded = false
-                                }
-                            )
-                        }
-                    }
-                }
+                DropdownSelector(
+                    items = Suit.entries,
+                    selectedItem = suit,
+                    onItemSelected = { onUpdate(selection.copy(first = it)) },
+                    itemLabel = { "${it.symbol()} ${it.name}" }
+                )
 
-                // Rank Dropdown
-                Box {
-                    OutlinedButton(onClick = { rankExpanded = true }) {
-                        Text(
-                            text = rank.shortName(),
-                            style = MaterialTheme.typography.labelSmall
-                        )
-                        Icon(Icons.Default.ArrowDropDown, null)
-                    }
-                    DropdownMenu(
-                        expanded = rankExpanded,
-                        onDismissRequest = { rankExpanded = false }) {
-                        Rank.entries.forEach { r ->
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        text = r.name,
-                                        style = MaterialTheme.typography.labelSmall,
-                                    )
-                                },
-                                onClick = {
-                                    onUpdate(selection.copy(second = r))
-                                    rankExpanded = false
-                                }
-                            )
-                        }
-                    }
-                }
+                DropdownSelector(
+                    items = Rank.entries,
+                    selectedItem = rank,
+                    onItemSelected = { onUpdate(selection.copy(second = it)) },
+                    itemLabel = { it.shortName() }
+                )
 
-                // Instance Dropdown (if double deck)
-                if (isDoubleDeck) {
-                    Box {
-                        OutlinedButton(onClick = { instanceExpanded = true }) {
-                            Text(
-                                text = if (instance == 1) "1st" else "2nd",
-                                style = MaterialTheme.typography.labelSmall
-                            )
-                            Icon(Icons.Default.ArrowDropDown, null)
-                        }
-                        DropdownMenu(
-                            expanded = instanceExpanded,
-                            onDismissRequest = { instanceExpanded = false }) {
-                            listOf(1, 2).forEach { i ->
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            text = if (i == 1) "1st" else "2nd",
-                                            style = MaterialTheme.typography.labelSmall,
-                                        )
-                                    },
-                                    onClick = {
-                                        onUpdate(selection.copy(third = i))
-                                        instanceExpanded = false
-                                    }
-                                )
-                            }
-                        }
-                    }
+                if (deckCount > 1) {
+                    DropdownSelector(
+                        items = (1..deckCount).toList(),
+                        selectedItem = instance,
+                        onItemSelected = { onUpdate(selection.copy(third = it)) },
+                        itemLabel = { it.toOrdinal() }
+                    )
                 }
             }
         }
     }
+}
+
+@Composable
+private fun SuitSelection(
+    selectedSuit: Suit,
+    onSelectSuit: (Suit) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(vertical = 8.dp),
+        modifier = modifier
+    ) {
+        items(Suit.entries) { suit ->
+            Card(
+                onClick = { onSelectSuit(suit) },
+                colors = CardDefaults.cardColors(
+                    containerColor = if (selectedSuit == suit)
+                        MaterialTheme.colorScheme.primary
+                    else Color.Transparent
+                ),
+                modifier = Modifier.size(60.dp, 80.dp)
+            ) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = suit.symbol(),
+                        fontSize = 24.sp,
+                        color = suit.color()
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun <T> DropdownSelector(
+    items: List<T>,
+    selectedItem: T,
+    onItemSelected: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    itemLabel: (T) -> String = { it.toString() }
+) {
+    var isExpanded by remember { mutableStateOf(false) }
+
+    Box(modifier = modifier) {
+        OutlinedButton(onClick = { isExpanded = true }) {
+            Text(
+                text = itemLabel(selectedItem),
+                style = MaterialTheme.typography.labelSmall
+            )
+            Icon(Icons.Default.ArrowDropDown, null)
+        }
+        DropdownMenu(
+            expanded = isExpanded,
+            onDismissRequest = { isExpanded = false }
+        ) {
+            items.forEach { item ->
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = itemLabel(item),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    },
+                    onClick = {
+                        onItemSelected(item)
+                        isExpanded = false
+                    }
+                )
+            }
+        }
+    }
+}
+
+// Helper to get ordinal string (1st, 2nd, 3rd, 4th, etc.)
+private fun Int.toOrdinal(): String = when {
+    this % 100 in 11..13 -> "${this}th"
+    this % 10 == 1 -> "${this}st"
+    this % 10 == 2 -> "${this}nd"
+    this % 10 == 3 -> "${this}rd"
+    else -> "${this}th"
 }
