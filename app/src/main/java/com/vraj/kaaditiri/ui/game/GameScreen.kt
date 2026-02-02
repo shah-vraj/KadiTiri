@@ -130,6 +130,11 @@ private fun GameScreenTopBar(uiState: GameUiState, modifier: Modifier = Modifier
 
             if (uiState.state != RoomDto.State.BIDDING.name) {
                 Text(
+                    text = stringResource(R.string.txt_highest_bidder, uiState.bidWinner ?: ""),
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
                     text = "Current Bid: ${uiState.currentBid}",
                     color = MaterialTheme.colorScheme.tertiary,
                     fontWeight = FontWeight.Bold

@@ -26,6 +26,7 @@
     <string name="lbl_card_lift">card_lift</string>
     <string name="txt_winner">Winner!</string>
     <string name="txt_player_won_this_round">%1$s won this round!</string>
+    <string name="txt_highest_bidder">Bidder: %1$s</string>
     <string name="txt_select_trump_suit">Select Trump Suit</string>
     <string name="txt_select_first_player">Select First Player</string>
     <string name="txt_start_round">Start Round</string>
