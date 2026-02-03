@@ -19,3 +19,6 @@ local.properties
 
 # firebase
 app/google-services.json
+
+# release
+app/release
