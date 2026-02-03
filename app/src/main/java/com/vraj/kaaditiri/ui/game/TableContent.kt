@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -35,21 +35,42 @@ import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.ui.model.GameUiState
 import com.vraj.kaaditiri.ui.theme.TableBackgroundColor
 import com.vraj.kaaditiri.ui.theme.TableBorderColor
-import kotlinx.coroutines.launch
 import com.vraj.kaaditiri.domain.model.Card as GameCard
 
 @Composable
 fun TableContent(
     uiState: GameUiState,
-    isMyTurn: Boolean,
-    nextPlayer: String
+    isMyTurn: Boolean
 ) {
-    val playedCards = uiState.currentGameWithPlayer
+    val playedCardsMap = uiState.currentGameWithPlayer.toMap()
     val lazyListState = rememberLazyListState()
 
-    LaunchedEffect(playedCards.size) {
-        if (playedCards.isNotEmpty())
-            launch { lazyListState.animateScrollToItem(playedCards.size - 1) }
+    val roundPlayerOrder = remember(uiState.participants, uiState.turn, uiState.currentGameWithPlayer) {
+        val participants = uiState.participants
+        if (participants.isEmpty()) return@remember emptyList()
+
+        val roundStarter = if (uiState.currentGameWithPlayer.isNotEmpty()) {
+            uiState.currentGameWithPlayer.first().first
+        } else {
+            uiState.turn
+        }
+
+        roundStarter?.let { starter ->
+            val startIndex = participants.indexOf(starter)
+            if (startIndex != -1) {
+                participants.slice(startIndex until participants.size) + participants.slice(0 until startIndex)
+            } else {
+                participants
+            }
+        } ?: participants
+    }
+
+    LaunchedEffect(uiState.currentGameWithPlayer.size) {
+        if (uiState.currentGameWithPlayer.isNotEmpty()) {
+            lazyListState.animateScrollToItem(uiState.currentGameWithPlayer.size - 1)
+        } else {
+            lazyListState.scrollToItem(0)
+        }
     }
 
     Column(
@@ -63,12 +84,6 @@ fun TableContent(
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 16.dp, start = 16.dp, end = 16.dp)
         )
-        Text(
-            text = "Next: $nextPlayer",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f),
-            modifier = Modifier.padding(bottom = 16.dp)
-        )
 
         Box(
             modifier = Modifier
@@ -79,7 +94,7 @@ fun TableContent(
                 .border(2.dp, TableBorderColor, RoundedCornerShape(16.dp)),
             contentAlignment = Alignment.Center
         ) {
-            if (uiState.currentGame.isEmpty()) {
+            if (roundPlayerOrder.isEmpty()) {
                 Text(
                     stringResource(R.string.txt_table_empty),
                     color = Color.White.copy(alpha = 0.5f),
@@ -92,10 +107,16 @@ fun TableContent(
                     modifier = Modifier.fillMaxWidth(),
                     contentPadding = PaddingValues(horizontal = 24.dp)
                 ) {
-                    items(playedCards) { (player, card) ->
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            PlayingCard(card = card, onClick = {})
-                            Spacer(Modifier.height(4.dp))
+                    items(roundPlayerOrder) { player ->
+                        val card = playedCardsMap[player]
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            card?.let {
+                                PlayingCard(card = it, onClick = { })
+                            } ?: DummyCard()
+
                             Text(
                                 text = player,
                                 color = MaterialTheme.colorScheme.onPrimary,
@@ -174,6 +195,33 @@ fun PlayingCard(
                     color = card.suit.color()
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun DummyCard(modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier
+            .width(90.dp)
+            .height(130.dp)
+            .border(1.dp, Color.White.copy(alpha = 0.5f), RoundedCornerShape(8.dp)),
+        colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.2f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        shape = RoundedCornerShape(8.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "?",
+                style = MaterialTheme.typography.displayLarge,
+                color = Color.White.copy(alpha = 0.8f),
+                fontSize = 48.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
     }
 }

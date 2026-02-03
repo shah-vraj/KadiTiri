@@ -56,15 +56,6 @@ fun GameScreen(viewModel: MainViewModel) {
         viewModel.calculateScores(uiState.winningCards)[currentUser] ?: 0
     }
 
-    val nextPlayer = remember(uiState.turn, uiState.participants) {
-        val currentIndex = uiState.participants.indexOf(uiState.turn)
-        if (currentIndex != -1) {
-            uiState.participants[(currentIndex + 1) % uiState.participants.size]
-        } else {
-            ""
-        }
-    }
-
     HandleToast(viewModel)
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -90,7 +81,6 @@ fun GameScreen(viewModel: MainViewModel) {
                 currentUser = currentUser,
                 viewModel = viewModel,
                 isMyTurn = isMyTurn,
-                nextPlayer = nextPlayer,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
@@ -189,7 +179,6 @@ private fun CenterContent(
     currentUser: String,
     viewModel: MainViewModel,
     isMyTurn: Boolean,
-    nextPlayer: String,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -217,8 +206,7 @@ private fun CenterContent(
             else -> {
                 TableContent(
                     uiState = uiState,
-                    isMyTurn = isMyTurn,
-                    nextPlayer = nextPlayer
+                    isMyTurn = isMyTurn
                 )
             }
         }
