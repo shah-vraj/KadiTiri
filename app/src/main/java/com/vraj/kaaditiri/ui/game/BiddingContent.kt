@@ -5,9 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -43,8 +41,8 @@ fun BiddingContent(
     var customBid by remember { mutableStateOf("") }
     var bidError by remember { mutableStateOf<String?>(null) }
     val maxBid = (
-        ((uiState.playingCards.values.flatten().size - 1) / TOTAL_CARDS_IN_ONE_DECK) + 1
-    ) * TOTAL_POINTS_IN_ONE_DECK
+            ((uiState.playingCards.values.flatten().size - 1) / TOTAL_CARDS_IN_ONE_DECK) + 1
+            ) * TOTAL_POINTS_IN_ONE_DECK
     val isStillBidding = uiState.activeBidders.contains(currentUser)
 
     Column(
@@ -53,7 +51,8 @@ fun BiddingContent(
             .padding(16.dp)
             .background(MaterialTheme.colorScheme.background, RoundedCornerShape(16.dp))
             .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
             text = stringResource(R.string.txt_bidding_phase),
@@ -61,25 +60,93 @@ fun BiddingContent(
             fontWeight = FontWeight.Bold
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        BidInfo(
+            currentBid = currentBid,
+            bidWinner = uiState.bidWinner ?: "None",
+            modifier = Modifier.fillMaxWidth()
+        )
 
+        BidInputBlock(
+            isStillBidding = isStillBidding,
+            customBid = customBid,
+            onCustomBidChange = { customBid = it },
+            maxBid = maxBid,
+            bidError = bidError,
+            onBidErrorChange = { bidError = it },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp)
+        )
+
+        if (isStillBidding) {
+            BidButtonsBlock(
+                currentUser = currentUser,
+                bidWinner = uiState.bidWinner.orEmpty(),
+                currentBid = currentBid,
+                customBid = customBid,
+                maxBid = maxBid,
+                onCustomBidChange = { customBid = it },
+                onBidErrorChange = { bidError = it },
+                onBid = onBid,
+                onPass = onPass,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 5.dp)
+            )
+        }
+
+        Text(text = stringResource(R.string.txt_waiting_for_players_to_bid))
+
+        if (isStillBidding) {
+            FriendInfo(
+                baseFriends = uiState.baseFriends,
+                bonusFriendThreshold = uiState.bonusFriendThreshold,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Composable
+private fun BidInfo(
+    currentBid: Int,
+    bidWinner: String,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+    ) {
         Text(
             text = stringResource(R.string.txt_current_bid, currentBid),
             style = MaterialTheme.typography.titleLarge
         )
 
         Text(
-            text = stringResource(R.string.txt_bidder, uiState.bidWinner ?: "None"),
+            text = stringResource(R.string.txt_bidder, bidWinner),
             style = MaterialTheme.typography.bodyMedium
         )
+    }
+}
 
-        Spacer(modifier = Modifier.height(24.dp))
-
+@Composable
+private fun BidInputBlock(
+    isStillBidding: Boolean,
+    customBid: String,
+    onCustomBidChange: (String) -> Unit,
+    maxBid: Int,
+    bidError: String?,
+    onBidErrorChange: (String?) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+    ) {
         if (!isStillBidding) {
             Text(
                 text = stringResource(R.string.txt_you_have_passed_for_this_round),
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
                 modifier = Modifier.padding(vertical = 16.dp),
                 textAlign = TextAlign.Center
             )
@@ -89,8 +156,8 @@ fun BiddingContent(
         BaseTextField(
             text = customBid,
             onValueChanged = {
-                customBid = it
-                bidError = null
+                onCustomBidChange(it)
+                onBidErrorChange(null)
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             placeholder = stringResource(R.string.txt_your_bid_max, maxBid),
@@ -113,55 +180,95 @@ fun BiddingContent(
                 modifier = Modifier.padding(top = 4.dp)
             )
         }
+    }
+}
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Row(
-            horizontalArrangement = Arrangement.SpaceAround,
-            modifier = Modifier.fillMaxWidth()
+@Composable
+private fun BidButtonsBlock(
+    currentUser: String,
+    bidWinner: String,
+    currentBid: Int,
+    customBid: String,
+    maxBid: Int,
+    onCustomBidChange: (String) -> Unit,
+    onBidErrorChange: (String?) -> Unit,
+    onBid: (Int) -> Unit,
+    onPass: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(15.dp),
+        modifier = modifier
+    ) {
+        BaseButton(
+            text = stringResource(R.string.txt_place_bid),
+            backgroundColor = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(0.5f)
         ) {
-            BaseButton(
-                text = stringResource(R.string.txt_place_bid),
-                backgroundColor = MaterialTheme.colorScheme.primary
-            ) {
-                customBid.toIntOrNull()?.let {
-                    when {
-                        it <= 0 ->
-                            bidError = stringResource(R.string.txt_please_enter_a_valid_bid)
-                        it <= currentBid ->
-                            bidError = stringResource(R.string.txt_bid_must_be_higher_than, currentBid)
-                        it % 5 != 0 ->
-                            bidError = stringResource(R.string.txt_bid_must_be_a_multiple_of_5)
-                        currentUser == uiState.bidWinner ->
-                            bidError = stringResource(R.string.txt_you_cannot_bid_again)
-                        it > maxBid ->
-                            bidError = stringResource(R.string.txt_bid_cannot_exceed_max_bid, maxBid)
-                        else -> {
-                            onBid(it)
-                            customBid = ""
-                        }
-                    }
-                } ?: run {
-                    bidError = stringResource(R.string.txt_please_enter_a_valid_bid)
-                }
-            }
+            customBid.toIntOrNull()?.let {
+                val currentBidError = when {
+                    it <= 0 ->
+                        stringResource(R.string.txt_please_enter_a_valid_bid)
 
-            if (uiState.bidWinner != currentUser) {
-                BaseButton(
-                    text = stringResource(R.string.txt_pass),
-                    backgroundColor = MaterialTheme.colorScheme.background,
-                    modifier = Modifier.border(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.primary,
-                        shape = RoundedCornerShape(16.dp)
-                    ),
-                    onButtonClicked = { onPass() }
-                )
+                    it <= currentBid ->
+                        stringResource(R.string.txt_bid_must_be_higher_than, currentBid)
+
+                    it % 5 != 0 ->
+                        stringResource(R.string.txt_bid_must_be_a_multiple_of_5)
+
+                    currentUser == bidWinner ->
+                        stringResource(R.string.txt_you_cannot_bid_again)
+
+                    it > maxBid ->
+                        stringResource(R.string.txt_bid_cannot_exceed_max_bid, maxBid)
+
+                    else -> null
+                }
+
+                if (currentBidError == null) {
+                    onBid(it)
+                    onCustomBidChange("")
+                }
+
+                onBidErrorChange(currentBidError)
+            } ?: run {
+                onBidErrorChange(stringResource(R.string.txt_please_enter_a_valid_bid))
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        if (bidWinner != currentUser) {
+            BaseButton(
+                text = stringResource(R.string.txt_pass),
+                backgroundColor = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.weight(0.5f),
+                onButtonClicked = { onPass() }
+            )
+        }
+    }
+}
 
-        Text(text = stringResource(R.string.txt_waiting_for_players_to_bid))
+@Composable
+private fun FriendInfo(
+    baseFriends: Int,
+    bonusFriendThreshold: Int,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(5.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+    ) {
+        Text(
+            text = stringResource(R.string.txt_friends_count, baseFriends),
+            style = MaterialTheme.typography.labelMedium
+        )
+
+        Text(
+            text = stringResource(
+                R.string.txt_bonus_friend_threshold,
+                bonusFriendThreshold
+            ),
+            style = MaterialTheme.typography.labelMedium
+        )
     }
 }

@@ -41,13 +41,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vraj.kaaditiri.R
-import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_CARDS_IN_ONE_DECK
-import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_POINTS_IN_ONE_DECK
+import com.vraj.kaaditiri.data.DeckGenerator
 import com.vraj.kaaditiri.domain.model.Rank
 import com.vraj.kaaditiri.domain.model.Suit
 import com.vraj.kaaditiri.ui.base.BaseButton
 import com.vraj.kaaditiri.ui.model.GameUiState
-import kotlin.math.floor
 
 @Composable
 fun TrumpSelectionContent(
@@ -57,6 +55,10 @@ fun TrumpSelectionContent(
 ) {
     val isCurrentUserBidWinner = uiState.bidWinner == currentUser
     var selectedSuit by remember { mutableStateOf(Suit.HEARTS) }
+
+    val friends = remember(uiState.friendsCount) {
+        mutableStateOf(List(uiState.friendsCount) { Triple(Suit.HEARTS, Rank.ACE, 1) })
+    }
 
     if (!isCurrentUserBidWinner) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -71,21 +73,6 @@ fun TrumpSelectionContent(
             )
         }
         return
-    }
-
-    // Determine friend count logic
-    val totalPlayers = uiState.participants.size
-    val baseFriends = floor(totalPlayers / 2.0).toInt() - 1
-
-    // Bonus Friend Threshold
-    val deckCount = ((uiState.playingCards.values.flatten().size - 1) / TOTAL_CARDS_IN_ONE_DECK) + 1
-    val highBidThreshold = ((deckCount * TOTAL_POINTS_IN_ONE_DECK) * 0.70).toInt()
-    val bonusFriends = if (uiState.currentBid >= highBidThreshold) 1 else 0
-    val friendsCount = (baseFriends + bonusFriends).coerceAtMost(totalPlayers - 1)
-
-    // State for friends selection
-    val friends = remember {
-        mutableStateOf(List(friendsCount) { Triple(Suit.SPADES, Rank.ACE, 1) })
     }
 
     Column(
@@ -105,19 +92,27 @@ fun TrumpSelectionContent(
         // Suit Selection
         SuitSelection(
             selectedSuit = selectedSuit,
-            onSelectSuit = { selectedSuit = it }
+            onSelectSuit = {
+                selectedSuit = it
+                friends.value = friends.value.map { triple ->
+                    Triple(it, triple.second, triple.third)
+                }
+            }
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = stringResource(R.string.txt_select_friends, friendsCount),
+            text = stringResource(R.string.txt_select_friends, uiState.friendsCount),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
         )
 
         // Friend Selectors
         friends.value.forEachIndexed { index, selection ->
+            val deckCount = ((uiState.playingCards.values.flatten().size - 1) /
+                    DeckGenerator.TOTAL_CARDS_IN_ONE_DECK) + 1
+
             FriendSelector(
                 index = index,
                 selection = selection,
@@ -139,7 +134,7 @@ fun TrumpSelectionContent(
             backgroundColor = MaterialTheme.colorScheme.primary
         ) {
             val formattedFriends = friends.value.map { (s, r, i) ->
-                "${s.symbol()}:${r.value}:${i.toOrdinal()}"
+                "${s.symbol()}${r.shortName()} (${i.toOrdinal()})"
             }
             onConfirm(selectedSuit, formattedFriends)
         }
@@ -170,7 +165,7 @@ fun FriendSelector(
                     items = Suit.entries,
                     selectedItem = suit,
                     onItemSelected = { onUpdate(selection.copy(first = it)) },
-                    itemLabel = { "${it.symbol()} ${it.name}" }
+                    itemLabel = { it.symbol() }
                 )
 
                 DropdownSelector(

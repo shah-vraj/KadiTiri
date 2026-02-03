@@ -50,6 +50,7 @@ class MainViewModel @Inject constructor(
     }
 
     fun createRoom() {
+        trimUsername()
         val host = username.value.trim()
         if (host.isBlank()) {
             showToast(AppToast.StringResource(R.string.error_create_room))
@@ -64,6 +65,7 @@ class MainViewModel @Inject constructor(
     }
 
     fun joinRoom() {
+        trimUsername()
         val code = roomCode.value.trim()
         val user = username.value.trim()
         if (code.isBlank() || user.isBlank()) {
@@ -193,6 +195,10 @@ class MainViewModel @Inject constructor(
         winningCards.mapValues { (_, cards) ->
             cards.sumOf { it.points() }
         }
+
+    private fun trimUsername() {
+        _username.value = _username.value.trim()
+    }
 
     private fun getNextBidder(participants: List<String>, current: String?): String {
         if (participants.isEmpty()) return ""

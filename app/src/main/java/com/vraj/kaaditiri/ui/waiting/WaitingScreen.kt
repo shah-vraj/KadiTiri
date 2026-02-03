@@ -159,6 +159,7 @@ fun StartLeaveRoomBlock(
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
     ) {
         if (isUserHost) {

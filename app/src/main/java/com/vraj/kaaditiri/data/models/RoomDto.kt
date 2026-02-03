@@ -1,7 +1,9 @@
 package com.vraj.kaaditiri.data.models
 
+import com.vraj.kaaditiri.data.DeckGenerator
 import com.vraj.kaaditiri.ui.model.GameUiState
 import com.vraj.kaaditiri.util.CardSerializer
+import kotlin.math.floor
 
 data class RoomDto(
     val host: String = "",
@@ -15,7 +17,7 @@ data class RoomDto(
     val currentBid: Int = 0,
     val bidWinner: String? = null,
     val activeBidders: List<String> = emptyList(),
-    val friendCards: List<String> = emptyList(), // Format: "SUIT:RANK:INSTANCE_INDEX" e.g. "SPADES:KING:1"
+    val friendCards: List<String> = emptyList(),
     val roundWinner: String? = null,
     val createdAt: Long = System.currentTimeMillis()
 ) {
@@ -29,6 +31,15 @@ data class RoomDto(
     }
 
     fun toUiState(roomCode: String): GameUiState {
+        // Friend calculation logic
+        val totalPlayers = participants.size
+        val baseFriends = floor(totalPlayers / 2.0).toInt() - 1
+        val deckCount = ((playingCards.values.flatten().size - 1) /
+                DeckGenerator.TOTAL_CARDS_IN_ONE_DECK) + 1
+        val highBidThreshold = ((deckCount * DeckGenerator.TOTAL_POINTS_IN_ONE_DECK) * 0.70).toInt()
+        val bonusFriends = if (currentBid >= highBidThreshold) 1 else 0
+        val friendsCount = (baseFriends + bonusFriends).coerceAtMost(totalPlayers - 1)
+
         return GameUiState(
             roomCode = roomCode,
             host = host,
@@ -44,7 +55,11 @@ data class RoomDto(
             bidWinner = bidWinner,
             activeBidders = activeBidders,
             friendCards = friendCards,
-            roundWinner = roundWinner
+            roundWinner = roundWinner,
+            baseFriends = baseFriends,
+            bonusFriendThreshold = highBidThreshold,
+            bonusFriends = bonusFriends,
+            friendsCount = friendsCount
         )
     }
 }

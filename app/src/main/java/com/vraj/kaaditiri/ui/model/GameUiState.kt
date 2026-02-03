@@ -18,5 +18,9 @@ data class GameUiState(
     val bidWinner: String? = null,
     val activeBidders: List<String> = emptyList(),
     val friendCards: List<String> = emptyList(),
-    val roundWinner: String? = null
+    val roundWinner: String? = null,
+    val baseFriends: Int = 0,
+    val bonusFriendThreshold: Int = 0,
+    val bonusFriends: Int = 0,
+    val friendsCount: Int = 0
 )

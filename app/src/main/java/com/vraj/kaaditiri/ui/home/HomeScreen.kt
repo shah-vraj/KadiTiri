@@ -32,7 +32,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.vraj.kaaditiri.R
@@ -47,15 +46,11 @@ import kotlinx.coroutines.flow.emptyFlow
 fun HomeScreen(viewModel: MainViewModel) {
     val username by viewModel.username.collectAsState()
     val roomCode by viewModel.roomCode.collectAsState()
-    val context = LocalContext.current
     var selectedTabIndex by remember { mutableIntStateOf(0) }
 
     val buttonText by remember(selectedTabIndex) {
         derivedStateOf {
-            if (selectedTabIndex == 0)
-                context.getString(R.string.txt_new_room)
-            else
-                context.getString(R.string.txt_join_room)
+            if (selectedTabIndex == 0) R.string.txt_new_room else R.string.txt_join_room
         }
     }
 
@@ -104,7 +99,7 @@ fun HomeScreen(viewModel: MainViewModel) {
                 )
             }
 
-            BaseButton(text = buttonText) {
+            BaseButton(text = stringResource(buttonText)) {
                 viewModel.apply {
                     if (selectedTabIndex == 0) createRoom() else joinRoom()
                 }

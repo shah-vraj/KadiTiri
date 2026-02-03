@@ -54,4 +54,6 @@
     <string name="txt_waiting_for_to_select_trump_and_friends">Waiting for %1$s to select trump and friends...</string>
     <string name="txt_select_friends">Select Friends (%1$d)</string>
     <string name="txt_friend_nth">Friend %1$d</string>
+    <string name="txt_friends_count">"Friends: %1$d"</string>
+    <string name="txt_bonus_friend_threshold">"Bonus friend at: %1$d"</string>
 </resources>
