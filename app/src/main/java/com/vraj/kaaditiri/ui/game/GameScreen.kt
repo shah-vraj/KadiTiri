@@ -122,33 +122,37 @@ private fun GameScreenTopBar(uiState: GameUiState, modifier: Modifier = Modifier
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column {
+            if (uiState.state != RoomDto.State.BIDDING.name) {
+                Text(
+                    text = "Current Bid: ${uiState.currentBid}",
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
+
             Text(
                 text = stringResource(R.string.txt_room_and_code, uiState.roomCode),
                 color = MaterialTheme.colorScheme.onPrimary,
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.bodyMedium
             )
-
-            if (uiState.state != RoomDto.State.BIDDING.name) {
-                Text(
-                    text = stringResource(R.string.txt_highest_bidder, uiState.bidWinner ?: ""),
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "Current Bid: ${uiState.currentBid}",
-                    color = MaterialTheme.colorScheme.tertiary,
-                    fontWeight = FontWeight.Bold
-                )
-            }
         }
 
         uiState.trumpSuit?.let {
-            Text(
-                text = stringResource(R.string.txt_trump_and_suit, it),
-                color = MaterialTheme.colorScheme.onPrimary,
-                fontWeight = FontWeight.Bold,
-                style = MaterialTheme.typography.titleMedium
-            )
+            Column {
+                Text(
+                    text = stringResource(R.string.txt_trump_and_suit, it),
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium
+                )
+
+                Text(
+                    text = stringResource(R.string.txt_highest_bidder, uiState.bidWinner ?: ""),
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
         }
     }
 }
@@ -166,13 +170,13 @@ private fun DeclaredFriendsContent(friends: List<String>) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = stringResource(R.string.txt_friends),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
+                color = MaterialTheme.colorScheme.onPrimary,
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleMedium
             )
             Text(
                 text = friends.joinToString(),
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimary
             )
         }
