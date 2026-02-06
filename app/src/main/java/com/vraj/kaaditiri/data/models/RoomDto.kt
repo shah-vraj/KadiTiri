@@ -1,9 +1,10 @@
 package com.vraj.kaaditiri.data.models
 
-import com.vraj.kaaditiri.data.DeckGenerator
+import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_CARDS_IN_ONE_DECK
+import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_POINTS_IN_ONE_DECK
 import com.vraj.kaaditiri.ui.model.GameUiState
 import com.vraj.kaaditiri.util.CardSerializer
-import kotlin.math.floor
+import kotlin.math.ceil
 
 data class RoomDto(
     val host: String = "",
@@ -35,12 +36,17 @@ data class RoomDto(
     fun toUiState(roomCode: String): GameUiState {
         // Friend calculation logic
         val totalPlayers = participants.size
-        val baseFriends = floor(totalPlayers / 2.0).toInt() - 1
-        val deckCount = ((playingCards.values.flatten().size - 1) /
-                DeckGenerator.TOTAL_CARDS_IN_ONE_DECK) + 1
-        val highBidThreshold = ((deckCount * DeckGenerator.TOTAL_POINTS_IN_ONE_DECK) * 0.70).toInt()
-        val bonusFriends = if (currentBid >= highBidThreshold) 1 else 0
-        val friendsCount = (baseFriends + bonusFriends).coerceAtMost(totalPlayers - 1)
+        val bidderTeamSize = ceil(totalPlayers / 3.0).toInt()
+        val baseFriends = (bidderTeamSize - 1).coerceAtLeast(0)
+        val deckCount = ((playingCards.values.flatten().size - 1) / TOTAL_CARDS_IN_ONE_DECK) + 1
+        val totalPointsInGame = deckCount * TOTAL_POINTS_IN_ONE_DECK
+
+        // Calculate the threshold at 70% of total points rounded up to the nearest multiple of 5.
+        val rawThreshold = (totalPointsInGame * 0.70)
+        val bonusFriendThreshold = (ceil(rawThreshold / 5.0) * 5).toInt()
+
+        val bonusFriends = if (currentBid >= bonusFriendThreshold) 1 else 0
+        val friendsCount = (baseFriends + bonusFriends).coerceAtMost(ceil(totalPlayers / 2.0).toInt())
 
         return GameUiState(
             roomCode = roomCode,
@@ -61,7 +67,7 @@ data class RoomDto(
             friendCardPlayCount = friendCardPlayCount,
             roundWinner = roundWinner,
             baseFriends = baseFriends,
-            bonusFriendThreshold = highBidThreshold,
+            bonusFriendThreshold = bonusFriendThreshold,
             bonusFriends = bonusFriends,
             friendsCount = friendsCount
         )
