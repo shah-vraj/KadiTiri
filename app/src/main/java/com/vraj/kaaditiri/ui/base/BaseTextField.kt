@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -24,6 +26,7 @@ fun BaseTextField(
     text: String = "",
     onValueChanged: (String) -> Unit = { },
     placeholder: String = "",
+    isPassword: Boolean = false,
     keyboardOptions: KeyboardOptions = KeyboardOptions(),
     keyboardActions: KeyboardActions = KeyboardActions()
 ) {
@@ -39,6 +42,7 @@ fun BaseTextField(
             value = text,
             onValueChange = { onValueChanged(it) },
             textStyle = MaterialTheme.typography.bodyMedium,
+            visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
             singleLine = true,
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,

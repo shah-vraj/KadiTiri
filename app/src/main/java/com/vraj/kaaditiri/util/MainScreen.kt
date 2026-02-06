@@ -3,13 +3,19 @@ package com.vraj.kaaditiri.util
 import kotlinx.serialization.Serializable
 
 @Serializable
-data object HomeScreen
+object SplashScreenRoute
 
 @Serializable
-data object WaitingScreen
+object AuthScreenRoute
 
 @Serializable
-data object GameScreen
+data object HomeScreenRoute
 
 @Serializable
-data object ResultsScreen
+data object WaitingScreenRoute
+
+@Serializable
+data object GameScreenRoute
+
+@Serializable
+data object ResultsScreenRoute
