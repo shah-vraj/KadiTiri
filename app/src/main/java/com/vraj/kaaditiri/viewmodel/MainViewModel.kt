@@ -1,6 +1,7 @@
 package com.vraj.kaaditiri.viewmodel
 
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.auth.FirebaseAuth
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.DeckGenerator
 import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_CARDS_IN_ONE_DECK
@@ -14,7 +15,10 @@ import com.vraj.kaaditiri.ui.model.GameUiState
 import com.vraj.kaaditiri.ui.model.PlayerDetails
 import com.vraj.kaaditiri.ui.model.TeamDetails
 import com.vraj.kaaditiri.util.AppToast
+import com.vraj.kaaditiri.util.AuthScreenRoute
 import com.vraj.kaaditiri.util.CardSerializer
+import com.vraj.kaaditiri.util.HomeScreenRoute
+import com.vraj.kaaditiri.util.SplashScreenRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,11 +26,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.reflect.KClass
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
-    private val repository: GameRepository
+    private val repository: GameRepository,
+    private val firebaseAuth: FirebaseAuth
 ) : BaseViewModel() {
+
+    private val _startDestination = MutableStateFlow<KClass<*>>(SplashScreenRoute::class)
+    val startDestination = _startDestination.asStateFlow()
 
     private val _uiState = MutableStateFlow(GameUiState())
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
@@ -41,6 +50,24 @@ class MainViewModel @Inject constructor(
     var selectedCard = _selectedCard.asStateFlow()
 
     var isPlayingCard = false
+
+    private val authStateListener = FirebaseAuth.AuthStateListener { firebaseAuth ->
+        viewModelScope.launch {
+            val user = firebaseAuth.currentUser
+            _startDestination.value = user?.let {
+                HomeScreenRoute::class
+            } ?: AuthScreenRoute::class
+        }
+    }
+
+    init {
+        firebaseAuth.addAuthStateListener(authStateListener)
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        firebaseAuth.removeAuthStateListener(authStateListener)
+    }
 
     fun onUsernameChange(newName: String) {
         if (newName.length <= 15)

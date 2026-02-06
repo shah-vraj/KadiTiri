@@ -66,6 +66,7 @@ dependencies {
     // Core
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.datastore.preferences)
 
     // Android compose
     implementation(platform(libs.androidx.compose.bom))
@@ -102,6 +103,7 @@ dependencies {
     // Firebase
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.database)
+    implementation(libs.firebase.auth)
 
     // Testing
     testImplementation(libs.junit)
