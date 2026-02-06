@@ -63,4 +63,20 @@
     <string name="txt_team_score">Team Score: %1$d</string>
     <string name="txt_bid_target">Bid Target: %1$d</string>
     <string name="txt_unknown_friend">Unknown</string>
+    <string name="txt_username">Username</string>
+    <string name="txt_email">Email</string>
+    <string name="txt_password">Password</string>
+    <string name="btn_login">Login</string>
+    <string name="txt_don_t_have_an_account_sign_up">Don\'t have an account? Sign up</string>
+    <string name="btn_sign_up">Sign up</string>
+    <string name="txt_already_have_an_account_login">Already have an account? Login</string>
+    <string name="txt_welcome_back">Welcome Back!</string>
+    <string name="txt_log_in_to_continue_your_card_game_adventure">Log in to continue your card game adventure.</string>
+    <string name="txt_create_an_account">Create an account</string>
+    <string name="txt_join_the_community_and_start_playing">Join the community and start playing!</string>
+    <string name="email_not_valid">Email is not valid</string>
+    <string name="password_too_short">Password should be at least 4 characters</string>
+    <string name="txt_login_successful">Login successful!</string>
+    <string name="txt_signup_successful_please_log_in">Signup successful! Please log in.</string>
+    <string name="username_empty">Username cannot be empty</string>
 </resources>
