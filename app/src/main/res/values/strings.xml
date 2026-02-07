@@ -5,7 +5,7 @@
     <string name="txt_new_room">New Room</string>
     <string name="txt_enter_room_code">Enter Room Code</string>
     <string name="txt_join_room">Join Room</string>
-    <string name="error_join_room">Please enter valid username and room code</string>
+    <string name="error_join_room">Please enter valid room code</string>
     <string name="error_create_room">Please enter valid username</string>
     <string name="txt_start_game">Start Game</string>
     <string name="txt_room_code">Room Code</string>
@@ -77,6 +77,13 @@
     <string name="email_not_valid">Email is not valid</string>
     <string name="password_too_short">Password should be at least 4 characters</string>
     <string name="txt_login_successful">Login successful!</string>
-    <string name="txt_signup_successful_please_log_in">Signup successful! Please log in.</string>
+    <string name="txt_signup_successful">Signup successful!</string>
     <string name="username_empty">Username cannot be empty</string>
+    <string name="txt_password_reset_email_sent">Password reset email sent to registered email</string>
+    <string name="txt_reset_password">Reset Password</string>
+    <string name="txt_save">Save</string>
+    <string name="txt_logout">Logout</string>
+    <string name="txt_select_an_image">Select an Image</string>
+    <string name="txt_cancel">Cancel</string>
+    <string name="txt_profile">Profile</string>
 </resources>

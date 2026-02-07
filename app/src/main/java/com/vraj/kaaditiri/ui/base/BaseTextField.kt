@@ -27,6 +27,7 @@ fun BaseTextField(
     onValueChanged: (String) -> Unit = { },
     placeholder: String = "",
     isPassword: Boolean = false,
+    enabled: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions(),
     keyboardActions: KeyboardActions = KeyboardActions()
 ) {
@@ -44,6 +45,7 @@ fun BaseTextField(
             textStyle = MaterialTheme.typography.bodyMedium,
             visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
             singleLine = true,
+            enabled = enabled,
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
             decorationBox = { innerTextField ->

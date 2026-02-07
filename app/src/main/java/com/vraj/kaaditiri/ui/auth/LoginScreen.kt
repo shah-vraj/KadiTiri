@@ -35,7 +35,7 @@ fun LoginScreen(viewModel: AuthViewModel) {
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp)
+            .padding(16.dp)
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(16.dp),
