@@ -1,0 +1,205 @@
+package com.vraj.kaaditiri.ui.profile
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.vraj.kaaditiri.R
+import com.vraj.kaaditiri.ui.HandleToast
+import com.vraj.kaaditiri.ui.base.BaseButton
+import com.vraj.kaaditiri.ui.base.BaseTextField
+import com.vraj.kaaditiri.ui.model.ProfileUiState
+import com.vraj.kaaditiri.viewmodel.ProfileViewModel
+
+@Composable
+fun ProfileScreen(onLogout: () -> Unit) {
+    val profileViewModel: ProfileViewModel = hiltViewModel()
+    val uiState by profileViewModel.uiState.collectAsState()
+    val isImagePickerShown by profileViewModel.isImagePickerShown.collectAsState()
+    val hasUserDataChanged by profileViewModel.hasUserDataChanged.collectAsState()
+
+    HandleToast(profileViewModel)
+
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Scaffold(
+            containerColor = Color.Transparent,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
+                .alpha(if (uiState.isLoading) 0.5f else 1f)
+        ) { paddingValues ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Box(
+                    contentAlignment = Alignment.BottomEnd,
+                    modifier = Modifier
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            enabled = uiState.isLoading.not()
+                        ) { profileViewModel.onImagePickerShown(true) }
+                ) {
+                    Image(
+                        painter = painterResource(id = uiState.selectedImage),
+                        contentDescription = "User Avatar",
+                        modifier = Modifier
+                            .size(120.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.90f))
+                    )
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = "Edit Avatar",
+                        modifier = Modifier
+                            .offset(y = 10.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.onPrimary)
+                            .padding(8.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                BaseTextField(
+                    text = uiState.username,
+                    onValueChanged = profileViewModel::onUsernameChange,
+                    placeholder = stringResource(R.string.txt_username),
+                    enabled = uiState.isLoading.not()
+                )
+                BaseTextField(
+                    text = uiState.email,
+                    placeholder = stringResource(R.string.txt_email),
+                    enabled = false
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                BaseButton(text = stringResource(R.string.txt_reset_password)) {
+                    if (uiState.isLoading.not())
+                        profileViewModel.sendPasswordReset()
+                }
+
+                if (hasUserDataChanged) {
+                    BaseButton(text = stringResource(R.string.txt_save)) {
+                        profileViewModel.saveProfile()
+                    }
+                }
+
+                Spacer(modifier = Modifier.weight(1f))
+
+                BaseButton(text = stringResource(R.string.txt_logout)) {
+                    if (uiState.isLoading.not()) {
+                        profileViewModel.logout()
+                        onLogout()
+                    }
+                }
+            }
+        }
+
+        if (uiState.isLoading)
+            CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary)
+
+        if (isImagePickerShown)
+            ImagePickerDialog(
+                availableImages = ProfileUiState.availableImages,
+                onImageSelected = {
+                    profileViewModel.onUserImageChange(it)
+                    profileViewModel.onImagePickerShown(false)
+                },
+                onDismiss = { profileViewModel.onImagePickerShown(false) })
+    }
+}
+
+@Composable
+fun ImagePickerDialog(
+    availableImages: List<Int>,
+    onImageSelected: (Int) -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = stringResource(R.string.txt_select_an_image),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onPrimary
+            )
+        },
+        text = {
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 80.dp),
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(25.dp)
+            ) {
+                items(availableImages) { id ->
+                    Image(
+                        painter = painterResource(id = id),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(60.dp)
+                            .clickable { onImageSelected(id) }
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Text(
+                text = stringResource(R.string.txt_cancel),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier
+                    .border(1.dp, MaterialTheme.colorScheme.onPrimary, RoundedCornerShape(8.dp))
+                    .padding(10.dp)
+                    .clickable { onDismiss() },
+            )
+        }
+    )
+}

@@ -8,15 +8,20 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.Interaction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
@@ -34,17 +39,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.ui.HandleToast
 import com.vraj.kaaditiri.ui.base.BaseButton
 import com.vraj.kaaditiri.ui.base.BaseTextField
+import com.vraj.kaaditiri.util.ProfileScreenRoute
 import com.vraj.kaaditiri.viewmodel.MainViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
 @Composable
-fun HomeScreen(viewModel: MainViewModel) {
-    val username by viewModel.username.collectAsState()
+fun HomeScreen(viewModel: MainViewModel, navController: NavController) {
     val roomCode by viewModel.roomCode.collectAsState()
     var selectedTabIndex by remember { mutableIntStateOf(0) }
 
@@ -56,15 +62,48 @@ fun HomeScreen(viewModel: MainViewModel) {
 
     HandleToast(viewModel)
 
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        Row(
+            horizontalArrangement = Arrangement.SpaceAround,
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+                .background(MaterialTheme.colorScheme.onPrimary)
+                .padding(16.dp)
+                .padding(bottom = 16.dp)
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) { navController.navigate(ProfileScreenRoute) }
+                    .padding(5.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = "Profile",
+                    tint = MaterialTheme.colorScheme.primary
+                )
+
+                Text(
+                    text = stringResource(R.string.txt_profile),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+
+        }
+
         Column(
             verticalArrangement = Arrangement.spacedBy(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .align(Alignment.Center)
+                .padding(16.dp)
         ) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(32.dp),
@@ -79,12 +118,6 @@ fun HomeScreen(viewModel: MainViewModel) {
                 RoomJoinTypeTabRow(selectedTabIndex = selectedTabIndex) {
                     selectedTabIndex = it
                 }
-
-                BaseTextField(
-                    text = username,
-                    onValueChanged = { viewModel.onUsernameChange(it) },
-                    placeholder = stringResource(R.string.txt_enter_username)
-                )
             }
 
             AnimatedVisibility(

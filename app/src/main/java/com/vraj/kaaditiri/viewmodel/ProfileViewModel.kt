@@ -1,0 +1,116 @@
+package com.vraj.kaaditiri.viewmodel
+
+import androidx.lifecycle.viewModelScope
+import com.google.firebase.auth.FirebaseAuth
+import com.vraj.kaaditiri.R
+import com.vraj.kaaditiri.data.User
+import com.vraj.kaaditiri.domain.repository.AuthRepository
+import com.vraj.kaaditiri.ui.model.ProfileUiState
+import com.vraj.kaaditiri.util.AppToast
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class ProfileViewModel @Inject constructor(
+    private val auth: FirebaseAuth,
+    private val authRepository: AuthRepository
+) : BaseViewModel() {
+
+    private val _uiState = MutableStateFlow(ProfileUiState())
+    val uiState = _uiState.asStateFlow()
+
+    private val _isImagePickerShown = MutableStateFlow(false)
+    val isImagePickerShown = _isImagePickerShown.asStateFlow()
+
+    private val _hasUserDataChanged = MutableStateFlow(false)
+    val hasUserDataChanged = _hasUserDataChanged.asStateFlow()
+
+    private var initialUserData = User()
+
+    init {
+        loadCurrentUser()
+    }
+
+    fun onUsernameChange(username: String) {
+        if (username.length > 16)
+            return
+        _uiState.update { it.copy(username = username) }
+        _hasUserDataChanged.value = initialUserData.username != username
+    }
+
+    fun onUserImageChange(image: Int) {
+        _uiState.update { it.copy(selectedImage = image) }
+        _hasUserDataChanged.value = initialUserData.profilePicture != ProfileUiState.availableImages.indexOf(image)
+    }
+
+    fun onImagePickerShown(show: Boolean) {
+        _isImagePickerShown.value = show
+    }
+
+    fun sendPasswordReset() {
+        viewModelScope.launch {
+            auth.currentUser?.email?.let {
+                auth.sendPasswordResetEmail(it)
+                showToast(AppToast.StringResource(R.string.txt_password_reset_email_sent))
+            }
+        }
+    }
+
+    fun saveProfile() {
+        _uiState.update { it.copy(username = it.username.trim()) }
+        if (uiState.value.username.isBlank()) {
+            showToast(AppToast.StringResource(R.string.error_create_room))
+            return
+        }
+
+        viewModelScope.launch {
+            val userId = auth.currentUser?.uid ?: return@launch
+            val user = User(
+                username = _uiState.value.username,
+                profilePicture = ProfileUiState.availableImages.indexOf(_uiState.value.selectedImage)
+            )
+            authRepository.updateUserData(userId, user).launchIn(viewModelScope)
+            _hasUserDataChanged.value = false
+            initialUserData = user
+        }
+    }
+
+    fun logout() {
+        authRepository.logout()
+    }
+
+    private fun loadCurrentUser() {
+        auth.currentUser?.let { firebaseUser ->
+            _uiState.update { it.copy(email = firebaseUser.email.orEmpty()) }
+            viewModelScope.launch {
+                authRepository.getUserData(firebaseUser.uid)
+                    .collect { result ->
+                        result
+                            .onSuccess { onLoadCurrentUserSuccess(it) }
+                            .onFailure { onLoadCurrentUserFailure(it) }
+                    }
+            }
+        }
+    }
+
+    private fun onLoadCurrentUserSuccess(user: User) {
+        initialUserData = user
+        _uiState.update {
+            it.copy(
+                username = user.username,
+                selectedImage = ProfileUiState.getImageId(user.profilePicture),
+                isLoading = false
+            )
+        }
+    }
+
+    private fun onLoadCurrentUserFailure(throwable: Throwable) {
+        showToast(AppToast.Message(throwable.message ?: "An unknown error occurred"))
+        _uiState.update { it.copy(isLoading = false) }
+    }
+}

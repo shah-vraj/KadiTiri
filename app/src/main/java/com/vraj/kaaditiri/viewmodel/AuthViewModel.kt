@@ -135,9 +135,8 @@ class AuthViewModel @Inject constructor(
     }
 
     private fun onSignUpSuccess() {
-        showToast(AppToast.StringResource(R.string.txt_signup_successful_please_log_in))
+        showToast(AppToast.StringResource(R.string.txt_signup_successful))
         setAuthState(AuthState.Idle)
-        _isOnLoginScreen.value = true
     }
 
     private fun onAuthFailure(throwable: Throwable) {
