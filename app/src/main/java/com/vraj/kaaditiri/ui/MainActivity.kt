@@ -7,14 +7,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -24,11 +22,13 @@ import com.vraj.kaaditiri.data.models.RoomDto
 import com.vraj.kaaditiri.ui.auth.AuthScreen
 import com.vraj.kaaditiri.ui.game.GameScreen
 import com.vraj.kaaditiri.ui.home.HomeScreen
+import com.vraj.kaaditiri.ui.profile.ProfileScreen
 import com.vraj.kaaditiri.ui.theme.KadiTiriTheme
 import com.vraj.kaaditiri.ui.waiting.WaitingScreen
 import com.vraj.kaaditiri.util.AuthScreenRoute
 import com.vraj.kaaditiri.util.GameScreenRoute
 import com.vraj.kaaditiri.util.HomeScreenRoute
+import com.vraj.kaaditiri.util.ProfileScreenRoute
 import com.vraj.kaaditiri.util.ResultsScreenRoute
 import com.vraj.kaaditiri.util.SplashScreenRoute
 import com.vraj.kaaditiri.util.WaitingScreenRoute
@@ -49,12 +49,11 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier
                         .fillMaxSize()
                         .background(MaterialTheme.colorScheme.primary)
-                        .padding(15.dp)
                 ) {
                     MainScreens(
                         navHostController = navHostController,
                         viewModel = viewModel,
-                        modifier = Modifier.padding(bottom = 40.dp)
+                        modifier = Modifier
                     )
                 }
             }
@@ -108,7 +107,7 @@ class MainActivity : ComponentActivity() {
             }
 
             composable<HomeScreenRoute> {
-                HomeScreen(viewModel)
+                HomeScreen(viewModel, navHostController)
             }
 
             composable<WaitingScreenRoute> {
@@ -121,6 +120,14 @@ class MainActivity : ComponentActivity() {
 
             composable<ResultsScreenRoute> {
                 ResultsScreen(viewModel)
+            }
+
+            composable<ProfileScreenRoute> {
+                ProfileScreen {
+                    navHostController.navigate(AuthScreenRoute) {
+                        popUpTo(HomeScreenRoute) { inclusive = true }
+                    }
+                }
             }
         }
     }

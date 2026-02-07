@@ -23,7 +23,7 @@ object DeckGenerator {
                 }
             }
         }
-        return removeExtraCards(deck, playerCount).shuffled()
+        return removeExtraCards(deck, playerCount).shuffled().shuffled()
     }
 
     private fun removeExtraCards(cards: List<Card>, playerCount: Int): List<Card> {

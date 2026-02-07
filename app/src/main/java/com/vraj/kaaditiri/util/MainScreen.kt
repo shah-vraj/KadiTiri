@@ -12,6 +12,9 @@ object AuthScreenRoute
 data object HomeScreenRoute
 
 @Serializable
+object ProfileScreenRoute
+
+@Serializable
 data object WaitingScreenRoute
 
 @Serializable
