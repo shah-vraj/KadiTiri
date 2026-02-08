@@ -11,6 +11,8 @@ import com.vraj.kaaditiri.domain.model.Card
 import com.vraj.kaaditiri.domain.model.Suit
 import com.vraj.kaaditiri.domain.repository.GameRepository
 import com.vraj.kaaditiri.ui.model.GameUiState
+import com.vraj.kaaditiri.ui.model.PlayerDetails
+import com.vraj.kaaditiri.ui.model.TeamDetails
 import com.vraj.kaaditiri.util.AppToast
 import com.vraj.kaaditiri.util.CardSerializer
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -275,6 +277,9 @@ class MainViewModel @Inject constructor(
                 val cardsOnTable = newTable.map { it.toPlayedCard().second }
                 repository.addWinningCards(currentRoomCode, winner, cardsOnTable)
 
+                // Track friend card plays
+                trackFriendCards(currentRoomCode, newTable.map { it.toPlayedCard() })
+
                 setCurrentGameCards(currentRoomCode, emptyList())
 
                 if (newHand.isEmpty())
@@ -312,6 +317,74 @@ class MainViewModel @Inject constructor(
         val highestCards = potentialWinningCards.filter { it.second.rank.value == maxRankValue }
 
         return highestCards.last().first
+    }
+
+    fun buildTeams(state: GameUiState): Pair<TeamDetails, TeamDetails> {
+        val scores = calculateScores(state.winningCards)
+        val bidderMembers = mutableSetOf(state.bidWinner.orEmpty())
+        bidderMembers.addAll(state.friendCardOwners.values)
+
+        val bidderPlayers = state.participants.filter { it in bidderMembers }.map { name ->
+            PlayerDetails(
+                name = name,
+                score = scores[name] ?: 0,
+                cards = state.winningCards[name] ?: emptyList()
+            )
+        }
+        val nonBidderPlayers = state.participants.filter { it !in bidderMembers }.map { name ->
+            PlayerDetails(
+                name = name,
+                score = scores[name] ?: 0,
+                cards = state.winningCards[name] ?: emptyList()
+            )
+        }
+
+        val bidderTeam = TeamDetails(
+            name = "Bidder Team",
+            score = bidderPlayers.sumOf { it.score },
+            players = bidderPlayers
+        )
+        val nonBidderTeam = TeamDetails(
+            name = "Non-Bidder Team",
+            score = nonBidderPlayers.sumOf { it.score },
+            players = nonBidderPlayers
+        )
+        return bidderTeam to nonBidderTeam
+    }
+
+    private suspend fun trackFriendCards(
+        roomCode: String,
+        playedCards: List<Pair<String, Card>>
+    ) {
+        val currentState = _uiState.value
+        val friendCards = currentState.friendCards
+        if (friendCards.isEmpty()) return
+
+        val playCount = currentState.friendCardPlayCount.toMutableMap()
+        val owners = currentState.friendCardOwners.toMutableMap()
+
+        for ((player, card) in playedCards) {
+            val cardKey = "${card.suit.symbol()}${card.rank.shortName()}"
+            val currentCount = (playCount[cardKey] ?: 0) + 1
+            playCount[cardKey] = currentCount
+
+            // Check if this card at this ordinal matches any friend card
+            val ordinal = currentCount.toOrdinal()
+            val friendCardString = "$cardKey ($ordinal)"
+            if (friendCardString in friendCards && friendCardString !in owners) {
+                owners[friendCardString] = player
+            }
+        }
+
+        repository.updateFriendCardTracking(roomCode, playCount, owners)
+    }
+
+    private fun Int.toOrdinal(): String = when {
+        this % 100 in 11..13 -> "${this}th"
+        this % 10 == 1 -> "${this}st"
+        this % 10 == 2 -> "${this}nd"
+        this % 10 == 3 -> "${this}rd"
+        else -> "${this}th"
     }
 
     //region Repository functions

@@ -18,6 +18,8 @@ data class RoomDto(
     val bidWinner: String? = null,
     val activeBidders: List<String> = emptyList(),
     val friendCards: List<String> = emptyList(),
+    val friendCardOwners: Map<String, String> = emptyMap(),
+    val friendCardPlayCount: Map<String, Int> = emptyMap(),
     val roundWinner: String? = null,
     val createdAt: Long = System.currentTimeMillis()
 ) {
@@ -55,6 +57,8 @@ data class RoomDto(
             bidWinner = bidWinner,
             activeBidders = activeBidders,
             friendCards = friendCards,
+            friendCardOwners = friendCardOwners,
+            friendCardPlayCount = friendCardPlayCount,
             roundWinner = roundWinner,
             baseFriends = baseFriends,
             bonusFriendThreshold = highBidThreshold,

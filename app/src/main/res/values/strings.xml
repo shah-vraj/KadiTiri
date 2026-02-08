@@ -57,4 +57,10 @@
     <string name="txt_friend_nth">Friend %1$d</string>
     <string name="txt_friends_count">"Friends: %1$d"</string>
     <string name="txt_bonus_friend_threshold">"Bonus friend at: %1$d"</string>
+    <string name="txt_team_bidder">Bidder Team</string>
+    <string name="txt_team_non_bidder">Non-Bidder Team</string>
+    <string name="txt_team_won">%1$s Won!</string>
+    <string name="txt_team_score">Team Score: %1$d</string>
+    <string name="txt_bid_target">Bid Target: %1$d</string>
+    <string name="txt_unknown_friend">Unknown</string>
 </resources>

@@ -18,6 +18,8 @@ data class GameUiState(
     val bidWinner: String? = null,
     val activeBidders: List<String> = emptyList(),
     val friendCards: List<String> = emptyList(),
+    val friendCardOwners: Map<String, String> = emptyMap(),
+    val friendCardPlayCount: Map<String, Int> = emptyMap(),
     val roundWinner: String? = null,
     val baseFriends: Int = 0,
     val bonusFriendThreshold: Int = 0,
