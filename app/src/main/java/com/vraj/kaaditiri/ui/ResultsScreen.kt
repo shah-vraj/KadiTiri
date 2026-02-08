@@ -4,12 +4,10 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,15 +15,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,65 +43,12 @@ import androidx.compose.ui.unit.sp
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.ui.base.BaseButton
 import com.vraj.kaaditiri.ui.model.TeamDetails
+import com.vraj.kaaditiri.ui.model.result.ConfettiParticle
+import com.vraj.kaaditiri.ui.model.result.PoopParticle
 import com.vraj.kaaditiri.viewmodel.MainViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.sin
-import kotlin.random.Random
-import com.vraj.kaaditiri.domain.model.Card as GameCard
-
-// region Particle models
-
-private data class ConfettiParticle(
-    val x: Float,
-    val initialY: Float,
-    val size: Float,
-    val color: Color,
-    val speed: Float,
-    val rotationSpeed: Float,
-    val wobbleAmplitude: Float,
-    val wobbleFrequency: Float,
-    val isCircle: Boolean
-)
-
-private data class PoopParticle(
-    val x: Float,
-    val initialY: Float,
-    val size: Float,
-    val speed: Float,
-    val rotationAngle: Float
-)
-
-private val confettiColors = listOf(
-    Color(0xFFDD600B), Color(0xFFFFD700), Color(0xFFE53935),
-    Color(0xFF4CAF50), Color(0xFF2196F3), Color(0xFFFF9800), Color(0xFFE91E63)
-)
-
-private fun generateConfettiParticles(count: Int = 80) = List(count) {
-    ConfettiParticle(
-        x = Random.nextFloat(),
-        initialY = Random.nextFloat() * -0.3f - 0.05f,
-        size = Random.nextFloat() * 8f + 8f,
-        color = confettiColors.random(),
-        speed = Random.nextFloat() * 1f + 0.5f,
-        rotationSpeed = Random.nextFloat() * 6f - 3f,
-        wobbleAmplitude = Random.nextFloat() * 30f + 10f,
-        wobbleFrequency = Random.nextFloat() * 0.04f + 0.02f,
-        isCircle = Random.nextBoolean()
-    )
-}
-
-private fun generatePoopParticles(count: Int = 40) = List(count) {
-    PoopParticle(
-        x = Random.nextFloat(),
-        initialY = Random.nextFloat() * -0.4f - 0.05f,
-        size = Random.nextFloat() * 12f + 20f,
-        speed = Random.nextFloat() * 0.6f + 0.6f,
-        rotationAngle = Random.nextFloat() * 30f - 15f
-    )
-}
-
-// endregion
 
 @Composable
 fun ResultsScreen(viewModel: MainViewModel) {
@@ -122,78 +65,93 @@ fun ResultsScreen(viewModel: MainViewModel) {
     else
         stringResource(R.string.txt_team_non_bidder)
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Scaffold(
+            containerColor = Color.Transparent,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Spacer(modifier = Modifier.height(32.dp))
-
-            Text(
-                text = stringResource(R.string.txt_game_over),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onPrimary,
-                fontWeight = FontWeight.Bold
-            )
-
-            Text(
-                text = stringResource(R.string.txt_team_won, winningTeamName),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.secondary,
-                fontWeight = FontWeight.Bold
-            )
-
-            Text(
-                text = stringResource(R.string.txt_bid_target, uiState.currentBid),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimary
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            LazyColumn(
+        ) { innerPadding ->
+            Box(
                 modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                    .fillMaxSize()
+                    .padding(innerPadding)
             ) {
-                item {
-                    TeamSection(
-                        team = bidderTeam,
-                        isWinningTeam = bidderTeamWon
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Spacer(modifier = Modifier.height(32.dp))
+
+                    Text(
+                        text = stringResource(R.string.txt_game_over),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        fontWeight = FontWeight.Bold
                     )
+
+                    Text(
+                        text = stringResource(R.string.txt_team_won, winningTeamName),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.secondary,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Text(
+                        text = stringResource(R.string.txt_bid_target, uiState.currentBid),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    LazyColumn(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        item {
+                            TeamSection(
+                                team = bidderTeam,
+                                isWinningTeam = bidderTeamWon
+                            )
+                        }
+
+                        item {
+                            TeamSection(
+                                team = nonBidderTeam,
+                                isWinningTeam = !bidderTeamWon
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    BaseButton(text = stringResource(R.string.txt_leave_room)) {
+                        viewModel.exitGame()
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
                 }
 
-                item {
-                    TeamSection(
-                        team = nonBidderTeam,
-                        isWinningTeam = !bidderTeamWon
-                    )
+                if (bidderTeamWon) {
+                    ConfettiOverlay()
+                } else {
+                    PoopOverlay()
                 }
             }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            BaseButton(text = stringResource(R.string.txt_leave_room)) {
-                viewModel.exitGame()
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-
-        if (bidderTeamWon) {
-            ConfettiOverlay()
-        } else {
-            PoopOverlay()
         }
     }
 }
 
 @Composable
 private fun ConfettiOverlay(modifier: Modifier = Modifier) {
-    val particles = remember { generateConfettiParticles() }
+    val particles = remember { List(80) { ConfettiParticle() } }
     val progress = remember { Animatable(0f) }
     val alpha = remember { Animatable(1f) }
 
@@ -244,7 +202,7 @@ private fun ConfettiOverlay(modifier: Modifier = Modifier) {
 
 @Composable
 private fun PoopOverlay(modifier: Modifier = Modifier) {
-    val particles = remember { generatePoopParticles() }
+    val particles = remember { List(40) { PoopParticle() } }
     val progress = remember { Animatable(0f) }
     val alpha = remember { Animatable(1f) }
 
@@ -325,7 +283,9 @@ fun TeamSection(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            team.players.forEachIndexed { index, player ->
+            team.players
+                .sortedByDescending { it.score }
+                .forEachIndexed { index, player ->
                 PlayerRow(name = player.name, score = player.score)
                 if (index < team.players.lastIndex) {
                     HorizontalDivider(
@@ -358,60 +318,5 @@ private fun PlayerRow(name: String, score: Int) {
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onPrimary
         )
-    }
-}
-
-@Composable
-fun PlayingCard(
-    modifier: Modifier = Modifier,
-    card: GameCard,
-    onClick: (() -> Unit)? = null
-) {
-    val cardModifier = if (onClick != null) {
-        modifier.clickable(onClick = onClick)
-    } else {
-        modifier
-    }
-
-    Card(
-        modifier = cardModifier
-            .width(90.dp)
-            .height(140.dp),
-        shape = RoundedCornerShape(8.dp),
-        elevation = CardDefaults.cardElevation(4.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.onPrimary)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = card.rank.shortName(),
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .align(Alignment.Start)
-                    .padding(start = 4.dp)
-            )
-            Text(
-                text = card.suit.symbol(),
-                fontSize = 32.sp,
-                color = card.suit.color()
-            )
-            Text(
-                text = card.rank.shortName(),
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = card.suit.color(),
-                modifier = Modifier
-                    .align(Alignment.End)
-                    .padding(end = 4.dp)
-                    .rotate(180f)
-            )
-        }
     }
 }

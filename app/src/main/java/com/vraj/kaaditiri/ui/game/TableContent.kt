@@ -49,16 +49,17 @@ fun TableContent(
         val participants = uiState.participants
         if (participants.isEmpty()) return@remember emptyList()
 
-        val roundStarter = if (uiState.currentGameWithPlayer.isNotEmpty()) {
+        val roundStarterId = if (uiState.currentGameWithPlayer.isNotEmpty()) {
             uiState.currentGameWithPlayer.first().first
         } else {
             uiState.turn
         }
 
-        roundStarter?.let { starter ->
-            val startIndex = participants.indexOf(starter)
+        roundStarterId?.let { starterId ->
+            val startIndex = participants.indexOfFirst { it.userId == starterId }
             if (startIndex != -1) {
-                participants.slice(startIndex until participants.size) + participants.slice(0 until startIndex)
+                participants.slice(startIndex until participants.size) +
+                        participants.slice(0 until startIndex)
             } else {
                 participants
             }
@@ -78,7 +79,9 @@ fun TableContent(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = if (isMyTurn) stringResource(R.string.txt_your_turn) else stringResource(R.string.txt_players_turn, uiState.turn.orEmpty()),
+            text = if (isMyTurn)
+                stringResource(R.string.txt_your_turn)
+            else stringResource(R.string.txt_players_turn, uiState.getPlayerTurnName()),
             style = MaterialTheme.typography.headlineMedium,
             color = if (isMyTurn) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onPrimary,
             fontWeight = FontWeight.Bold,
@@ -108,7 +111,7 @@ fun TableContent(
                     contentPadding = PaddingValues(horizontal = 24.dp)
                 ) {
                     items(roundPlayerOrder) { player ->
-                        val card = playedCardsMap[player]
+                        val card = playedCardsMap[player.userId]
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -118,7 +121,7 @@ fun TableContent(
                             } ?: DummyCard()
 
                             Text(
-                                text = player,
+                                text = player.username,
                                 color = MaterialTheme.colorScheme.onPrimary,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold
@@ -216,7 +219,7 @@ private fun DummyCard(modifier: Modifier = Modifier) {
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = "?",
+                text = stringResource(R.string.txt_question_mark),
                 style = MaterialTheme.typography.displayLarge,
                 color = Color.White.copy(alpha = 0.8f),
                 fontSize = 48.sp,

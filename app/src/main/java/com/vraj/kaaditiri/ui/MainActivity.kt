@@ -111,7 +111,9 @@ class MainActivity : ComponentActivity() {
             }
 
             composable<WaitingScreenRoute> {
-                WaitingScreen(viewModel)
+                WaitingScreen(viewModel) {
+                    navHostController.popBackStack()
+                }
             }
 
             composable<GameScreenRoute> {
