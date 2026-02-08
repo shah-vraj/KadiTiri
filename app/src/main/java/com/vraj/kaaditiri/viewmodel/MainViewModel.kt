@@ -6,12 +6,14 @@ import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.DeckGenerator
 import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_CARDS_IN_ONE_DECK
 import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_POINTS_IN_ONE_DECK
+import com.vraj.kaaditiri.data.User
 import com.vraj.kaaditiri.data.models.PlayedCardDto
 import com.vraj.kaaditiri.data.models.RoomDto
 import com.vraj.kaaditiri.domain.model.Card
 import com.vraj.kaaditiri.domain.model.Suit
 import com.vraj.kaaditiri.domain.repository.AuthRepository
 import com.vraj.kaaditiri.domain.repository.GameRepository
+import com.vraj.kaaditiri.ui.game.toOrdinal
 import com.vraj.kaaditiri.ui.model.GameUiState
 import com.vraj.kaaditiri.ui.model.PlayerDetails
 import com.vraj.kaaditiri.ui.model.TeamDetails
@@ -23,8 +25,11 @@ import com.vraj.kaaditiri.util.SplashScreenRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.reflect.KClass
@@ -45,8 +50,35 @@ class MainViewModel @Inject constructor(
     private val _username = MutableStateFlow("")
     val username = _username.asStateFlow()
 
+    private val _user = MutableStateFlow(User())
+    val user = _user.asStateFlow()
+
     private val _roomCode = MutableStateFlow("")
     val roomCode = _roomCode.asStateFlow()
+
+    private val _joinedRooms = MutableStateFlow<Map<String, RoomDto>>(emptyMap())
+    val joinedRooms = _joinedRooms.asStateFlow()
+
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery = _searchQuery.asStateFlow()
+
+    private val _availableRooms = MutableStateFlow<Map<String, RoomDto>>(emptyMap())
+    val filteredAvailableRooms = searchQuery
+        .combine(_availableRooms) { query, rooms ->
+            if (query.isBlank()) {
+                rooms
+            } else {
+                rooms.filter { (roomCode, room) ->
+                    roomCode.contains(query, ignoreCase = true) ||
+                            room.toUiState(roomCode).getHostname().contains(query, ignoreCase = true)
+                }
+            }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyMap()
+        )
 
     private val _selectedCard = MutableStateFlow<Card?>(null)
     var selectedCard = _selectedCard.asStateFlow()
@@ -55,12 +87,16 @@ class MainViewModel @Inject constructor(
 
     private val authStateListener = FirebaseAuth.AuthStateListener { firebaseAuth ->
         val user = firebaseAuth.currentUser
-        _startDestination.value = user?.let { HomeScreenRoute::class } ?: AuthScreenRoute::class
+        _startDestination.value = user?.let { currentUser ->
+            HomeScreenRoute::class.also {
+                loadCurrentUser()
+                observeAvailableRooms(currentUser.uid)
+            }
+        } ?: AuthScreenRoute::class
     }
 
     init {
         firebaseAuth.addAuthStateListener(authStateListener)
-        loadCurrentUser()
     }
 
     override fun onCleared() {
@@ -72,9 +108,13 @@ class MainViewModel @Inject constructor(
         _roomCode.value = code.filter { !it.isWhitespace() }.uppercase()
     }
 
+    fun onSearchQueryChange(query: String) {
+        _searchQuery.value = query.filter { !it.isWhitespace() }.uppercase()
+    }
+
     fun createRoom() {
         viewModelScope.launch {
-            runCatching { _roomCode.value = gameRepository.createRoom(username.value) }
+            runCatching { _roomCode.value = gameRepository.createRoom(user.value) }
                 .onSuccess { connectToRoom(_roomCode.value) }
                 .onFailure { onFailure(it) }
         }
@@ -88,7 +128,7 @@ class MainViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            runCatching { gameRepository.joinRoom(code, username.value) }
+            runCatching { gameRepository.joinRoom(code, user.value) }
                 .onSuccess { connectToRoom(code) }
                 .onFailure { onFailure(it) }
         }
@@ -97,7 +137,7 @@ class MainViewModel @Inject constructor(
     fun leaveRoom() {
         val code = roomCode.value.trim()
         viewModelScope.launch {
-            runCatching { gameRepository.leaveRoom(code, username.value).also { exitGame() } }
+            runCatching { gameRepository.leaveRoom(code, user.value.userId).also { exitGame() } }
                 .onFailure { onFailure(it) }
         }
     }
@@ -121,7 +161,7 @@ class MainViewModel @Inject constructor(
             val deck = DeckGenerator.generateDeck(shuffledParticipants.size)
             setPlayerHands(
                 currentRoomCode,
-                distributeCards(deck, shuffledParticipants)
+                distributeCards(deck, shuffledParticipants.map { it.userId })
             )
 
             // Calculate initial bid from the deck size
@@ -134,8 +174,8 @@ class MainViewModel @Inject constructor(
 
     fun placeBid(amount: Int) {
         val roomCode = uiState.value.roomCode
-        val nextPlayer = getNextBidder(uiState.value.activeBidders, username.value)
-        placeBid(roomCode, username.value, amount, nextPlayer)
+        val nextPlayer = getNextBidder(uiState.value.activeBidders, user.value.userId)
+        placeBid(roomCode, user.value.userId, amount, nextPlayer)
     }
 
     fun passBid() {
@@ -143,7 +183,7 @@ class MainViewModel @Inject constructor(
         val currentRoomCode = currentState.roomCode
 
         val activeBidders = currentState.activeBidders
-        val remainingBidders = activeBidders - username.value
+        val remainingBidders = activeBidders - user.value.userId
 
         viewModelScope.launch {
             if (remainingBidders.size == 1) {
@@ -154,8 +194,8 @@ class MainViewModel @Inject constructor(
                 gameRepository.updateTurn(currentRoomCode, winner)
                 gameRepository.updateState(currentRoomCode, RoomDto.State.TRUMP_SELECTION.name)
             } else {
-                val nextPlayer = getNextBidder(activeBidders, username.value)
-                gameRepository.passBid(currentRoomCode, username.value, nextPlayer)
+                val nextPlayer = getNextBidder(activeBidders, user.value.userId)
+                gameRepository.passBid(currentRoomCode, user.value.userId, nextPlayer)
             }
         }
     }
@@ -175,7 +215,7 @@ class MainViewModel @Inject constructor(
                 _selectedCard.value = if (_selectedCard.value == card) null else card
 
             // Playing stage but it is not your turn
-            uiState.value.turn != username.value ->
+            uiState.value.turn != user.value.userId ->
                 showToast(AppToast.StringResource(R.string.txt_not_your_turn))
 
             // Playing stage, your turn but the card is not yet selected
@@ -201,16 +241,58 @@ class MainViewModel @Inject constructor(
             cards.sumOf { it.points() }
         }
 
+    fun buildTeams(state: GameUiState): Pair<TeamDetails, TeamDetails> {
+        val scores = calculateScores(state.winningCards)
+        val bidderMembers = mutableSetOf(state.bidWinner.orEmpty())
+        bidderMembers.addAll(state.friendCardOwners.values)
+
+        val bidderPlayers = state.participants.filter { it.userId in bidderMembers }.map { user ->
+            PlayerDetails(
+                name = user.username,
+                score = scores[user.userId] ?: 0,
+                cards = state.winningCards[user.userId] ?: emptyList()
+            )
+        }
+        val nonBidderPlayers = state.participants.filter { it.userId !in bidderMembers }.map { user ->
+            PlayerDetails(
+                name = user.username,
+                score = scores[user.userId] ?: 0,
+                cards = state.winningCards[user.userId] ?: emptyList()
+            )
+        }
+
+        val bidderTeam = TeamDetails(
+            name = "Bidder Team",
+            score = bidderPlayers.sumOf { it.score },
+            players = bidderPlayers
+        )
+        val nonBidderTeam = TeamDetails(
+            name = "Non-Bidder Team",
+            score = nonBidderPlayers.sumOf { it.score },
+            players = nonBidderPlayers
+        )
+        return bidderTeam to nonBidderTeam
+    }
+
     private fun loadCurrentUser() {
         firebaseAuth.currentUser?.let { firebaseUser ->
             viewModelScope.launch {
                 authRepository.getUserData(firebaseUser.uid)
                     .collect { result ->
                         result
-                            .onSuccess { _username.value = it.username }
+                            .onSuccess { user -> _user.value = user }
                             .onFailure { onFailure(it) }
                     }
             }
+        }
+    }
+
+    private fun observeAvailableRooms(userId: String) {
+        gameRepository.observeAvailableRooms(userId) { rooms ->
+            _availableRooms.value = rooms
+        }
+        gameRepository.observeJoinedRooms(userId) { rooms ->
+            _joinedRooms.value = rooms
         }
     }
 
@@ -257,12 +339,12 @@ class MainViewModel @Inject constructor(
         val currentState = _uiState.value
         val currentRoomCode = currentState.roomCode.trim()
 
-        if (currentState.turn != username.value)
+        if (currentState.turn != user.value.userId)
             return
 
-        val currentHand = currentState.playingCards[username.value] ?: return
+        val currentHand = currentState.playingCards[user.value.userId] ?: return
         val newHand = currentHand - card
-        val playedCardDto = PlayedCardDto(player = username.value, card = CardSerializer.toJson(card))
+        val playedCardDto = PlayedCardDto(player = user.value.userId, card = CardSerializer.toJson(card))
 
         val newTable = currentState.currentGameWithPlayer.map { (player, pCard) ->
             PlayedCardDto(player, CardSerializer.toJson(pCard))
@@ -271,7 +353,7 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             isPlayingCard = true
             val allHands = currentState.playingCards.toMutableMap()
-            allHands[username.value] = newHand
+            allHands[user.value.userId] = newHand
             setPlayerHands(currentRoomCode, allHands)
             setCurrentGameCards(currentRoomCode, newTable)
 
@@ -298,9 +380,10 @@ class MainViewModel @Inject constructor(
                 else
                     updateTurn(currentRoomCode, winner)
             } else {
-                val currentIndex = currentState.participants.indexOf(username.value)
-                val nextIndex = (currentIndex + 1) % currentState.participants.size
-                val nextPlayer = currentState.participants[nextIndex]
+                val participantIds = currentState.participants.map { it.userId }
+                val currentIndex = participantIds.indexOf(user.value.userId)
+                val nextIndex = (currentIndex + 1) % participantIds.size
+                val nextPlayer = participantIds[nextIndex]
                 updateTurn(currentRoomCode, nextPlayer)
             }
             isPlayingCard = false
@@ -330,39 +413,6 @@ class MainViewModel @Inject constructor(
         return highestCards.last().first
     }
 
-    fun buildTeams(state: GameUiState): Pair<TeamDetails, TeamDetails> {
-        val scores = calculateScores(state.winningCards)
-        val bidderMembers = mutableSetOf(state.bidWinner.orEmpty())
-        bidderMembers.addAll(state.friendCardOwners.values)
-
-        val bidderPlayers = state.participants.filter { it in bidderMembers }.map { name ->
-            PlayerDetails(
-                name = name,
-                score = scores[name] ?: 0,
-                cards = state.winningCards[name] ?: emptyList()
-            )
-        }
-        val nonBidderPlayers = state.participants.filter { it !in bidderMembers }.map { name ->
-            PlayerDetails(
-                name = name,
-                score = scores[name] ?: 0,
-                cards = state.winningCards[name] ?: emptyList()
-            )
-        }
-
-        val bidderTeam = TeamDetails(
-            name = "Bidder Team",
-            score = bidderPlayers.sumOf { it.score },
-            players = bidderPlayers
-        )
-        val nonBidderTeam = TeamDetails(
-            name = "Non-Bidder Team",
-            score = nonBidderPlayers.sumOf { it.score },
-            players = nonBidderPlayers
-        )
-        return bidderTeam to nonBidderTeam
-    }
-
     private suspend fun trackFriendCards(
         roomCode: String,
         playedCards: List<Pair<String, Card>>
@@ -387,15 +437,7 @@ class MainViewModel @Inject constructor(
             }
         }
 
-        repository.updateFriendCardTracking(roomCode, playCount, owners)
-    }
-
-    private fun Int.toOrdinal(): String = when {
-        this % 100 in 11..13 -> "${this}th"
-        this % 10 == 1 -> "${this}st"
-        this % 10 == 2 -> "${this}nd"
-        this % 10 == 3 -> "${this}rd"
-        else -> "${this}th"
+        gameRepository.updateFriendCardTracking(roomCode, playCount, owners)
     }
 
     private fun onFailure(throwable: Throwable) {
@@ -403,15 +445,15 @@ class MainViewModel @Inject constructor(
     }
 
     //region Repository functions
-    private fun placeBid(roomCode: String, username: String, bidAmount: Int, nextPlayer: String) {
+    private fun placeBid(roomCode: String, userId: String, bidAmount: Int, nextPlayer: String) {
         viewModelScope.launch {
-            gameRepository.placeBid(roomCode, username, bidAmount, nextPlayer)
+            gameRepository.placeBid(roomCode, userId, bidAmount, nextPlayer)
         }
     }
 
-    private fun updateTurn(roomCode: String, username: String) {
+    private fun updateTurn(roomCode: String, userId: String) {
         viewModelScope.launch {
-            gameRepository.updateTurn(roomCode, username)
+            gameRepository.updateTurn(roomCode, userId)
         }
     }
 

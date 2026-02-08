@@ -16,6 +16,7 @@
     <string name="txt_host">Host</string>
     <string name="txt_you">You</string>
     <string name="txt_room_and_code">Room: %1$s</string>
+    <string name="txt_host_and_name">Host: %1$s</string>
     <string name="txt_trump_and_suit">Trump: %1$s</string>
     <string name="txt_waiting_for_host_to_setup_game">Waiting for host to setup game…</string>
     <string name="txt_you_can_check_your_cards_below">You can check your cards below</string>
@@ -86,4 +87,12 @@
     <string name="txt_select_an_image">Select an Image</string>
     <string name="txt_cancel">Cancel</string>
     <string name="txt_profile">Profile</string>
+    <string name="txt_no_rooms_available">No rooms available to join!</string>
+    <string name="txt_no_of_players">%1$d players</string>
+    <string name="txt_search_by_room_or_host">Search by room or host</string>
+    <string name="txt_my_score">My Score: %1$d</string>
+    <string name="txt_question_mark">\?</string>
+    <string name="txt_all_available_rooms_to_join">All available rooms to join</string>
+    <string name="txt_all_joined_rooms">All joined rooms</string>
+    <string name="txt_no_rooms_joined">You haven\'t joined any room yet!</string>
 </resources>

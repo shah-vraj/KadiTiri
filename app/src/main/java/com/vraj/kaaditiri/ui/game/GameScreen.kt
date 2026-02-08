@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.vraj.kaaditiri.R
+import com.vraj.kaaditiri.data.User
 import com.vraj.kaaditiri.data.models.RoomDto
 import com.vraj.kaaditiri.ui.HandleToast
 import com.vraj.kaaditiri.ui.model.GameUiState
@@ -44,21 +45,25 @@ import com.vraj.kaaditiri.domain.model.Card as GameCard
 @Composable
 fun GameScreen(viewModel: MainViewModel) {
     val uiState by viewModel.uiState.collectAsState()
-    val currentUser by viewModel.username.collectAsState()
+    val user by viewModel.user.collectAsState()
 
-    val myHand = uiState.playingCards[currentUser] ?: emptyList()
-    val isMyTurn = uiState.turn == currentUser
+    val myHand = uiState.playingCards[user.userId] ?: emptyList()
+    val isMyTurn = uiState.turn == user.userId
 
     val sortedHand = remember(myHand) {
         myHand.sortedWith(compareBy({ it.suit }, { it.rank.value }))
     }
     val myScore = remember(uiState.winningCards) {
-        viewModel.calculateScores(uiState.winningCards)[currentUser] ?: 0
+        viewModel.calculateScores(uiState.winningCards)[user.userId] ?: 0
     }
 
     HandleToast(viewModel)
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -78,7 +83,7 @@ fun GameScreen(viewModel: MainViewModel) {
 
             CenterContent(
                 uiState = uiState,
-                currentUser = currentUser,
+                currentUser = user,
                 viewModel = viewModel,
                 isMyTurn = isMyTurn,
                 modifier = Modifier
@@ -98,7 +103,7 @@ fun GameScreen(viewModel: MainViewModel) {
 
         WinnerOverlay(
             isVisible = uiState.roundWinner != null,
-            username = uiState.roundWinner.orEmpty(),
+            username = uiState.getRoundWinnerName(),
             modifier = Modifier.align(Alignment.Center)
         )
     }
@@ -114,7 +119,7 @@ private fun GameScreenTopBar(uiState: GameUiState, modifier: Modifier = Modifier
         Column {
             if (uiState.state != RoomDto.State.BIDDING.name) {
                 Text(
-                    text = "Current Bid: ${uiState.currentBid}",
+                    text = stringResource(R.string.txt_current_bid, uiState.currentBid),
                     color = MaterialTheme.colorScheme.onPrimary,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.titleMedium
@@ -138,7 +143,7 @@ private fun GameScreenTopBar(uiState: GameUiState, modifier: Modifier = Modifier
                 )
 
                 Text(
-                    text = stringResource(R.string.txt_highest_bidder, uiState.bidWinner ?: ""),
+                    text = stringResource(R.string.txt_highest_bidder, uiState.getBidWinnerName()),
                     color = MaterialTheme.colorScheme.onPrimary,
                     style = MaterialTheme.typography.bodyMedium
                 )
@@ -176,7 +181,7 @@ private fun DeclaredFriendsContent(friends: List<String>) {
 @Composable
 private fun CenterContent(
     uiState: GameUiState,
-    currentUser: String,
+    currentUser: User,
     viewModel: MainViewModel,
     isMyTurn: Boolean,
     modifier: Modifier = Modifier
@@ -236,7 +241,7 @@ private fun GameScreenBottomBar(
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
-                text = "My Score: $score",
+                text = stringResource(R.string.txt_my_score, score),
                 color = MaterialTheme.colorScheme.onPrimary,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold

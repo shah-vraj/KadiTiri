@@ -10,7 +10,7 @@ interface AuthRepository {
 
     suspend fun signup(email: String, password: String, username: String): Flow<Result<Unit>>
 
-    suspend fun getUserData(userId: String): Flow<Result<User>>
+    fun getUserData(userId: String): Flow<Result<User>>
 
     suspend fun updateUserData(userId: String, user: User): Flow<Result<Unit>>
 

@@ -2,13 +2,14 @@ package com.vraj.kaaditiri.data.models
 
 import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_CARDS_IN_ONE_DECK
 import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_POINTS_IN_ONE_DECK
+import com.vraj.kaaditiri.data.User
 import com.vraj.kaaditiri.ui.model.GameUiState
 import com.vraj.kaaditiri.util.CardSerializer
 import kotlin.math.ceil
 
 data class RoomDto(
     val host: String = "",
-    val participants: List<String> = listOf(host),
+    val participants: List<User> = emptyList(),
     val state: String = State.WAITING.name,
     val trumpSuit: String? = null,
     val turn: String? = null,
@@ -46,7 +47,7 @@ data class RoomDto(
         val bonusFriendThreshold = (ceil(rawThreshold / 5.0) * 5).toInt()
 
         val bonusFriends = if (currentBid >= bonusFriendThreshold) 1 else 0
-        val friendsCount = (baseFriends + bonusFriends).coerceAtMost(ceil(totalPlayers / 2.0).toInt())
+        val friendsCount = (baseFriends + bonusFriends).coerceAtMost(ceil(totalPlayers / 2.0).toInt() - 1)
 
         return GameUiState(
             roomCode = roomCode,
