@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.ui.base.BaseButton
+import com.vraj.kaaditiri.ui.model.PlayerDetails
+import com.vraj.kaaditiri.ui.model.TeamDetails
 import com.vraj.kaaditiri.viewmodel.MainViewModel
 import com.vraj.kaaditiri.domain.model.Card as GameCard
 
@@ -39,40 +42,41 @@ import com.vraj.kaaditiri.domain.model.Card as GameCard
 fun ResultsScreen(viewModel: MainViewModel) {
     val uiState by viewModel.uiState.collectAsState()
 
-    val scores = remember(uiState.winningCards) {
-        viewModel.calculateScores(uiState.winningCards)
-            .toList()
-            .sortedByDescending { it.second }
+    val (bidderTeam, nonBidderTeam) = remember(uiState.winningCards, uiState.friendCardOwners) {
+        viewModel.buildTeams(uiState)
     }
+
+    val bidderTeamWon = bidderTeam.score >= uiState.currentBid
+    val winningTeamName = if (bidderTeamWon)
+        stringResource(R.string.txt_team_bidder)
+    else
+        stringResource(R.string.txt_team_non_bidder)
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
+            .padding(horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(modifier = Modifier.height(32.dp))
 
         Text(
             text = stringResource(R.string.txt_game_over),
-            style = MaterialTheme.typography.displayMedium,
+            style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onPrimary,
             fontWeight = FontWeight.Bold
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
-
         Text(
-            text = stringResource(R.string.txt_final_standings),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onPrimary
+            text = stringResource(R.string.txt_team_won, winningTeamName),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.secondary,
+            fontWeight = FontWeight.Bold
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
-
         Text(
-            text = stringResource(R.string.txt_original_bid, uiState.currentBid),
-            style = MaterialTheme.typography.titleLarge,
+            text = stringResource(R.string.txt_bid_target, uiState.currentBid),
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onPrimary
         )
 
@@ -82,88 +86,106 @@ fun ResultsScreen(viewModel: MainViewModel) {
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(scores) { (player, score) ->
-                val wonCards = uiState.winningCards[player] ?: emptyList()
-                ResultItem(
-                    name = player,
-                    score = score,
-                    isWinner = score == scores.firstOrNull()?.second,
-                    wonCards = wonCards
+            item {
+                TeamSection(
+                    team = bidderTeam,
+                    isWinningTeam = bidderTeamWon
+                )
+            }
+
+            item {
+                TeamSection(
+                    team = nonBidderTeam,
+                    isWinningTeam = !bidderTeamWon
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         BaseButton(text = stringResource(R.string.txt_leave_room)) {
             viewModel.exitGame()
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+    }
+}
+
+@Composable
+fun TeamSection(
+    team: TeamDetails,
+    isWinningTeam: Boolean
+) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = if (isWinningTeam)
+                MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f)
+            else
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+        ),
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = team.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+                Text(
+                    text = stringResource(R.string.txt_player_pts, team.score),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = if (isWinningTeam)
+                        MaterialTheme.colorScheme.secondary
+                    else
+                        MaterialTheme.colorScheme.onPrimary
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            team.players.forEachIndexed { index, player ->
+                PlayerRow(name = player.name, score = player.score)
+                if (index < team.players.lastIndex) {
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.1f),
+                        modifier = Modifier.padding(vertical = 4.dp)
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
-fun ResultItem(
-    name: String,
-    score: Int,
-    isWinner: Boolean,
-    wonCards: List<GameCard>
-) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth()
+private fun PlayerRow(name: String, score: Int) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.padding(vertical = 16.dp)) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (isWinner) {
-                        Text(
-                            text = "👑 ",
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                    }
-                    Text(
-                        text = name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.txt_player_pts, score),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
-            }
-
-            if (wonCards.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(12.dp))
-                LazyRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(80.dp),
-                    horizontalArrangement = Arrangement.spacedBy((-25).dp),
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    items(wonCards.sortedWith(compareBy({ it.suit }, { it.rank.value }))) { card ->
-                        PlayingCard(
-                            card = card,
-                            modifier = Modifier.width(55.dp)
-                        )
-                    }
-                }
-            }
-        }
+        Text(
+            text = name,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onPrimary
+        )
+        Text(
+            text = stringResource(R.string.txt_player_pts, score),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onPrimary
+        )
     }
 }
 
