@@ -173,6 +173,18 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
         roomsRef.child(roomCode).child("roundWinner").setValue(winner).await()
     }
 
+    override suspend fun updateFriendCardTracking(
+        roomCode: String,
+        playCount: Map<String, Int>,
+        owners: Map<String, String>
+    ) {
+        val updates = mapOf<String, Any>(
+            "friendCardPlayCount" to playCount,
+            "friendCardOwners" to owners
+        )
+        roomsRef.child(roomCode).updateChildren(updates).await()
+    }
+
     private fun generateRoomCode(): String {
         val chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
         return (1..6)

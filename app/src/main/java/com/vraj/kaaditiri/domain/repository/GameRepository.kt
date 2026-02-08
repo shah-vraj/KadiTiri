@@ -39,4 +39,10 @@ interface GameRepository {
     suspend fun initializeBidding(roomCode: String, participants: List<String>, initialBid: Int)
 
     suspend fun setRoundWinner(roomCode: String, winner: String?)
+
+    suspend fun updateFriendCardTracking(
+        roomCode: String,
+        playCount: Map<String, Int>,
+        owners: Map<String, String>
+    )
 }
