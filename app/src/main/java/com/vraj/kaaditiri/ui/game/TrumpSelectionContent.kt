@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.DeckGenerator
+import com.vraj.kaaditiri.data.User
 import com.vraj.kaaditiri.domain.model.Rank
 import com.vraj.kaaditiri.domain.model.Suit
 import com.vraj.kaaditiri.ui.base.BaseButton
@@ -50,10 +51,10 @@ import com.vraj.kaaditiri.ui.model.GameUiState
 @Composable
 fun TrumpSelectionContent(
     uiState: GameUiState,
-    currentUser: String,
+    currentUser: User,
     onConfirm: (Suit, List<String>) -> Unit
 ) {
-    val isCurrentUserBidWinner = uiState.bidWinner == currentUser
+    val isCurrentUserBidWinner = uiState.bidWinner == currentUser.userId
     var selectedSuit by remember { mutableStateOf(Suit.HEARTS) }
 
     val friends = remember(uiState.friendsCount) {
@@ -65,7 +66,7 @@ fun TrumpSelectionContent(
             Text(
                 text = stringResource(
                     R.string.txt_waiting_for_to_select_trump_and_friends,
-                    uiState.bidWinner ?: "bidWinner"
+                    uiState.getBidWinnerName()
                 ),
                 color = MaterialTheme.colorScheme.onPrimary,
                 style = MaterialTheme.typography.titleMedium,
@@ -89,7 +90,6 @@ fun TrumpSelectionContent(
             fontWeight = FontWeight.Bold
         )
 
-        // Suit Selection
         SuitSelection(
             selectedSuit = selectedSuit,
             onSelectSuit = {
@@ -108,7 +108,6 @@ fun TrumpSelectionContent(
             fontWeight = FontWeight.Bold
         )
 
-        // Friend Selectors
         friends.value.forEachIndexed { index, selection ->
             val deckCount = ((uiState.playingCards.values.flatten().size - 1) /
                     DeckGenerator.TOTAL_CARDS_IN_ONE_DECK) + 1
@@ -263,7 +262,7 @@ private fun <T> DropdownSelector(
 }
 
 // Helper to get ordinal string (1st, 2nd, 3rd, 4th, etc.)
-private fun Int.toOrdinal(): String = when {
+fun Int.toOrdinal(): String = when {
     this % 100 in 11..13 -> "${this}th"
     this % 10 == 1 -> "${this}st"
     this % 10 == 2 -> "${this}nd"

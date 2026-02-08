@@ -1,38 +1,32 @@
 package com.vraj.kaaditiri.ui.home
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.Interaction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SecondaryTabRow
-import androidx.compose.material3.Tab
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,100 +35,157 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.vraj.kaaditiri.R
+import com.vraj.kaaditiri.data.models.RoomDto
 import com.vraj.kaaditiri.ui.HandleToast
 import com.vraj.kaaditiri.ui.base.BaseButton
 import com.vraj.kaaditiri.ui.base.BaseTextField
 import com.vraj.kaaditiri.util.ProfileScreenRoute
 import com.vraj.kaaditiri.viewmodel.MainViewModel
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 
 @Composable
 fun HomeScreen(viewModel: MainViewModel, navController: NavController) {
-    val roomCode by viewModel.roomCode.collectAsState()
-    var selectedTabIndex by remember { mutableIntStateOf(0) }
-
-    val buttonText by remember(selectedTabIndex) {
-        derivedStateOf {
-            if (selectedTabIndex == 0) R.string.txt_new_room else R.string.txt_join_room
-        }
-    }
+    val availableRooms by viewModel.filteredAvailableRooms.collectAsState()
+    val joinedRooms by viewModel.joinedRooms.collectAsState()
+    val searchQuery by viewModel.searchQuery.collectAsState()
 
     HandleToast(viewModel)
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Row(
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically,
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Scaffold(
+            containerColor = Color.Transparent,
             modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
-                .background(MaterialTheme.colorScheme.onPrimary)
-                .padding(16.dp)
-                .padding(bottom = 16.dp)
-        ) {
+                .fillMaxSize()
+                .padding(top = 25.dp)
+        ) { innerPadding ->
             Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) { navController.navigate(ProfileScreenRoute) }
-                    .padding(5.dp)
+                    .fillMaxSize()
+                    .padding(innerPadding)
             ) {
-                Icon(
-                    imageVector = Icons.Default.Person,
-                    contentDescription = "Profile",
-                    tint = MaterialTheme.colorScheme.primary
-                )
+                LazyColumn(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(15.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 25.dp)
+                ) {
+                    item {
+                        Text(
+                            text = stringResource(R.string.txt_all_available_rooms_to_join),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
 
-                Text(
-                    text = stringResource(R.string.txt_profile),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
+                    item {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            BaseTextField(
+                                text = searchQuery,
+                                onValueChanged = viewModel::onSearchQueryChange,
+                                placeholder = stringResource(R.string.txt_search_by_room_or_host)
+                            )
 
-        }
+                            if (availableRooms.isEmpty()) {
+                                Text(
+                                    text = stringResource(R.string.txt_no_rooms_available),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 16.dp)
+                                )
+                            }
+                        }
+                    }
 
-        Column(
-            verticalArrangement = Arrangement.spacedBy(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .align(Alignment.Center)
-                .padding(16.dp)
-        ) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = stringResource(R.string.txt_home_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
+                    items(
+                        availableRooms.entries.toList(),
+                        key = { "available_${it.key}" }
+                    ) { (roomCode, room) ->
+                        AvailableRoomItem(roomCode = roomCode, room = room) {
+                            viewModel.onRoomCodeChange(roomCode)
+                            viewModel.joinRoom()
+                        }
+                    }
 
-                RoomJoinTypeTabRow(selectedTabIndex = selectedTabIndex) {
-                    selectedTabIndex = it
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = stringResource(R.string.txt_all_joined_rooms),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+
+                    if (joinedRooms.isEmpty()) {
+                        item {
+                            Text(
+                                text = stringResource(R.string.txt_no_rooms_joined),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 16.dp)
+                            )
+                        }
+                    } else {
+                        items(
+                            joinedRooms.entries.toList(),
+                            key = { "joined_${it.key}" }) { (roomCode, room) ->
+                            AvailableRoomItem(roomCode = roomCode, room = room) {
+                                viewModel.onRoomCodeChange(roomCode)
+                                viewModel.joinRoom()
+                            }
+                        }
+                    }
+
+                    item {
+                        Spacer(modifier = Modifier.height(50.dp))
+                        BaseButton(text = stringResource(R.string.txt_new_room)) {
+                            viewModel.createRoom()
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
                 }
-            }
 
-            AnimatedVisibility(
-                visible = selectedTabIndex == 1,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut()
-            ) {
-                BaseTextField(
-                    text = roomCode,
-                    onValueChanged = { viewModel.onRoomCodeChange(it) },
-                    placeholder = stringResource(R.string.txt_enter_room_code)
-                )
-            }
+                Row(
+                    horizontalArrangement = Arrangement.SpaceAround,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+                        .background(MaterialTheme.colorScheme.onPrimary)
+                        .padding(16.dp)
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null
+                            ) { navController.navigate(ProfileScreenRoute) }
+                            .padding(5.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = "",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
 
-            BaseButton(text = stringResource(buttonText)) {
-                viewModel.apply {
-                    if (selectedTabIndex == 0) createRoom() else joinRoom()
+                        Text(
+                            text = stringResource(R.string.txt_profile),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
             }
         }
@@ -142,74 +193,40 @@ fun HomeScreen(viewModel: MainViewModel, navController: NavController) {
 }
 
 @Composable
-fun RoomJoinTypeTabRow(
-    modifier: Modifier = Modifier,
-    selectedTabIndex: Int,
-    onTabSelected: (Int) -> Unit
-) {
-    val tabs = listOf(
-        stringResource(R.string.txt_new_room),
-        stringResource(R.string.txt_join_room)
-    )
-    val interactionSource = remember {
-        object : MutableInteractionSource {
-            override val interactions: Flow<Interaction> = emptyFlow()
-            override suspend fun emit(interaction: Interaction) {}
-            override fun tryEmit(interaction: Interaction): Boolean = true
-        }
-    }
-
-    @Composable
-    fun RoomJoinTypeTab(isSelected: Boolean, title: String) {
-        val backgroundColor by animateColorAsState(
-            targetValue = if (isSelected)
-                MaterialTheme.colorScheme.onPrimary
-            else MaterialTheme.colorScheme.primary,
-            label = ""
-        )
-        val contentColor by animateColorAsState(
-            targetValue = if (isSelected)
-                MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.onPrimary,
-            label = ""
-        )
-
-        Box(
-            contentAlignment = Alignment.Center,
+fun AvailableRoomItem(roomCode: String, room: RoomDto, onJoin: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onJoin() },
+        shape = RoundedCornerShape(8.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.onPrimary)
+    ) {
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 4.dp, horizontal = 4.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(backgroundColor)
-                .border(
-                    1.dp,
-                    MaterialTheme.colorScheme.onPrimary,
-                    RoundedCornerShape(8.dp)
-                )
-                .padding(vertical = 8.dp)
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            Column {
+                Text(
+                    text = stringResource(R.string.txt_room_and_code, roomCode),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = stringResource(
+                        R.string.txt_host_and_name,
+                        room.toUiState(roomCode).getHostname()
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+            }
             Text(
-                text = title,
-                color = contentColor,
-            )
-        }
-    }
-
-    SecondaryTabRow(
-        selectedTabIndex = selectedTabIndex,
-        containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.primary,
-        divider = {},
-        indicator = {},
-        modifier = modifier
-    ) {
-        tabs.forEachIndexed { index, title ->
-            val isSelected = selectedTabIndex == index
-            Tab(
-                selected = isSelected,
-                interactionSource = interactionSource,
-                onClick = { onTabSelected(index) },
-                text = { RoomJoinTypeTab(isSelected, title) }
+                text = stringResource(R.string.txt_no_of_players, room.participants.size),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.secondary
             )
         }
     }

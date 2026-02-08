@@ -20,6 +20,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,48 +36,65 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.vraj.kaaditiri.R
+import com.vraj.kaaditiri.data.User
 import com.vraj.kaaditiri.ui.HandleToast
 import com.vraj.kaaditiri.ui.base.BaseButton
 import com.vraj.kaaditiri.viewmodel.MainViewModel
 
 @Composable
-fun WaitingScreen(viewModel: MainViewModel) {
+fun WaitingScreen(viewModel: MainViewModel, onPopBackStack: () -> Unit) {
     val uiState by viewModel.uiState.collectAsState()
-    val currentUsername by viewModel.username.collectAsState()
+    val user by viewModel.user.collectAsState()
 
-    val isUserHost by remember(uiState.host, currentUsername) {
-        derivedStateOf { uiState.host == currentUsername }
+    val isUserHost by remember(uiState.host, user.userId) {
+        derivedStateOf { uiState.host == user.userId }
     }
 
     HandleToast(viewModel)
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
     ) {
-        RoomCodeBlock(
-            roomCode = uiState.roomCode,
-            modifier = Modifier.padding(top = 32.dp)
-        )
-
-        ParticipantsListBlock(
-            participants = uiState.participants,
-            host = uiState.host,
-            currentUsername = currentUsername,
+        Scaffold(
+            containerColor = Color.Transparent,
             modifier = Modifier
-                .padding(top = 32.dp)
-                .weight(1f)
-        )
+                .fillMaxSize()
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                RoomCodeBlock(
+                    roomCode = uiState.roomCode,
+                    modifier = Modifier.padding(top = 32.dp)
+                )
 
-        StartLeaveRoomBlock(
-            isUserHost = isUserHost,
-            canStartGame = uiState.participants.size >= 4,
-            onStartGame = viewModel::startGame,
-            onLeaveRoom = viewModel::leaveRoom,
-        )
+                ParticipantsListBlock(
+                    participants = uiState.participants,
+                    hostId = uiState.host,
+                    host = uiState.getHostname(),
+                    currentUserId = user.userId,
+                    modifier = Modifier
+                        .padding(top = 32.dp)
+                        .weight(1f)
+                )
+
+                StartLeaveRoomBlock(
+                    isUserHost = isUserHost,
+                    canStartGame = uiState.participants.size >= 4,
+                    onStartGame = viewModel::startGame,
+                    onLeaveRoom = {
+                        viewModel.leaveRoom()
+                        onPopBackStack()
+                    },
+                )
+            }
+        }
     }
 }
 
@@ -106,12 +124,13 @@ private fun RoomCodeBlock(
 
 @Composable
 private fun ParticipantsListBlock(
-    participants: List<String>,
+    participants: List<User>,
+    hostId: String,
     host: String,
-    currentUsername: String,
+    currentUserId: String,
     modifier: Modifier = Modifier
 ) {
-    val otherParticipants = participants.filter { it != host }
+    val otherParticipants = participants.filter { it.userId != hostId }
 
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -134,15 +153,15 @@ private fun ParticipantsListBlock(
                 ParticipantItem(
                     name = host,
                     isHost = true,
-                    isMe = host == currentUsername
+                    isMe = hostId == currentUserId
                 )
             }
 
             items(otherParticipants) { participant ->
                 ParticipantItem(
-                    name = participant,
+                    name = participant.username,
                     isHost = false,
-                    isMe = participant == currentUsername
+                    isMe = participant.userId == currentUserId
                 )
             }
         }

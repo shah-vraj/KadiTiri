@@ -5,6 +5,7 @@ import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.GenericTypeIndicator
 import com.google.firebase.database.ValueEventListener
+import com.vraj.kaaditiri.data.User
 import com.vraj.kaaditiri.data.models.PlayedCardDto
 import com.vraj.kaaditiri.data.models.RoomDto
 import com.vraj.kaaditiri.domain.model.Card
@@ -20,14 +21,14 @@ import kotlin.random.Random
 class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameRepository {
     private val roomsRef = db.child("rooms")
 
-    override suspend fun createRoom(hostUser: String): String {
+    override suspend fun createRoom(user: User): String {
         val roomCode = generateRoomCode()
-        val roomDto = RoomDto(host = hostUser)
+        val roomDto = RoomDto(host = user.userId, participants = listOf(user))
         roomsRef.child(roomCode).setValue(roomDto).await()
         return roomCode
     }
 
-    override suspend fun joinRoom(roomCode: String, username: String) {
+    override suspend fun joinRoom(roomCode: String, user: User) {
         val roomRef = roomsRef.child(roomCode)
         val snapshot = roomRef.get().await()
 
@@ -36,13 +37,12 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
         val room = snapshot.getValue(RoomDto::class.java)
             ?: throw IllegalStateException("Invalid room")
 
-        if (room.participants.contains(username))
-            return // Already joined
+        if (room.participants.any { it.userId == user.userId }) return
 
         if (room.state != RoomDto.State.WAITING.name && room.state != RoomDto.State.NOT_READY.name)
             throw Exception("Game already started")
 
-        val updatedParticipants = room.participants + username
+        val updatedParticipants = room.participants + user
         roomRef.child("participants").setValue(updatedParticipants).await()
     }
 
@@ -50,7 +50,7 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
         roomsRef.child(roomCode).child("state").setValue(state).await()
     }
 
-    override suspend fun updateParticipants(roomCode: String, participants: List<String>) {
+    override suspend fun updateParticipants(roomCode: String, participants: List<User>) {
         roomsRef.child(roomCode).child("participants").setValue(participants).await()
     }
 
@@ -58,8 +58,8 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
         roomsRef.child(roomCode).child("trumpSuit").setValue(suit.name).await()
     }
 
-    override suspend fun updateTurn(roomCode: String, username: String) {
-        roomsRef.child(roomCode).child("turn").setValue(username).await()
+    override suspend fun updateTurn(roomCode: String, userId: String) {
+        roomsRef.child(roomCode).child("turn").setValue(userId).await()
     }
 
     override suspend fun setPlayerHands(roomCode: String, hands: Map<String, List<Card>>) {
@@ -73,34 +73,34 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
 
     override suspend fun addWinningCards(
         roomCode: String,
-        username: String,
+        userId: String,
         cardsWon: List<Card>
     ) {
         val roomRef = roomsRef.child(roomCode)
-        val snapshot = roomRef.child("winningCards").child(username).get().await()
+        val snapshot = roomRef.child("winningCards").child(userId).get().await()
         val existingCards = if (snapshot.exists()) {
             snapshot.getValue(object : GenericTypeIndicator<List<String>>() {}) ?: emptyList()
         } else {
             emptyList()
         }
         val newCards = existingCards + CardSerializer.toJsonList(cardsWon)
-        roomRef.child("winningCards").child(username).setValue(newCards).await()
+        roomRef.child("winningCards").child(userId).setValue(newCards).await()
     }
 
     override suspend fun closeRoom(roomCode: String) {
         roomsRef.child(roomCode).removeValue().await()
     }
 
-    override suspend fun leaveRoom(roomCode: String, username: String) {
+    override suspend fun leaveRoom(roomCode: String, userId: String) {
         val roomSnapshot = roomsRef.child(roomCode).get().await()
         if (!roomSnapshot.exists())
             return
 
         val room = roomSnapshot.getValue(RoomDto::class.java) ?: return
-        if (room.host == username) {
+        if (room.host == userId) {
             closeRoom(roomCode)
         } else {
-            val updatedParticipants = room.participants.filter { it != username }
+            val updatedParticipants = room.participants.filter { it.userId != userId }
             roomsRef.child(roomCode)
                 .child("participants")
                 .setValue(updatedParticipants)
@@ -121,25 +121,35 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
             )
     }
 
-    override suspend fun placeBid(roomCode: String, username: String, bidAmount: Int, nextPlayer: String) {
+    override fun observeAvailableRooms(userId: String, onChange: (Map<String, RoomDto>) -> Unit) {
+        roomsRef.orderByChild("state")
+            .equalTo(RoomDto.State.WAITING.name)
+            .addValueEventListener(getAvailableRoomsEventListener(userId, onChange))
+    }
+
+    override fun observeJoinedRooms(userId: String, onChange: (Map<String, RoomDto>) -> Unit) {
+        roomsRef.addValueEventListener(getJoinedRoomsEventListener(userId, onChange))
+    }
+
+    override suspend fun placeBid(roomCode: String, userId: String, bidAmount: Int, nextPlayerId: String) {
         val roomRef = roomsRef.child(roomCode)
         val updates = mapOf(
             "currentBid" to bidAmount,
-            "bidWinner" to username,
-            "turn" to nextPlayer
+            "bidWinner" to userId,
+            "turn" to nextPlayerId
         )
         roomRef.updateChildren(updates).await()
     }
 
-    override suspend fun passBid(roomCode: String, username: String, nextPlayer: String) {
+    override suspend fun passBid(roomCode: String, userId: String, nextPlayerId: String) {
         val roomRef = roomsRef.child(roomCode)
         val snapshot = roomRef.child("activeBidders").get().await()
         if (snapshot.exists()) {
             val list = snapshot.getValue(object : GenericTypeIndicator<List<String>>() {}) ?: emptyList()
-            val updatedList = list - username
+            val updatedList = list - userId
             val updates = mapOf(
                 "activeBidders" to updatedList,
-                "turn" to nextPlayer
+                "turn" to nextPlayerId
             )
             roomRef.updateChildren(updates).await()
         }
@@ -156,21 +166,22 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
 
     override suspend fun initializeBidding(
         roomCode: String,
-        participants: List<String>,
+        participants: List<User>,
         initialBid: Int
     ) {
+        val participantIds = participants.map { it.userId }
         val updates = mapOf(
             "state" to RoomDto.State.BIDDING.name,
             "currentBid" to initialBid,
-            "turn" to participants.first(),
-            "activeBidders" to participants,
+            "turn" to participantIds.first(),
+            "activeBidders" to participantIds,
             "bidWinner" to null
         )
         roomsRef.child(roomCode).updateChildren(updates).await()
     }
 
-    override suspend fun setRoundWinner(roomCode: String, winner: String?) {
-        roomsRef.child(roomCode).child("roundWinner").setValue(winner).await()
+    override suspend fun setRoundWinner(roomCode: String, winnerId: String?) {
+        roomsRef.child(roomCode).child("roundWinner").setValue(winnerId).await()
     }
 
     override suspend fun updateFriendCardTracking(
@@ -186,9 +197,56 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
     }
 
     private fun generateRoomCode(): String {
-        val chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-        return (1..6)
-            .map { chars[Random.nextInt(chars.length)] }
+        return (1..ROOM_CODE_LENGTH)
+            .map { ALL_CHARS[Random.nextInt(ALL_CHARS.length)] }
             .joinToString("")
+    }
+
+    private fun getAvailableRoomsEventListener(userId: String, onChange: (Map<String, RoomDto>) -> Unit) =
+        object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                val availableRooms = snapshot.children.mapNotNull {
+                    it.key?.let { roomCode ->
+                        it.getValue(RoomDto::class.java)?.let { room ->
+                            if (room.participants.any { user -> user.userId == userId })
+                                null
+                            else if (room.createdAt < twentyFourHoursAgo)
+                                null
+                            else roomCode to room
+                        }
+                    }
+                }.toMap()
+                onChange(availableRooms)
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                // For now, do nothing on cancellation
+            }
+        }
+
+    private fun getJoinedRoomsEventListener(userId: String, onChange: (Map<String, RoomDto>) -> Unit) =
+        object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                val availableRooms = snapshot.children.mapNotNull {
+                    it.key?.let { roomCode ->
+                        it.getValue(RoomDto::class.java)?.let { room ->
+                            if (room.participants.any { user -> user.userId == userId })
+                                roomCode to room
+                            else null
+                        }
+                    }
+                }.toMap()
+                onChange(availableRooms)
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                // For now, do nothing on cancellation
+            }
+        }
+
+    companion object {
+        private const val ROOM_CODE_LENGTH = 6
+        private const val ALL_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+        private val twentyFourHoursAgo = System.currentTimeMillis() - 24 * 60 * 60 * 1000
     }
 }

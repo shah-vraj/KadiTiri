@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_CARDS_IN_ONE_DECK
 import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_POINTS_IN_ONE_DECK
+import com.vraj.kaaditiri.data.User
 import com.vraj.kaaditiri.ui.base.BaseButton
 import com.vraj.kaaditiri.ui.base.BaseTextField
 import com.vraj.kaaditiri.ui.model.GameUiState
@@ -33,7 +34,7 @@ import com.vraj.kaaditiri.ui.model.GameUiState
 @Composable
 fun BiddingContent(
     uiState: GameUiState,
-    currentUser: String,
+    currentUser: User,
     onBid: (Int) -> Unit,
     onPass: () -> Unit
 ) {
@@ -41,9 +42,9 @@ fun BiddingContent(
     var customBid by remember { mutableStateOf("") }
     var bidError by remember { mutableStateOf<String?>(null) }
     val maxBid = (
-            ((uiState.playingCards.values.flatten().size - 1) / TOTAL_CARDS_IN_ONE_DECK) + 1
-            ) * TOTAL_POINTS_IN_ONE_DECK
-    val isStillBidding = uiState.activeBidders.contains(currentUser)
+        ((uiState.playingCards.values.flatten().size - 1) / TOTAL_CARDS_IN_ONE_DECK) + 1
+    ) * TOTAL_POINTS_IN_ONE_DECK
+    val isStillBidding = uiState.activeBidders.contains(currentUser.userId)
 
     Column(
         modifier = Modifier
@@ -62,7 +63,7 @@ fun BiddingContent(
 
         BidInfo(
             currentBid = currentBid,
-            bidWinner = uiState.bidWinner ?: "None",
+            bidWinner = uiState.getBidWinnerName(),
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -80,7 +81,7 @@ fun BiddingContent(
 
         if (isStillBidding) {
             BidButtonsBlock(
-                currentUser = currentUser,
+                currentUserId = currentUser.userId,
                 bidWinner = uiState.bidWinner.orEmpty(),
                 currentBid = currentBid,
                 customBid = customBid,
@@ -185,7 +186,7 @@ private fun BidInputBlock(
 
 @Composable
 private fun BidButtonsBlock(
-    currentUser: String,
+    currentUserId: String,
     bidWinner: String,
     currentBid: Int,
     customBid: String,
@@ -216,7 +217,7 @@ private fun BidButtonsBlock(
                     it % 5 != 0 ->
                         stringResource(R.string.txt_bid_must_be_a_multiple_of_5)
 
-                    currentUser == bidWinner ->
+                    currentUserId == bidWinner ->
                         stringResource(R.string.txt_you_cannot_bid_again)
 
                     it > maxBid ->
@@ -236,7 +237,7 @@ private fun BidButtonsBlock(
             }
         }
 
-        if (bidWinner != currentUser) {
+        if (bidWinner != currentUserId) {
             BaseButton(
                 text = stringResource(R.string.txt_pass),
                 backgroundColor = MaterialTheme.colorScheme.primary,
