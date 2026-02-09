@@ -21,10 +21,12 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -49,7 +51,7 @@ import com.vraj.kaaditiri.ui.model.ProfileUiState
 import com.vraj.kaaditiri.viewmodel.ProfileViewModel
 
 @Composable
-fun ProfileScreen(onLogout: () -> Unit) {
+fun ProfileScreen(onLogout: () -> Unit, onBackPressed: () -> Unit) {
     val profileViewModel: ProfileViewModel = hiltViewModel()
     val uiState by profileViewModel.uiState.collectAsState()
     val isImagePickerShown by profileViewModel.isImagePickerShown.collectAsState()
@@ -63,6 +65,26 @@ fun ProfileScreen(onLogout: () -> Unit) {
     ) {
         Scaffold(
             containerColor = Color.Transparent,
+            topBar = {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 25.dp)
+                ) {
+                    IconButton(
+                        onClick = onBackPressed,
+                        modifier = Modifier
+                            .align(Alignment.CenterStart)
+                            .padding(5.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                }
+            },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(16.dp)
@@ -92,6 +114,7 @@ fun ProfileScreen(onLogout: () -> Unit) {
                             .size(120.dp)
                             .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.90f))
+                            .padding(10.dp)
                     )
                     Icon(
                         imageVector = Icons.Default.Edit,

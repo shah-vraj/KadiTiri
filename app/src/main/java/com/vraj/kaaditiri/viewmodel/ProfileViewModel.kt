@@ -71,6 +71,7 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             val userId = auth.currentUser?.uid ?: return@launch
             val user = User(
+                userId = userId,
                 username = _uiState.value.username,
                 profilePicture = ProfileUiState.availableImages.indexOf(_uiState.value.selectedImage)
             )
