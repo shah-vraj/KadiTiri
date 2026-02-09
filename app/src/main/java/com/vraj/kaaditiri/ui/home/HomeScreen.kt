@@ -1,6 +1,7 @@
 package com.vraj.kaaditiri.ui.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -138,7 +139,8 @@ fun HomeScreen(viewModel: MainViewModel, onProfileClicked: () -> Unit) {
                     } else {
                         items(
                             joinedRooms.entries.toList(),
-                            key = { "joined_${it.key}" }) { (roomCode, room) ->
+                            key = { "joined_${it.key}" }
+                        ) { (roomCode, room) ->
                             AvailableRoomItem(roomCode = roomCode, room = room) {
                                 viewModel.onRoomCodeChange(roomCode)
                                 viewModel.joinRoom()
@@ -220,11 +222,14 @@ fun AvailableRoomItem(roomCode: String, room: RoomDto, onJoin: () -> Unit) {
                         room.toUiState(roomCode).getHostname()
                     ),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .fillMaxWidth(0.5f)
+                        .basicMarquee(3)
                 )
             }
 
-            Column (horizontalAlignment = Alignment.End) {
+            Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = stringResource(R.string.txt_no_of_players, room.participants.size),
                     style = MaterialTheme.typography.titleMedium,
