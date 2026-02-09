@@ -21,6 +21,10 @@ import kotlin.random.Random
 class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameRepository {
     private val roomsRef = db.child("rooms")
 
+    private var roomEventListener: ValueEventListener? = null
+    private var availableRoomsListener: ValueEventListener? = null
+    private var joinedRoomsListener: ValueEventListener? = null
+
     override suspend fun createRoom(user: User): String {
         val roomCode = generateRoomCode()
         val roomDto = RoomDto(host = user.userId, participants = listOf(user))
@@ -109,26 +113,29 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
     }
 
     override fun observeRoom(roomCode: String, onChange: (RoomDto) -> Unit) {
-        roomsRef.child(roomCode)
-            .addValueEventListener(
-                object : ValueEventListener {
-                    override fun onDataChange(snapshot: DataSnapshot) {
-                        snapshot.getValue(RoomDto::class.java)?.let(onChange)
-                    }
+        val listener  = object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                snapshot.getValue(RoomDto::class.java)?.let(onChange)
+            }
 
-                    override fun onCancelled(error: DatabaseError) { }
-                }
-            )
+            override fun onCancelled(error: DatabaseError) { }
+        }
+        roomEventListener = listener
+        roomsRef.child(roomCode).addValueEventListener(listener)
     }
 
     override fun observeAvailableRooms(userId: String, onChange: (Map<String, RoomDto>) -> Unit) {
+        val listener = getAvailableRoomsEventListener(userId, onChange)
+        availableRoomsListener = listener
         roomsRef.orderByChild("state")
             .equalTo(RoomDto.State.WAITING.name)
-            .addValueEventListener(getAvailableRoomsEventListener(userId, onChange))
+            .addValueEventListener(listener)
     }
 
     override fun observeJoinedRooms(userId: String, onChange: (Map<String, RoomDto>) -> Unit) {
-        roomsRef.addValueEventListener(getJoinedRoomsEventListener(userId, onChange))
+        val listener = getJoinedRoomsEventListener(userId, onChange)
+        joinedRoomsListener = listener
+        roomsRef.addValueEventListener(listener)
     }
 
     override suspend fun placeBid(roomCode: String, userId: String, bidAmount: Int, nextPlayerId: String) {
@@ -194,6 +201,25 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
             "friendCardOwners" to owners
         )
         roomsRef.child(roomCode).updateChildren(updates).await()
+    }
+
+    override fun removeAllListeners() {
+        roomEventListener?.let {
+            roomsRef.removeEventListener(it)
+        }
+        roomEventListener = null
+
+        availableRoomsListener?.let {
+            roomsRef.orderByChild("state")
+                .equalTo(RoomDto.State.WAITING.name)
+                .removeEventListener(it)
+        }
+        availableRoomsListener = null
+
+        joinedRoomsListener?.let {
+            roomsRef.removeEventListener(it)
+        }
+        joinedRoomsListener = null
     }
 
     private fun generateRoomCode(): String {

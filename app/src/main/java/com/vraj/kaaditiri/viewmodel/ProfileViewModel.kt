@@ -5,6 +5,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.User
 import com.vraj.kaaditiri.domain.repository.AuthRepository
+import com.vraj.kaaditiri.domain.repository.GameRepository
 import com.vraj.kaaditiri.ui.model.ProfileUiState
 import com.vraj.kaaditiri.util.AppToast
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,7 +19,8 @@ import javax.inject.Inject
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val auth: FirebaseAuth,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val gameRepository: GameRepository
 ) : BaseViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState())
@@ -30,7 +32,7 @@ class ProfileViewModel @Inject constructor(
     private val _hasUserDataChanged = MutableStateFlow(false)
     val hasUserDataChanged = _hasUserDataChanged.asStateFlow()
 
-    private var initialUserData = User()
+    private var userData = User()
 
     init {
         loadCurrentUser()
@@ -40,12 +42,12 @@ class ProfileViewModel @Inject constructor(
         if (username.length > 16)
             return
         _uiState.update { it.copy(username = username) }
-        _hasUserDataChanged.value = initialUserData.username != username
+        _hasUserDataChanged.value = userData.username != username
     }
 
     fun onUserImageChange(image: Int) {
         _uiState.update { it.copy(selectedImage = image) }
-        _hasUserDataChanged.value = initialUserData.profilePicture != ProfileUiState.availableImages.indexOf(image)
+        _hasUserDataChanged.value = userData.profilePicture != ProfileUiState.availableImages.indexOf(image)
     }
 
     fun onImagePickerShown(show: Boolean) {
@@ -77,12 +79,14 @@ class ProfileViewModel @Inject constructor(
             )
             authRepository.updateUserData(userId, user).launchIn(viewModelScope)
             _hasUserDataChanged.value = false
-            initialUserData = user
+            userData = user
         }
     }
 
     fun logout() {
         authRepository.logout()
+        authRepository.removeAllListeners(userData.userId)
+        gameRepository.removeAllListeners()
     }
 
     private fun loadCurrentUser() {
@@ -100,7 +104,7 @@ class ProfileViewModel @Inject constructor(
     }
 
     private fun onLoadCurrentUserSuccess(user: User) {
-        initialUserData = user
+        userData = user
         _uiState.update {
             it.copy(
                 username = user.username,

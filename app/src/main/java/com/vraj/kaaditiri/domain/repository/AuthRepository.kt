@@ -15,4 +15,6 @@ interface AuthRepository {
     suspend fun updateUserData(userId: String, user: User): Flow<Result<Unit>>
 
     fun logout()
+
+    fun removeAllListeners(userId: String)
 }
