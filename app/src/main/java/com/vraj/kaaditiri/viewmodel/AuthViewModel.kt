@@ -17,7 +17,7 @@ class AuthViewModel @Inject constructor(
     private val authRepository: AuthRepository
 ) : BaseViewModel() {
 
-    private val _isOnLoginScreen = MutableStateFlow(true)
+    private val _isOnLoginScreen = MutableStateFlow(false)
     val isOnLoginScreen = _isOnLoginScreen.asStateFlow()
 
     private val _loginEmail = MutableStateFlow("")

@@ -51,7 +51,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.sin
 
 @Composable
-fun ResultsScreen(viewModel: MainViewModel) {
+fun ResultsScreen(viewModel: MainViewModel, onPopBackStack: () -> Unit) {
     val uiState by viewModel.uiState.collectAsState()
 
     val (bidderTeam, nonBidderTeam) = remember(uiState.winningCards, uiState.friendCardOwners) {
@@ -134,6 +134,7 @@ fun ResultsScreen(viewModel: MainViewModel) {
 
                     BaseButton(text = stringResource(R.string.txt_leave_room)) {
                         viewModel.exitGame()
+                        onPopBackStack()
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))
