@@ -25,6 +25,8 @@ class AuthRepositoryImpl @Inject constructor(
 
     private val usersRef = db.child("users")
 
+    private var userValueEventListener: ValueEventListener? = null
+
     override suspend fun login(email: String, password: String): Flow<Result<AuthResult>> = flow {
         val authResult = auth.signInWithEmailAndPassword(email, password).await()
         emit(Result.success(authResult))
@@ -44,6 +46,7 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     override fun getUserData(userId: String): Flow<Result<User>> = callbackFlow {
+        removeAllListeners(userId)
         val listener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 snapshot.getValue(User::class.java)?.let { user ->
@@ -56,6 +59,7 @@ class AuthRepositoryImpl @Inject constructor(
                 close(error.toException())
             }
         }
+        userValueEventListener = listener
         val registration = usersRef.child(userId).addValueEventListener(listener)
         awaitClose { usersRef.child(userId).removeEventListener(registration) }
     }
@@ -69,5 +73,12 @@ class AuthRepositoryImpl @Inject constructor(
 
     override fun logout() {
         auth.signOut()
+    }
+
+    override fun removeAllListeners(userId: String) {
+        userValueEventListener?.let { listener ->
+            usersRef.child(userId).removeEventListener(listener)
+            userValueEventListener = null
+        }
     }
 }

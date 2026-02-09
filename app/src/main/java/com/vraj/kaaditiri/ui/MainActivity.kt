@@ -124,7 +124,7 @@ class MainActivity : ComponentActivity() {
 
             composable<ResultsScreenRoute> {
                 ResultsScreen(viewModel) {
-                    navHostController.popBackStack()
+                    navHostController.popBackStack(route = HomeScreenRoute, inclusive = false)
                 }
             }
 
