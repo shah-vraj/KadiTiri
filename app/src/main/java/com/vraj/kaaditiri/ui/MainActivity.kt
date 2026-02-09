@@ -107,7 +107,9 @@ class MainActivity : ComponentActivity() {
             }
 
             composable<HomeScreenRoute> {
-                HomeScreen(viewModel, navHostController)
+                HomeScreen(viewModel) {
+                    navHostController.navigate(ProfileScreenRoute)
+                }
             }
 
             composable<WaitingScreenRoute> {
@@ -121,15 +123,20 @@ class MainActivity : ComponentActivity() {
             }
 
             composable<ResultsScreenRoute> {
-                ResultsScreen(viewModel)
+                ResultsScreen(viewModel) {
+                    navHostController.popBackStack()
+                }
             }
 
             composable<ProfileScreenRoute> {
-                ProfileScreen {
-                    navHostController.navigate(AuthScreenRoute) {
-                        popUpTo(HomeScreenRoute) { inclusive = true }
-                    }
-                }
+                ProfileScreen(
+                    onLogout = {
+                        navHostController.navigate(AuthScreenRoute) {
+                            popUpTo(HomeScreenRoute) { inclusive = true }
+                        }
+                    },
+                    onBackPressed = { navHostController.popBackStack() }
+                )
             }
         }
     }

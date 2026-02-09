@@ -32,18 +32,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.models.RoomDto
 import com.vraj.kaaditiri.ui.HandleToast
 import com.vraj.kaaditiri.ui.base.BaseButton
 import com.vraj.kaaditiri.ui.base.BaseTextField
-import com.vraj.kaaditiri.util.ProfileScreenRoute
 import com.vraj.kaaditiri.viewmodel.MainViewModel
 
 @Composable
-fun HomeScreen(viewModel: MainViewModel, navController: NavController) {
+fun HomeScreen(viewModel: MainViewModel, onProfileClicked: () -> Unit) {
     val availableRooms by viewModel.filteredAvailableRooms.collectAsState()
     val joinedRooms by viewModel.joinedRooms.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
@@ -171,7 +170,7 @@ fun HomeScreen(viewModel: MainViewModel, navController: NavController) {
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null
-                            ) { navController.navigate(ProfileScreenRoute) }
+                            ) { onProfileClicked() }
                             .padding(5.dp)
                     ) {
                         Icon(
@@ -212,6 +211,7 @@ fun AvailableRoomItem(roomCode: String, room: RoomDto, onJoin: () -> Unit) {
                 Text(
                     text = stringResource(R.string.txt_room_and_code, roomCode),
                     style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
@@ -220,14 +220,23 @@ fun AvailableRoomItem(roomCode: String, room: RoomDto, onJoin: () -> Unit) {
                         room.toUiState(roomCode).getHostname()
                     ),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
-            Text(
-                text = stringResource(R.string.txt_no_of_players, room.participants.size),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.secondary
-            )
+
+            Column (horizontalAlignment = Alignment.End) {
+                Text(
+                    text = stringResource(R.string.txt_no_of_players, room.participants.size),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = room.getRoomStateForJoinedRoom(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
         }
     }
 }

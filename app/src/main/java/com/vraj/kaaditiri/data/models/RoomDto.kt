@@ -73,4 +73,13 @@ data class RoomDto(
             friendsCount = friendsCount
         )
     }
+
+    fun getRoomStateForJoinedRoom(): String = when (state) {
+        State.WAITING.name -> "Waiting for players"
+        State.BIDDING.name -> "Bidding"
+        State.TRUMP_SELECTION.name -> "Trump Selection"
+        State.PLAYING.name -> "Playing"
+        State.RESULT.name -> "Results"
+        else -> "Unknown"
+    }
 }
