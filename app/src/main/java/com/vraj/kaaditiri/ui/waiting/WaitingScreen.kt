@@ -1,5 +1,6 @@
 package com.vraj.kaaditiri.ui.waiting
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,15 +14,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -30,7 +26,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -39,6 +37,7 @@ import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.User
 import com.vraj.kaaditiri.ui.HandleToast
 import com.vraj.kaaditiri.ui.base.BaseButton
+import com.vraj.kaaditiri.ui.model.ProfileUiState.Companion.getImageId
 import com.vraj.kaaditiri.viewmodel.MainViewModel
 
 @Composable
@@ -77,7 +76,6 @@ fun WaitingScreen(viewModel: MainViewModel, onPopBackStack: () -> Unit) {
                 ParticipantsListBlock(
                     participants = uiState.participants,
                     hostId = uiState.host,
-                    host = uiState.getHostname(),
                     currentUserId = user.userId,
                     modifier = Modifier
                         .padding(top = 32.dp)
@@ -126,11 +124,11 @@ private fun RoomCodeBlock(
 private fun ParticipantsListBlock(
     participants: List<User>,
     hostId: String,
-    host: String,
     currentUserId: String,
     modifier: Modifier = Modifier
 ) {
     val otherParticipants = participants.filter { it.userId != hostId }
+    val host = participants.find { it.userId == hostId } ?: User()
 
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -151,7 +149,7 @@ private fun ParticipantsListBlock(
         ) {
             item {
                 ParticipantItem(
-                    name = host,
+                    user = host,
                     isHost = true,
                     isMe = hostId == currentUserId
                 )
@@ -159,7 +157,7 @@ private fun ParticipantsListBlock(
 
             items(otherParticipants) { participant ->
                 ParticipantItem(
-                    name = participant.username,
+                    user = participant,
                     isHost = false,
                     isMe = participant.userId == currentUserId
                 )
@@ -210,7 +208,7 @@ fun StartLeaveRoomBlock(
 
 @Composable
 private fun ParticipantItem(
-    name: String,
+    user: User,
     isHost: Boolean,
     isMe: Boolean
 ) {
@@ -230,26 +228,20 @@ private fun ParticipantItem(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Surface(
-                shape = CircleShape,
-                color = if (isHost)
-                    MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.size(40.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = if (isHost) Icons.Default.Star else Icons.Default.Person,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
+            Box(contentAlignment = Alignment.Center) {
+                Image(
+                    painter = painterResource(id = getImageId(user.profilePicture)),
+                    contentDescription = "User Avatar",
+                    modifier = Modifier
+                        .size(50.dp)
+                        .clip(CircleShape)
+                        .padding(5.dp)
+                )
             }
 
             Column {
                 Text(
-                    text = name,
+                    text = user.username,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary

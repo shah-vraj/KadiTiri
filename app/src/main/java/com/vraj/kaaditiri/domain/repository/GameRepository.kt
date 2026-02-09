@@ -54,4 +54,6 @@ interface GameRepository {
         playCount: Map<String, Int>,
         owners: Map<String, String>
     )
+
+    fun removeAllListeners()
 }
