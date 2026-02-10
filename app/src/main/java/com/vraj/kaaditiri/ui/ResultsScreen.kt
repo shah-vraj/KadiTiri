@@ -53,6 +53,7 @@ import kotlin.math.sin
 @Composable
 fun ResultsScreen(viewModel: MainViewModel, onPopBackStack: () -> Unit) {
     val uiState by viewModel.uiState.collectAsState()
+    val currentUser by viewModel.user.collectAsState()
 
     val (bidderTeam, nonBidderTeam) = remember(uiState.winningCards, uiState.friendCardOwners) {
         viewModel.buildTeams(uiState)
@@ -64,6 +65,12 @@ fun ResultsScreen(viewModel: MainViewModel, onPopBackStack: () -> Unit) {
         stringResource(R.string.txt_team_bidder)
     else
         stringResource(R.string.txt_team_non_bidder)
+
+    // Determine if current user won based on their team membership
+    val currentUserWon = remember {
+        val isOnBidderTeam = bidderTeam.players.any { it.name == currentUser.username }
+        isOnBidderTeam == bidderTeamWon
+    }
 
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -140,7 +147,7 @@ fun ResultsScreen(viewModel: MainViewModel, onPopBackStack: () -> Unit) {
                     Spacer(modifier = Modifier.height(16.dp))
                 }
 
-                if (bidderTeamWon) {
+                if (currentUserWon) {
                     ConfettiOverlay()
                 } else {
                     PoopOverlay()
