@@ -44,9 +44,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.vraj.kaaditiri.R
+import com.vraj.kaaditiri.ui.HandleAlertDialog
 import com.vraj.kaaditiri.ui.HandleToast
 import com.vraj.kaaditiri.ui.base.BaseButton
 import com.vraj.kaaditiri.ui.base.BaseTextField
+import com.vraj.kaaditiri.ui.model.AlertDialogData
 import com.vraj.kaaditiri.ui.model.ProfileUiState
 import com.vraj.kaaditiri.viewmodel.ProfileViewModel
 
@@ -58,6 +60,8 @@ fun ProfileScreen(onLogout: () -> Unit, onBackPressed: () -> Unit) {
     val hasUserDataChanged by profileViewModel.hasUserDataChanged.collectAsState()
 
     HandleToast(profileViewModel)
+
+    HandleAlertDialog(profileViewModel)
 
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -159,8 +163,17 @@ fun ProfileScreen(onLogout: () -> Unit, onBackPressed: () -> Unit) {
 
                 BaseButton(text = stringResource(R.string.txt_logout)) {
                     if (uiState.isLoading.not()) {
-                        profileViewModel.logout()
-                        onLogout()
+                        val alertDialogData = AlertDialogData(
+                            title = stringResource(R.string.txt_log_out_title),
+                            message = stringResource(R.string.txt_log_out_message),
+                            subMessage = "",
+                            onConfirmAction = {
+                                profileViewModel.showAlertDialog(null)
+                                profileViewModel.logout()
+                                onLogout()
+                            }
+                        )
+                        profileViewModel.showAlertDialog(alertDialogData)
                     }
                 }
             }

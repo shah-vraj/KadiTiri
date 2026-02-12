@@ -95,4 +95,7 @@
     <string name="txt_all_available_rooms_to_join">All available rooms to join</string>
     <string name="txt_all_joined_rooms">All joined rooms</string>
     <string name="txt_no_rooms_joined">You haven\'t joined any room yet!</string>
+    <string name="txt_confirm">Confirm</string>
+    <string name="txt_log_out_title">Logout</string>
+    <string name="txt_log_out_message">Are you sure you want to logout of the application?</string>
 </resources>
