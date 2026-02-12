@@ -6,6 +6,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import com.vraj.kaaditiri.ui.base.BaseConfirmationDialog
 import com.vraj.kaaditiri.util.AppToast
 import com.vraj.kaaditiri.viewmodel.BaseViewModel
 
@@ -23,4 +24,19 @@ fun HandleToast(viewModel: BaseViewModel, length: Int = Toast.LENGTH_SHORT) {
 
         is AppToast.Nothing -> {}
     }.also { viewModel.onToastMessageShown() }
+}
+
+@Composable
+fun HandleAlertDialog(viewModel: BaseViewModel) {
+    val alertDialogData by viewModel.showAlertDialog.collectAsState()
+
+    alertDialogData?.let {
+        BaseConfirmationDialog(
+            title = it.title,
+            message = it.message,
+            subMessage = it.subMessage,
+            onConfirm = { it.onConfirmAction() },
+            onCancel = { viewModel.showAlertDialog(null) }
+        )
+    }
 }
