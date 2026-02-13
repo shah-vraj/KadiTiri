@@ -25,7 +25,7 @@ class AuthRepositoryImpl @Inject constructor(
 
     private val usersRef = db.child("users")
 
-    private var userValueEventListener: ValueEventListener? = null
+    private val userValueEventListener: MutableList<ValueEventListener> = mutableListOf()
 
     override suspend fun login(email: String, password: String): Flow<Result<AuthResult>> = flow {
         val authResult = auth.signInWithEmailAndPassword(email, password).await()
@@ -46,7 +46,6 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     override fun getUserData(userId: String): Flow<Result<User>> = callbackFlow {
-        removeAllListeners(userId)
         val listener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 snapshot.getValue(User::class.java)?.let { user ->
@@ -59,9 +58,9 @@ class AuthRepositoryImpl @Inject constructor(
                 close(error.toException())
             }
         }
-        userValueEventListener = listener
-        val registration = usersRef.child(userId).addValueEventListener(listener)
-        awaitClose { usersRef.child(userId).removeEventListener(registration) }
+        userValueEventListener.add(listener)
+        usersRef.child(userId).addValueEventListener(listener)
+        awaitClose { usersRef.child(userId).removeEventListener(listener) }
     }
 
     override suspend fun updateUserData(userId: String, user: User): Flow<Result<Unit>> = flow {
@@ -76,9 +75,9 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     override fun removeAllListeners(userId: String) {
-        userValueEventListener?.let { listener ->
+        userValueEventListener.forEach { listener ->
             usersRef.child(userId).removeEventListener(listener)
-            userValueEventListener = null
         }
+        userValueEventListener.clear()
     }
 }

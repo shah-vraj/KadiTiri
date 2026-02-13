@@ -48,8 +48,9 @@ import com.vraj.kaaditiri.ui.HandleAlertDialog
 import com.vraj.kaaditiri.ui.HandleToast
 import com.vraj.kaaditiri.ui.base.BaseButton
 import com.vraj.kaaditiri.ui.base.BaseTextField
-import com.vraj.kaaditiri.ui.model.AlertDialogData
+import com.vraj.kaaditiri.ui.getAlertDialogDataFor
 import com.vraj.kaaditiri.ui.model.ProfileUiState
+import com.vraj.kaaditiri.util.AlertDialogType
 import com.vraj.kaaditiri.viewmodel.ProfileViewModel
 
 @Composable
@@ -163,17 +164,13 @@ fun ProfileScreen(onLogout: () -> Unit, onBackPressed: () -> Unit) {
 
                 BaseButton(text = stringResource(R.string.txt_logout)) {
                     if (uiState.isLoading.not()) {
-                        val alertDialogData = AlertDialogData(
-                            title = stringResource(R.string.txt_log_out_title),
-                            message = stringResource(R.string.txt_log_out_message),
-                            subMessage = "",
-                            onConfirmAction = {
+                        getAlertDialogDataFor(
+                            AlertDialogType.Logout {
                                 profileViewModel.showAlertDialog(null)
                                 profileViewModel.logout()
                                 onLogout()
                             }
-                        )
-                        profileViewModel.showAlertDialog(alertDialogData)
+                        ).apply { profileViewModel.showAlertDialog(this) }
                     }
                 }
             }

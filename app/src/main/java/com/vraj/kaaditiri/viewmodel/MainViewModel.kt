@@ -289,10 +289,10 @@ class MainViewModel @Inject constructor(
 
     private fun observeAvailableRooms(userId: String) {
         gameRepository.observeAvailableRooms(userId) { rooms ->
-            _availableRooms.value = rooms
+            _availableRooms.value = rooms.sortedDescendingByCreatedTime()
         }
         gameRepository.observeJoinedRooms(userId) { rooms ->
-            _joinedRooms.value = rooms
+            _joinedRooms.value = rooms.sortedDescendingByCreatedTime()
         }
     }
 
@@ -443,6 +443,10 @@ class MainViewModel @Inject constructor(
     private fun onFailure(throwable: Throwable) {
         showToast(AppToast.Message(throwable.message ?: "An unknown error occurred"))
     }
+
+    private fun Map<String, RoomDto>.sortedDescendingByCreatedTime() = entries
+        .sortedByDescending { it.value.createdAt }
+        .associate { it.toPair() }
 
     //region Repository functions
     private fun placeBid(roomCode: String, userId: String, bidAmount: Int, nextPlayer: String) {
