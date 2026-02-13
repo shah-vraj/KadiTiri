@@ -6,7 +6,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.ui.base.BaseConfirmationDialog
+import com.vraj.kaaditiri.ui.model.AlertDialogData
+import com.vraj.kaaditiri.util.AlertDialogType
 import com.vraj.kaaditiri.util.AppToast
 import com.vraj.kaaditiri.viewmodel.BaseViewModel
 
@@ -39,4 +42,24 @@ fun HandleAlertDialog(viewModel: BaseViewModel) {
             onCancel = { viewModel.showAlertDialog(null) }
         )
     }
+}
+
+@Composable
+fun getAlertDialogDataFor(type: AlertDialogType): AlertDialogData = when (type) {
+    is AlertDialogType.JoinRoom -> AlertDialogData(
+        title = stringResource(R.string.txt_join_room_title),
+        message = stringResource(R.string.txt_join_room_message),
+        subMessage = stringResource(
+            R.string.txt_join_room_sub_message,
+            type.roomCode
+        ),
+        onConfirmAction = type.onJoin
+    )
+
+    is AlertDialogType.Logout -> AlertDialogData(
+        title = stringResource(R.string.txt_log_out_title),
+        message = stringResource(R.string.txt_log_out_message),
+        subMessage = "",
+        onConfirmAction = type.onLogout
+    )
 }
