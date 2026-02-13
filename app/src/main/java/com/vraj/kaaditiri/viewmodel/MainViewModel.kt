@@ -13,6 +13,7 @@ import com.vraj.kaaditiri.domain.model.Card
 import com.vraj.kaaditiri.domain.model.Suit
 import com.vraj.kaaditiri.domain.repository.AuthRepository
 import com.vraj.kaaditiri.domain.repository.GameRepository
+import com.vraj.kaaditiri.domain.repository.SettingsRepository
 import com.vraj.kaaditiri.ui.game.toOrdinal
 import com.vraj.kaaditiri.ui.model.GameUiState
 import com.vraj.kaaditiri.ui.model.PlayerDetails
@@ -21,6 +22,7 @@ import com.vraj.kaaditiri.util.AppToast
 import com.vraj.kaaditiri.util.AuthScreenRoute
 import com.vraj.kaaditiri.util.CardSerializer
 import com.vraj.kaaditiri.util.HomeScreenRoute
+import com.vraj.kaaditiri.util.OnboardingScreenRoute
 import com.vraj.kaaditiri.util.SplashScreenRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
@@ -29,6 +31,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -38,6 +41,7 @@ import kotlin.reflect.KClass
 class MainViewModel @Inject constructor(
     private val gameRepository: GameRepository,
     private val authRepository: AuthRepository,
+    private val settingsRepository: SettingsRepository,
     private val firebaseAuth: FirebaseAuth
 ) : BaseViewModel() {
 
@@ -61,6 +65,9 @@ class MainViewModel @Inject constructor(
 
     private val _searchQuery = MutableStateFlow("")
     val searchQuery = _searchQuery.asStateFlow()
+
+    private val _isShowingOnboardingFromProfile = MutableStateFlow(false)
+    val isShowingOnboardingFromProfile = _isShowingOnboardingFromProfile.asStateFlow()
 
     private val _availableRooms = MutableStateFlow<Map<String, RoomDto>>(emptyMap())
     val filteredAvailableRooms = searchQuery
@@ -87,12 +94,19 @@ class MainViewModel @Inject constructor(
 
     private val authStateListener = FirebaseAuth.AuthStateListener { firebaseAuth ->
         val user = firebaseAuth.currentUser
-        _startDestination.value = user?.let { currentUser ->
-            HomeScreenRoute::class.also {
-                loadCurrentUser()
-                observeAvailableRooms(currentUser.uid)
+        viewModelScope.launch {
+            val hasCompletedOnboarding = settingsRepository.hasCompletedOnboarding.first()
+            _startDestination.value = if (!hasCompletedOnboarding) {
+                OnboardingScreenRoute::class
+            } else {
+                user?.let { currentUser ->
+                    HomeScreenRoute::class.also {
+                        loadCurrentUser()
+                        observeAvailableRooms(currentUser.uid)
+                    }
+                } ?: AuthScreenRoute::class
             }
-        } ?: AuthScreenRoute::class
+        }
     }
 
     init {
@@ -102,6 +116,16 @@ class MainViewModel @Inject constructor(
     override fun onCleared() {
         super.onCleared()
         firebaseAuth.removeAuthStateListener(authStateListener)
+    }
+
+    fun setIsShowingOnboardingFromProfile(isShowingFromProfile: Boolean) {
+        _isShowingOnboardingFromProfile.value = isShowingFromProfile
+    }
+
+    fun onOnboardingCompleted() {
+        viewModelScope.launch {
+            settingsRepository.setOnboardingCompleted(true)
+        }
     }
 
     fun onRoomCodeChange(code: String) {
