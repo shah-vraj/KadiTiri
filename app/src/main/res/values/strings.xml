@@ -98,4 +98,7 @@
     <string name="txt_confirm">Confirm</string>
     <string name="txt_log_out_title">Logout</string>
     <string name="txt_log_out_message">Are you sure you want to logout of the application?</string>
+    <string name="txt_join_room_title">Join room?</string>
+    <string name="txt_join_room_message">Are you sure you want to join this room?</string>
+    <string name="txt_join_room_sub_message">Room code: %1$s</string>
 </resources>
