@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -27,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,9 +39,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.models.RoomDto
+import com.vraj.kaaditiri.ui.HandleAlertDialog
 import com.vraj.kaaditiri.ui.HandleToast
 import com.vraj.kaaditiri.ui.base.BaseButton
 import com.vraj.kaaditiri.ui.base.BaseTextField
+import com.vraj.kaaditiri.ui.getAlertDialogDataFor
+import com.vraj.kaaditiri.util.AlertDialogType
 import com.vraj.kaaditiri.viewmodel.MainViewModel
 
 @Composable
@@ -49,6 +54,8 @@ fun HomeScreen(viewModel: MainViewModel, onProfileClicked: () -> Unit) {
     val searchQuery by viewModel.searchQuery.collectAsState()
 
     HandleToast(viewModel)
+
+    HandleAlertDialog(viewModel)
 
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -72,6 +79,13 @@ fun HomeScreen(viewModel: MainViewModel, onProfileClicked: () -> Unit) {
                         .weight(1f)
                         .padding(horizontal = 25.dp)
                 ) {
+                    item {
+                        BaseButton(text = stringResource(R.string.txt_new_room)) {
+                            viewModel.createRoom()
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+
                     item {
                         Text(
                             text = stringResource(R.string.txt_all_available_rooms_to_join),
@@ -105,13 +119,27 @@ fun HomeScreen(viewModel: MainViewModel, onProfileClicked: () -> Unit) {
                         }
                     }
 
-                    items(
-                        availableRooms.entries.toList(),
-                        key = { "available_${it.key}" }
-                    ) { (roomCode, room) ->
-                        AvailableRoomItem(roomCode = roomCode, room = room) {
-                            viewModel.onRoomCodeChange(roomCode)
-                            viewModel.joinRoom()
+                    item {
+                        Box(modifier = Modifier.heightIn(max = 300.dp)) {
+                            LazyColumn(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(15.dp),
+                            ) {
+                                items(
+                                    availableRooms.entries.toList(),
+                                    key = { "available_${it.key}" }
+                                ) { (roomCode, room) ->
+                                    AvailableRoomItem(roomCode = roomCode, room = room) {
+                                        getAlertDialogDataFor(
+                                            AlertDialogType.JoinRoom(roomCode) {
+                                                viewModel.showAlertDialog(null)
+                                                viewModel.onRoomCodeChange(roomCode)
+                                                viewModel.joinRoom()
+                                            }
+                                        ).apply { viewModel.showAlertDialog(this) }
+                                    }
+                                }
+                            }
                         }
                     }
 
@@ -137,23 +165,33 @@ fun HomeScreen(viewModel: MainViewModel, onProfileClicked: () -> Unit) {
                             )
                         }
                     } else {
-                        items(
-                            joinedRooms.entries.toList(),
-                            key = { "joined_${it.key}" }
-                        ) { (roomCode, room) ->
-                            AvailableRoomItem(roomCode = roomCode, room = room) {
-                                viewModel.onRoomCodeChange(roomCode)
-                                viewModel.joinRoom()
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .heightIn(max = 300.dp)
+                                    .padding(bottom = 40.dp)
+                            ) {
+                                LazyColumn(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(15.dp),
+                                ) {
+                                    items(
+                                        joinedRooms.entries.toList(),
+                                        key = { "joined_${it.key}" }
+                                    ) { (roomCode, room) ->
+                                        AvailableRoomItem(roomCode = roomCode, room = room) {
+                                            getAlertDialogDataFor(
+                                                AlertDialogType.JoinRoom(roomCode) {
+                                                    viewModel.showAlertDialog(null)
+                                                    viewModel.onRoomCodeChange(roomCode)
+                                                    viewModel.joinRoom()
+                                                }
+                                            ).apply { viewModel.showAlertDialog(this) }
+                                        }
+                                    }
+                                }
                             }
                         }
-                    }
-
-                    item {
-                        Spacer(modifier = Modifier.height(50.dp))
-                        BaseButton(text = stringResource(R.string.txt_new_room)) {
-                            viewModel.createRoom()
-                        }
-                        Spacer(modifier = Modifier.height(16.dp))
                     }
                 }
 
@@ -194,11 +232,13 @@ fun HomeScreen(viewModel: MainViewModel, onProfileClicked: () -> Unit) {
 }
 
 @Composable
-fun AvailableRoomItem(roomCode: String, room: RoomDto, onJoin: () -> Unit) {
+fun AvailableRoomItem(roomCode: String, room: RoomDto, onJoin: @Composable () -> Unit) {
+    val triggerClick = remember { mutableStateOf(false) }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onJoin() },
+            .clickable { triggerClick.value = true },
         shape = RoundedCornerShape(8.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.onPrimary)
     ) {
@@ -243,5 +283,10 @@ fun AvailableRoomItem(roomCode: String, room: RoomDto, onJoin: () -> Unit) {
                 )
             }
         }
+    }
+
+    if (triggerClick.value) {
+        onJoin()
+        triggerClick.value = false
     }
 }
