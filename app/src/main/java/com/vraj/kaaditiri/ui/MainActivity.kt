@@ -22,12 +22,24 @@ import com.vraj.kaaditiri.data.models.RoomDto
 import com.vraj.kaaditiri.ui.auth.AuthScreen
 import com.vraj.kaaditiri.ui.game.GameScreen
 import com.vraj.kaaditiri.ui.home.HomeScreen
+import com.vraj.kaaditiri.ui.onboarding.OnboardingBidWinnerScreen
+import com.vraj.kaaditiri.ui.onboarding.OnboardingBiddingScreen
+import com.vraj.kaaditiri.ui.onboarding.OnboardingPlayRoundScreen
+import com.vraj.kaaditiri.ui.onboarding.OnboardingPointsScreen
+import com.vraj.kaaditiri.ui.onboarding.OnboardingScreen
+import com.vraj.kaaditiri.ui.onboarding.OnboardingWinConditionScreen
 import com.vraj.kaaditiri.ui.profile.ProfileScreen
 import com.vraj.kaaditiri.ui.theme.KadiTiriTheme
 import com.vraj.kaaditiri.ui.waiting.WaitingScreen
 import com.vraj.kaaditiri.util.AuthScreenRoute
 import com.vraj.kaaditiri.util.GameScreenRoute
 import com.vraj.kaaditiri.util.HomeScreenRoute
+import com.vraj.kaaditiri.util.OnboardingBidWinnerScreenRoute
+import com.vraj.kaaditiri.util.OnboardingBiddingScreenRoute
+import com.vraj.kaaditiri.util.OnboardingPlayRoundScreenRoute
+import com.vraj.kaaditiri.util.OnboardingPointsScreenRoute
+import com.vraj.kaaditiri.util.OnboardingScreenRoute
+import com.vraj.kaaditiri.util.OnboardingWinConditionScreenRoute
 import com.vraj.kaaditiri.util.ProfileScreenRoute
 import com.vraj.kaaditiri.util.ResultsScreenRoute
 import com.vraj.kaaditiri.util.SplashScreenRoute
@@ -69,6 +81,7 @@ class MainActivity : ComponentActivity() {
         val uiState by viewModel.uiState.collectAsState()
         val roomCode by viewModel.roomCode.collectAsState()
         val startDestination by viewModel.startDestination.collectAsState()
+        val isShowingOnboardingFromProfile by viewModel.isShowingOnboardingFromProfile.collectAsState()
 
         LaunchedEffect(uiState.state, roomCode) {
             if (roomCode.isBlank())
@@ -97,6 +110,83 @@ class MainActivity : ComponentActivity() {
             modifier = modifier
         ) {
             composable<SplashScreenRoute> { }
+
+            composable<OnboardingScreenRoute> {
+                OnboardingScreen(
+                    onNext = { navHostController.navigate(OnboardingPointsScreenRoute) },
+                    onSkip = {
+                        onSkipOnboarding(
+                            isShowingOnboardingFromProfile,
+                            viewModel,
+                            navHostController
+                        )
+                    }
+                )
+            }
+
+            composable<OnboardingPointsScreenRoute> {
+                OnboardingPointsScreen(
+                    onNext = { navHostController.navigate(OnboardingBiddingScreenRoute) },
+                    onSkip = {
+                        onSkipOnboarding(
+                            isShowingOnboardingFromProfile,
+                            viewModel,
+                            navHostController
+                        )
+                    }
+                )
+            }
+
+            composable<OnboardingBiddingScreenRoute> {
+                OnboardingBiddingScreen(
+                    onNext = { navHostController.navigate(OnboardingBidWinnerScreenRoute) },
+                    onSkip = {
+                        onSkipOnboarding(
+                            isShowingOnboardingFromProfile,
+                            viewModel,
+                            navHostController
+                        )
+                    }
+                )
+            }
+
+            composable<OnboardingBidWinnerScreenRoute> {
+                OnboardingBidWinnerScreen(
+                    onNext = { navHostController.navigate(OnboardingPlayRoundScreenRoute) },
+                    onSkip = {
+                        onSkipOnboarding(
+                            isShowingOnboardingFromProfile,
+                            viewModel,
+                            navHostController
+                        )
+                    }
+                )
+            }
+
+            composable<OnboardingPlayRoundScreenRoute> {
+                OnboardingPlayRoundScreen(
+                    onNext = { navHostController.navigate(OnboardingWinConditionScreenRoute) },
+                    onSkip = {
+                        onSkipOnboarding(
+                            isShowingOnboardingFromProfile,
+                            viewModel,
+                            navHostController
+                        )
+                    }
+                )
+            }
+
+            composable<OnboardingWinConditionScreenRoute> {
+                OnboardingWinConditionScreen(
+                    onFinish = {
+                        onSkipOnboarding(
+                            isShowingOnboardingFromProfile,
+                            viewModel,
+                            navHostController
+                        )
+                    }
+                )
+            }
 
             composable<AuthScreenRoute> {
                 AuthScreen {
@@ -135,9 +225,33 @@ class MainActivity : ComponentActivity() {
                             popUpTo(HomeScreenRoute) { inclusive = true }
                         }
                     },
-                    onBackPressed = { navHostController.popBackStack() }
+                    onBackPressed = { navHostController.popBackStack() },
+                    onHowToPlayClick = {
+                        viewModel.setIsShowingOnboardingFromProfile(true)
+                        navHostController.navigate(OnboardingScreenRoute)
+                    }
                 )
             }
+        }
+    }
+
+    private fun onSkipOnboarding(
+        isShowingOnboardingFromProfile: Boolean,
+        viewModel: MainViewModel,
+        navHostController: NavHostController,
+    ) {
+        if (isShowingOnboardingFromProfile) {
+            viewModel.setIsShowingOnboardingFromProfile(false)
+            navHostController.popBackStack(
+                route = ProfileScreenRoute,
+                inclusive = false
+            )
+            return
+        }
+
+        viewModel.onOnboardingCompleted()
+        navHostController.navigate(AuthScreenRoute) {
+            popUpTo(OnboardingScreenRoute) { inclusive = true }
         }
     }
 }

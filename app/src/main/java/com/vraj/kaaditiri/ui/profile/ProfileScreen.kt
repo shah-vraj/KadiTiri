@@ -54,7 +54,7 @@ import com.vraj.kaaditiri.util.AlertDialogType
 import com.vraj.kaaditiri.viewmodel.ProfileViewModel
 
 @Composable
-fun ProfileScreen(onLogout: () -> Unit, onBackPressed: () -> Unit) {
+fun ProfileScreen(onLogout: () -> Unit, onBackPressed: () -> Unit, onHowToPlayClick: () -> Unit) {
     val profileViewModel: ProfileViewModel = hiltViewModel()
     val uiState by profileViewModel.uiState.collectAsState()
     val isImagePickerShown by profileViewModel.isImagePickerShown.collectAsState()
@@ -162,17 +162,37 @@ fun ProfileScreen(onLogout: () -> Unit, onBackPressed: () -> Unit) {
 
                 Spacer(modifier = Modifier.weight(1f))
 
-                BaseButton(text = stringResource(R.string.txt_logout)) {
-                    if (uiState.isLoading.not()) {
-                        getAlertDialogDataFor(
-                            AlertDialogType.Logout {
-                                profileViewModel.showAlertDialog(null)
-                                profileViewModel.logout()
-                                onLogout()
-                            }
-                        ).apply { profileViewModel.showAlertDialog(this) }
+                BaseButton(
+                    text = stringResource(R.string.txt_how_to_play),
+                    backgroundColor = MaterialTheme.colorScheme.onPrimary,
+                    textColor = MaterialTheme.colorScheme.primary,
+                    onButtonClicked = {
+                        if (uiState.isLoading.not())
+                            onHowToPlayClick()
                     }
-                }
+                )
+
+                BaseButton(
+                    text = stringResource(R.string.txt_logout),
+                    backgroundColor = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .border(
+                            1.dp,
+                            MaterialTheme.colorScheme.onPrimary,
+                            RoundedCornerShape(10.dp)
+                        ),
+                    onButtonClicked = {
+                        if (uiState.isLoading.not()) {
+                            getAlertDialogDataFor(
+                                AlertDialogType.Logout {
+                                    profileViewModel.showAlertDialog(null)
+                                    profileViewModel.logout()
+                                    onLogout()
+                                }
+                            ).apply { profileViewModel.showAlertDialog(this) }
+                        }
+                    }
+                )
             }
         }
 
