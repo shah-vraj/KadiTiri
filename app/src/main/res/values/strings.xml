@@ -101,4 +101,24 @@
     <string name="txt_join_room_title">Join room?</string>
     <string name="txt_join_room_message">Are you sure you want to join this room?</string>
     <string name="txt_join_room_sub_message">Room code: %1$s</string>
+    <string name="txt_how_to_play">How to Play</string>
+    <string name="txt_onboarding_screen_title">Welcome to KadiTiri!</string>
+    <string name="txt_onboarding_screen_subtitle">The goal is to win rounds, collect point cards, and help your team score enough points to meet its bid.</string>
+    <string name="txt_next">Next</string>
+    <string name="txt_skip">Skip</string>
+    <string name="txt_onboarding_points_screen_title">Know Your Points</string>
+    <string name="txt_onboarding_points_screen_subtitle">Only some cards have point values. Winning rounds with these cards is how you score.</string>
+    <string name="txt_onboarding_bidding_screen_title">Making a Bid</string>
+    <string name="txt_onboarding_bidding_screen_subtitle">Players take turns bidding on the total points they believe their team can collect. The highest bidder wins the bid and gets to lead.</string>
+    <string name="txt_onboarding_bid_winner_title">Bid Winner\'s Power</string>
+    <string name="txt_onboarding_bid_winner_subtitle">The bid winner chooses a Trump Suit (the most powerful suit) and secretly calls for Friends by naming specific cards (e.g., \'First Ace of Spades\').</string>
+    <string name="txt_onboarding_play_round_title">Playing the Cards</string>
+    <string name="txt_onboarding_play_round_subtitle">You must follow the suit of the first card played in a round. If you don\'t have one, you can play a powerful Trump card to try and win the round.</string>
+    <string name="txt_onboarding_play_round_information">First card played was of Heart but last player didn\'t had any heart so decided to play the trump</string>
+    <string name="txt_let_s_play">Let\'s Play!</string>
+    <string name="txt_onboarding_win_condition_title">Winning the Game</string>
+    <string name="txt_onboarding_win_condition_subtitle">At the end, points are tallied. If the Bidder\'s team scores equal to or more than their bid, they win! Otherwise, the non-bidding team wins.</string>
+    <string name="txt_onboarding_win_content_bid">Bid: 160</string>
+    <string name="txt_bidder_team_score">"Bidder Team Score: "</string>
+    <string name="txt_onboarding_points_screen_card_points_title">%1$d points %2$s</string>
 </resources>
