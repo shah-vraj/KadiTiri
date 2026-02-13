@@ -21,6 +21,11 @@ val PoppinsFontFamily = FontFamily(
 )
 
 val PoppinsTypography = Typography(
+    headlineLarge = TextStyle(
+        fontFamily = PoppinsFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 30.sp
+    ),
     titleLarge = TextStyle(
         fontFamily = PoppinsFontFamily,
         fontWeight = FontWeight.Medium,
