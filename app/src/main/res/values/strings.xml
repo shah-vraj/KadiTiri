@@ -114,7 +114,7 @@
     <string name="txt_onboarding_bid_winner_subtitle">The bid winner chooses a Trump Suit (the most powerful suit) and secretly calls for Friends by naming specific cards (e.g., \'First Ace of Spades\').</string>
     <string name="txt_onboarding_play_round_title">Playing the Cards</string>
     <string name="txt_onboarding_play_round_subtitle">You must follow the suit of the first card played in a round. If you don\'t have one, you can play a powerful Trump card to try and win the round.</string>
-    <string name="txt_onboarding_play_round_information">First card played was of Heart but last player didn\'t had any heart so decided to play the trump</string>
+    <string name="txt_onboarding_play_round_information">First card played was of Heart but last player didn\'t had any heart card and decided to play the trump</string>
     <string name="txt_let_s_play">Let\'s Play!</string>
     <string name="txt_onboarding_win_condition_title">Winning the Game</string>
     <string name="txt_onboarding_win_condition_subtitle">At the end, points are tallied. If the Bidder\'s team scores equal to or more than their bid, they win! Otherwise, the non-bidding team wins.</string>
