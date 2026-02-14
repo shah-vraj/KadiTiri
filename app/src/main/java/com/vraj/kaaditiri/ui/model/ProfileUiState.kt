@@ -26,7 +26,8 @@ data class ProfileUiState(
             R.drawable.ic_profile_13,
             R.drawable.ic_profile_14,
             R.drawable.ic_profile_15,
-            R.drawable.ic_profile_16
+            R.drawable.ic_profile_16,
+            R.drawable.ic_profile_17
         )
 
         fun getImageId(profilePicture: Int): Int =
