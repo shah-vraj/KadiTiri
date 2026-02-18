@@ -1,14 +1,17 @@
 package com.vraj.kaaditiri.ui.game
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,6 +62,12 @@ fun BiddingContent(
             text = stringResource(R.string.txt_bidding_phase),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold
+        )
+
+        BiddingProgressBar(
+            totalPlayers = uiState.participants.size,
+            activeBidders = uiState.activeBidders.size,
+            modifier = Modifier.fillMaxWidth()
         )
 
         BidInfo(
@@ -245,6 +254,40 @@ private fun BidButtonsBlock(
                 onButtonClicked = { onPass() }
             )
         }
+    }
+}
+
+@Composable
+private fun BiddingProgressBar(
+    totalPlayers: Int,
+    activeBidders: Int,
+    modifier: Modifier = Modifier
+) {
+    val passed = totalPlayers - activeBidders
+    val progress by animateFloatAsState(
+        targetValue = if (totalPlayers > 0) passed.toFloat() / totalPlayers else 0f,
+        label = "bidding_progress"
+    )
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+    ) {
+        LinearProgressIndicator(
+            progress = { progress },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(6.dp),
+            color = MaterialTheme.colorScheme.secondary,
+            trackColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.15f),
+            drawStopIndicator = {}
+        )
+
+        Text(
+            text = stringResource(R.string.txt_players_remaining, activeBidders, totalPlayers),
+            style = MaterialTheme.typography.labelSmall,
+            modifier = Modifier.padding(top = 4.dp)
+        )
     }
 }
 

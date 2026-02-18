@@ -23,12 +23,14 @@ data class RoomDto(
     val friendCardOwners: Map<String, String> = emptyMap(),
     val friendCardPlayCount: Map<String, Int> = emptyMap(),
     val roundWinner: String? = null,
+    val reshuffleVotes: Map<String, String> = emptyMap(),
     val createdAt: Long = System.currentTimeMillis()
 ) {
     enum class State {
         NOT_READY,
         WAITING,
         BIDDING,
+        VOTING,
         TRUMP_SELECTION,
         PLAYING,
         RESULT
@@ -67,6 +69,7 @@ data class RoomDto(
             friendCardOwners = friendCardOwners,
             friendCardPlayCount = friendCardPlayCount,
             roundWinner = roundWinner,
+            reshuffleVotes = reshuffleVotes,
             baseFriends = baseFriends,
             bonusFriendThreshold = bonusFriendThreshold,
             bonusFriends = bonusFriends,
@@ -77,6 +80,7 @@ data class RoomDto(
     fun getRoomStateForJoinedRoom(): String = when (state) {
         State.WAITING.name -> "Waiting for players"
         State.BIDDING.name -> "Bidding"
+        State.VOTING.name -> "Voting"
         State.TRUMP_SELECTION.name -> "Trump Selection"
         State.PLAYING.name -> "Playing"
         State.RESULT.name -> "Results"

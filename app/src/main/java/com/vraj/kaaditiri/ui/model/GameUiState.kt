@@ -22,6 +22,7 @@ data class GameUiState(
     val friendCardOwners: Map<String, String> = emptyMap(),
     val friendCardPlayCount: Map<String, Int> = emptyMap(),
     val roundWinner: String? = null,
+    val reshuffleVotes: Map<String, String> = emptyMap(),
     val baseFriends: Int = 0,
     val bonusFriendThreshold: Int = 0,
     val bonusFriends: Int = 0,
