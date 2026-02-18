@@ -52,7 +52,8 @@ import com.vraj.kaaditiri.ui.model.GameUiState
 fun TrumpSelectionContent(
     uiState: GameUiState,
     currentUser: User,
-    onConfirm: (Suit, List<String>) -> Unit
+    onConfirm: (Suit, List<String>) -> Unit,
+    onError: (Int) -> Unit
 ) {
     val isCurrentUserBidWinner = uiState.bidWinner == currentUser.userId
     var selectedSuit by remember { mutableStateOf(Suit.HEARTS) }
@@ -134,6 +135,10 @@ fun TrumpSelectionContent(
         ) {
             val formattedFriends = friends.value.map { (s, r, i) ->
                 "${s.symbol()}${r.shortName()} (${i.toOrdinal()})"
+            }
+            if (formattedFriends.size != formattedFriends.toSet().size) {
+                onError(R.string.error_duplicate_friend_cards)
+                return@BaseButton
             }
             onConfirm(selectedSuit, formattedFriends)
         }
