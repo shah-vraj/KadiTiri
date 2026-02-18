@@ -7,6 +7,7 @@
     <string name="txt_join_room">Join Room</string>
     <string name="error_join_room">Please enter valid room code</string>
     <string name="error_create_room">Please enter valid username</string>
+    <string name="error_duplicate_friend_cards">You cannot select the same friend card twice</string>
     <string name="txt_start_game">Start Game</string>
     <string name="txt_room_code">Room Code</string>
     <string name="txt_participants_count">Participants (%1$d)</string>
