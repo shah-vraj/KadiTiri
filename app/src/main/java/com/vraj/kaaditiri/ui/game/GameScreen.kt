@@ -1,5 +1,6 @@
 package com.vraj.kaaditiri.ui.game
 
+import com.vraj.kaaditiri.util.AppToast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.expandVertically
@@ -204,7 +205,8 @@ private fun CenterContent(
                 TrumpSelectionContent(
                     uiState = uiState,
                     currentUser = currentUser,
-                    onConfirm = viewModel::setTrumpSuitAndPlayer
+                    onConfirm = viewModel::setTrumpSuitAndPlayer,
+                    onError = { viewModel.showToast(AppToast.StringResource(it)) }
                 )
             }
 
