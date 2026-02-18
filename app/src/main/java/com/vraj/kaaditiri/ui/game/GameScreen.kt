@@ -201,6 +201,14 @@ private fun CenterContent(
                 )
             }
 
+            RoomDto.State.VOTING.name -> {
+                VotingContent(
+                    uiState = uiState,
+                    currentUser = currentUser,
+                    onVote = viewModel::castVote
+                )
+            }
+
             RoomDto.State.TRUMP_SELECTION.name -> {
                 TrumpSelectionContent(
                     uiState = uiState,

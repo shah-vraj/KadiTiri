@@ -122,4 +122,12 @@
     <string name="txt_onboarding_win_content_bid">Bid: 160</string>
     <string name="txt_bidder_team_score">"Bidder Team Score: "</string>
     <string name="txt_onboarding_points_screen_card_points_title">%1$d points %2$s</string>
+    <string name="txt_voting_phase">Voting Phase</string>
+    <string name="txt_all_players_passed">All players passed without bidding.\nWhat would you like to do?</string>
+    <string name="txt_votes_cast">Votes: %1$d / %2$d</string>
+    <string name="txt_reshuffle">Reshuffle</string>
+    <string name="txt_bid_with_current_cards">Bid with\nCurrent Cards</string>
+    <string name="txt_waiting_for_other_votes">Your vote has been cast.\nWaiting for other players…</string>
+    <string name="txt_voted_to_bid">%1$s voted to bid with current cards</string>
+    <string name="txt_players_remaining">%1$d of %2$d players remaining</string>
 </resources>

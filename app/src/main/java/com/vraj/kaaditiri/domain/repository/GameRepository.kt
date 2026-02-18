@@ -55,5 +55,9 @@ interface GameRepository {
         owners: Map<String, String>
     )
 
+    suspend fun initializeVoting(roomCode: String)
+
+    suspend fun castReshuffleVote(roomCode: String, userId: String, vote: String)
+
     fun removeAllListeners()
 }
