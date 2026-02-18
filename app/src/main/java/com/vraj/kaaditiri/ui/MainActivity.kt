@@ -93,6 +93,7 @@ class MainActivity : ComponentActivity() {
                         navHostController.navigate(WaitingScreenRoute) { popUpTo(HomeScreenRoute) }
 
                 RoomDto.State.BIDDING.name,
+                RoomDto.State.VOTING.name,
                 RoomDto.State.TRUMP_SELECTION.name,
                 RoomDto.State.PLAYING.name ->
                     if (navHostController.currentDestination?.route != GameScreenRoute::class.qualifiedName)

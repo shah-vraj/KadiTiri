@@ -210,17 +210,34 @@ class MainViewModel @Inject constructor(
         val remainingBidders = activeBidders - user.value.userId
 
         viewModelScope.launch {
-            if (remainingBidders.size == 1) {
-                val winner = remainingBidders.first()
-                if (currentState.bidWinner == null) {
-                    gameRepository.placeBid(currentRoomCode, winner, currentState.currentBid, winner)
+            when {
+                // All passed, no one bid → enter voting
+                remainingBidders.isEmpty() && currentState.bidWinner == null -> {
+                    gameRepository.passBid(currentRoomCode, user.value.userId, "")
+                    gameRepository.initializeVoting(currentRoomCode)
                 }
-                gameRepository.updateTurn(currentRoomCode, winner)
-                gameRepository.updateState(currentRoomCode, RoomDto.State.TRUMP_SELECTION.name)
-            } else {
-                val nextPlayer = getNextBidder(activeBidders, user.value.userId)
-                gameRepository.passBid(currentRoomCode, user.value.userId, nextPlayer)
+                // Last bidder remaining and someone has bid → they win
+                remainingBidders.size == 1 && currentState.bidWinner != null -> {
+                    val winner = remainingBidders.first()
+                    gameRepository.updateTurn(currentRoomCode, winner)
+                    gameRepository.updateState(currentRoomCode, RoomDto.State.TRUMP_SELECTION.name)
+                }
+                // Normal pass: give next player a turn
+                else -> {
+                    val nextPlayer = getNextBidder(activeBidders, user.value.userId)
+                    gameRepository.passBid(currentRoomCode, user.value.userId, nextPlayer)
+                }
             }
+        }
+    }
+
+    fun castVote(vote: String) {
+        viewModelScope.launch {
+            gameRepository.castReshuffleVote(
+                _uiState.value.roomCode,
+                user.value.userId,
+                vote
+            )
         }
     }
 
@@ -332,6 +349,32 @@ class MainViewModel @Inject constructor(
             _uiState.value = dto.toUiState(roomCode)
             if (dto.state == RoomDto.State.NOT_READY.name)
                 updateState(roomCode, RoomDto.State.WAITING.name)
+            if (dto.state == RoomDto.State.VOTING.name)
+                resolveVotingIfComplete(roomCode, dto)
+        }
+    }
+
+    private fun resolveVotingIfComplete(roomCode: String, dto: RoomDto) {
+        val participantIds = dto.participants.map { it.userId }
+        if (dto.reshuffleVotes.size < participantIds.size) return
+        // Only the host resolves to avoid race conditions
+        if (dto.host != user.value.userId) return
+
+        val anyWantsToBid = dto.reshuffleVotes.values.any { it == VOTE_BID }
+
+        viewModelScope.launch {
+            if (anyWantsToBid) {
+                // Re-enter bidding with same cards
+                gameRepository.initializeBidding(roomCode, dto.participants, dto.currentBid)
+            } else {
+                // All voted reshuffle: re-deal cards, then re-enter bidding
+                val deck = DeckGenerator.generateDeck(dto.participants.size)
+                val hands = distributeCards(deck, dto.participants.map { it.userId })
+                gameRepository.setPlayerHands(roomCode, hands)
+                val initialBid = ((((deck.size - 1) / TOTAL_CARDS_IN_ONE_DECK) + 1)
+                        * TOTAL_POINTS_IN_ONE_DECK) / 2
+                gameRepository.initializeBidding(roomCode, dto.participants, initialBid)
+            }
         }
     }
 
@@ -509,4 +552,9 @@ class MainViewModel @Inject constructor(
         }
     }
     //endregion
+
+    companion object {
+        const val VOTE_RESHUFFLE = "RESHUFFLE"
+        const val VOTE_BID = "BID"
+    }
 }

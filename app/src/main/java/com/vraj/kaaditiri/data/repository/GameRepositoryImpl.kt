@@ -177,12 +177,13 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
         initialBid: Int
     ) {
         val participantIds = participants.map { it.userId }
-        val updates = mapOf(
+        val updates = mapOf<String, Any?>(
             "state" to RoomDto.State.BIDDING.name,
             "currentBid" to initialBid,
             "turn" to participantIds.first(),
             "activeBidders" to participantIds,
-            "bidWinner" to null
+            "bidWinner" to null,
+            "reshuffleVotes" to null
         )
         roomsRef.child(roomCode).updateChildren(updates).await()
     }
@@ -201,6 +202,22 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
             "friendCardOwners" to owners
         )
         roomsRef.child(roomCode).updateChildren(updates).await()
+    }
+
+    override suspend fun initializeVoting(roomCode: String) {
+        val updates = mapOf<String, Any?>(
+            "state" to RoomDto.State.VOTING.name,
+            "reshuffleVotes" to null
+        )
+        roomsRef.child(roomCode).updateChildren(updates).await()
+    }
+
+    override suspend fun castReshuffleVote(roomCode: String, userId: String, vote: String) {
+        roomsRef.child(roomCode)
+            .child("reshuffleVotes")
+            .child(userId)
+            .setValue(vote)
+            .await()
     }
 
     override fun removeAllListeners() {
