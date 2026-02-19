@@ -58,19 +58,18 @@ fun VotingContent(
             style = MaterialTheme.typography.bodyMedium
         )
 
-        // Show who voted to bid with current cards
-        val bidVoters = uiState.reshuffleVotes
-            .filter { it.value == MainViewModel.VOTE_BID }
-            .mapNotNull { (userId, _) ->
-                uiState.participants.find { it.userId == userId }?.username
-            }
+        // Show who voted to bid with current cards (joined in one line)
+        val bidVoterNames = uiState.participants
+            .filter { uiState.reshuffleVotes[it.userId] == MainViewModel.VOTE_BID }
+            .map { it.username }
 
-        bidVoters.forEach { username ->
+        if (bidVoterNames.isNotEmpty()) {
             Text(
-                text = stringResource(R.string.txt_voted_to_bid, username),
+                text = stringResource(R.string.txt_voted_to_bid, bidVoterNames.joinToString(", ")),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.secondary,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center
             )
         }
 
