@@ -166,6 +166,11 @@ class MainViewModel @Inject constructor(
         }
     }
 
+    fun removeCurrentRoomListener() {
+        exitGame()
+        gameRepository.removeCurrentRoomListener()
+    }
+
     fun exitGame() {
         _roomCode.value = ""
         _uiState.value = GameUiState()

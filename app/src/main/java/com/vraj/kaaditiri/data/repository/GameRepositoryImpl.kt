@@ -220,11 +220,15 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
             .await()
     }
 
-    override fun removeAllListeners() {
+    override fun removeCurrentRoomListener() {
         roomEventListener?.let {
             roomsRef.removeEventListener(it)
         }
         roomEventListener = null
+    }
+
+    override fun removeAllListeners() {
+        removeCurrentRoomListener()
 
         availableRoomsListener?.let {
             roomsRef.orderByChild("state")
