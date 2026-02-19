@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Scaffold
@@ -42,11 +43,6 @@ fun OnboardingPlayRoundScreen(
 ) {
     var isPlayRoundInfoVisible by remember { mutableStateOf(false) }
 
-    LaunchedEffect(true) {
-        delay(6000)
-        isPlayRoundInfoVisible = true
-    }
-
     Scaffold(
         containerColor = colorScheme.primary,
         modifier = Modifier.fillMaxSize()
@@ -76,7 +72,9 @@ fun OnboardingPlayRoundScreen(
                     color = colorScheme.onPrimary
                 )
 
-                RoundAnimation(modifier = Modifier.padding(top = 16.dp))
+                RoundAnimation(modifier = Modifier.padding(top = 16.dp)) {
+                    isPlayRoundInfoVisible = true
+                }
 
                 Spacer(modifier = Modifier.weight(1f))
 
@@ -105,7 +103,10 @@ fun OnboardingPlayRoundScreen(
 }
 
 @Composable
-private fun RoundAnimation(modifier: Modifier = Modifier) {
+private fun RoundAnimation(
+    modifier: Modifier = Modifier,
+    onAnimationComplete: () -> Unit
+) {
     var card1Visible by remember { mutableStateOf(false) }
     var card2Visible by remember { mutableStateOf(false) }
     var card3Visible by remember { mutableStateOf(false) }
@@ -141,33 +142,48 @@ private fun RoundAnimation(modifier: Modifier = Modifier) {
         card3Visible = true
         delay(1500)
         card4Visible = true
-        delay(2000)
+        onAnimationComplete()
     }
 
-    Box(modifier = modifier) {
-        if (card1Visible)
-            PlayingCard(
-                card = Card(Suit.HEARTS, Rank.KING),
-                modifier = Modifier.offset(x = card1Offset.dp, y = 0.dp)
-            )
+    LazyColumn(
+        verticalArrangement = Arrangement.spacedBy((-90).dp),
+        modifier = modifier
+    ) {
+        if (card1Visible) {
+            item {
+                PlayingCard(
+                    card = Card(Suit.HEARTS, Rank.KING),
+                    modifier = Modifier.offset(x = card1Offset.dp, y = 0.dp)
+                )
+            }
+        }
 
-        if (card2Visible)
-            PlayingCard(
-                card = Card(Suit.HEARTS, Rank.SEVEN),
-                modifier = Modifier.offset(x = card2Offset.dp, y = 50.dp)
-            )
+        if (card2Visible) {
+            item {
+                PlayingCard(
+                    card = Card(Suit.HEARTS, Rank.SEVEN),
+                    modifier = Modifier.offset(x = card2Offset.dp, y = 0.dp)
+                )
+            }
+        }
 
-        if (card3Visible)
-            PlayingCard(
-                card = Card(Suit.HEARTS, Rank.THREE),
-                modifier = Modifier.offset(x = card3Offset.dp, y = 100.dp)
-            )
+        if (card3Visible) {
+            item {
+                PlayingCard(
+                    card = Card(Suit.HEARTS, Rank.THREE),
+                    modifier = Modifier.offset(x = card3Offset.dp, y = 0.dp)
+                )
+            }
+        }
 
-        if (card4Visible)
-            PlayingCard(
-                card = Card(Suit.DIAMONDS, Rank.ACE),
-                modifier = Modifier.offset(x = card4Offset.dp, y = 150.dp)
-            )
+        if (card4Visible) {
+            item {
+                PlayingCard(
+                    card = Card(Suit.DIAMONDS, Rank.ACE),
+                    modifier = Modifier.offset(x = card4Offset.dp, y = 0.dp)
+                )
+            }
+        }
     }
 }
 

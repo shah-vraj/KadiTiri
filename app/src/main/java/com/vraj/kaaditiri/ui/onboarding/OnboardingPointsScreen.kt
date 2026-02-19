@@ -4,9 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme.colorScheme
@@ -56,7 +58,6 @@ fun OnboardingPointsScreen(
                     style = typography.headlineLarge,
                     color = colorScheme.onPrimary
                 )
-
                 Text(
                     text = stringResource(R.string.txt_onboarding_points_screen_subtitle),
                     style = typography.labelMedium,
@@ -64,29 +65,38 @@ fun OnboardingPointsScreen(
                     color = colorScheme.onPrimary
                 )
 
-                PointRow(
-                    cards = listOf(Card(Suit.SPADES, Rank.THREE)),
-                    points = 30,
-                    modifier = Modifier.padding(top = 16.dp)
-                )
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .fillMaxHeight(0.75f)
+                ) {
+                    item {
+                        PointRow(cards = listOf(Card(Suit.SPADES, Rank.THREE)), points = 30)
+                    }
 
-                PointRow(
-                    cards = listOf(
-                        Card(Suit.SPADES, Rank.TEN),
-                        Card(Suit.SPADES, Rank.JACK),
-                        Card(Suit.SPADES, Rank.QUEEN),
-                        Card(Suit.SPADES, Rank.KING),
-                        Card(Suit.SPADES, Rank.ACE)
-                    ),
-                    points = 10,
-                    anySuit = true
-                )
+                    item {
+                        PointRow(
+                            cards = listOf(
+                                Card(Suit.SPADES, Rank.TEN),
+                                Card(Suit.SPADES, Rank.JACK),
+                                Card(Suit.SPADES, Rank.QUEEN),
+                                Card(Suit.SPADES, Rank.KING),
+                                Card(Suit.SPADES, Rank.ACE)
+                            ),
+                            points = 10,
+                            anySuit = true
+                        )
+                    }
 
-                PointRow(
-                    cards = listOf(Card(Suit.SPADES, Rank.FIVE)),
-                    points = 5,
-                    anySuit = true
-                )
+                    item {
+                        PointRow(
+                            cards = listOf(Card(Suit.SPADES, Rank.FIVE)),
+                            points = 5,
+                            anySuit = true
+                        )
+                    }
+                }
 
                 Spacer(modifier = Modifier.weight(1f))
 
