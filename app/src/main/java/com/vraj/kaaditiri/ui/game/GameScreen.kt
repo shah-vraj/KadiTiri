@@ -1,6 +1,5 @@
 package com.vraj.kaaditiri.ui.game
 
-import com.vraj.kaaditiri.util.AppToast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.expandVertically
@@ -8,6 +7,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
@@ -40,6 +41,7 @@ import com.vraj.kaaditiri.data.User
 import com.vraj.kaaditiri.data.models.RoomDto
 import com.vraj.kaaditiri.ui.HandleToast
 import com.vraj.kaaditiri.ui.model.GameUiState
+import com.vraj.kaaditiri.util.AppToast
 import com.vraj.kaaditiri.viewmodel.MainViewModel
 import com.vraj.kaaditiri.domain.model.Card as GameCard
 
@@ -135,7 +137,7 @@ private fun GameScreenTopBar(uiState: GameUiState, modifier: Modifier = Modifier
         }
 
         uiState.trumpSuit?.let {
-            Column {
+            Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = stringResource(R.string.txt_trump_and_suit, it),
                     color = MaterialTheme.colorScheme.onPrimary,
@@ -146,7 +148,10 @@ private fun GameScreenTopBar(uiState: GameUiState, modifier: Modifier = Modifier
                 Text(
                     text = stringResource(R.string.txt_highest_bidder, uiState.getBidWinnerName()),
                     color = MaterialTheme.colorScheme.onPrimary,
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier
+                        .widthIn(max = 200.dp)
+                        .basicMarquee(repeatDelayMillis = 10000, initialDelayMillis = 2000)
                 )
             }
         }

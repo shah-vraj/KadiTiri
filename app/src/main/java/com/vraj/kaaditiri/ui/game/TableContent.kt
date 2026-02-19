@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.ui.model.GameUiState
@@ -82,6 +83,7 @@ fun TableContent(
             style = MaterialTheme.typography.headlineMedium,
             color = if (isMyTurn) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onPrimary,
             fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 16.dp, start = 16.dp, end = 16.dp)
         )
 
