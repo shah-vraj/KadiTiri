@@ -197,9 +197,21 @@ class MainViewModel @Inject constructor(
     }
 
     fun placeBid(amount: Int) {
-        val roomCode = uiState.value.roomCode
-        val nextPlayer = getNextBidder(uiState.value.activeBidders, user.value.userId)
-        placeBid(roomCode, user.value.userId, amount, nextPlayer)
+        val currentState = uiState.value
+        val roomCode = currentState.roomCode
+        val activeBidders = currentState.activeBidders
+
+        viewModelScope.launch {
+            if (activeBidders.size == 1 && activeBidders.first() == user.value.userId) {
+                // Last active bidder placing a bid — they auto-win
+                gameRepository.placeBid(roomCode, user.value.userId, amount, user.value.userId)
+                gameRepository.updateTurn(roomCode, user.value.userId)
+                gameRepository.updateState(roomCode, RoomDto.State.TRUMP_SELECTION.name)
+            } else {
+                val nextPlayer = getNextBidder(activeBidders, user.value.userId)
+                gameRepository.placeBid(roomCode, user.value.userId, amount, nextPlayer)
+            }
+        }
     }
 
     fun passBid() {
