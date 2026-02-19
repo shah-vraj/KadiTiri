@@ -220,7 +220,7 @@ private fun BidButtonsBlock(
                     it <= 0 ->
                         stringResource(R.string.txt_please_enter_a_valid_bid)
 
-                    it <= currentBid ->
+                    (bidWinner.isEmpty() && it < currentBid) || (bidWinner.isNotEmpty() && it <= currentBid) ->
                         stringResource(R.string.txt_bid_must_be_higher_than, currentBid)
 
                     it % 5 != 0 ->
