@@ -9,8 +9,11 @@ object DeckGenerator {
     const val TOTAL_POINTS_IN_ONE_DECK = 250
 
     fun generateDeck(playerCount: Int): List<Card> {
+        if (playerCount <= 0)
+            return emptyList()
+
         var deckCount = 1
-        while (((deckCount * 52) / playerCount) < 13) {
+        while (((deckCount * TOTAL_CARDS_IN_ONE_DECK) / playerCount) < 13) {
             deckCount += 1
         }
 
@@ -23,7 +26,25 @@ object DeckGenerator {
                 }
             }
         }
-        return removeExtraCards(deck, playerCount).shuffled().shuffled()
+        return thoroughShuffle(removeExtraCards(deck, playerCount))
+    }
+
+    private fun thoroughShuffle(cards: List<Card>): List<Card> {
+        var shuffled = cards.shuffled()
+        repeat(3) {
+            val cutPoint = (shuffled.size / 2 + (-5..5).random()).coerceIn(0, shuffled.size)
+            val leftIterator = shuffled.subList(0, cutPoint).iterator()
+            val rightIterator = shuffled.subList(cutPoint, shuffled.size).iterator()
+            shuffled = buildList {
+                while (leftIterator.hasNext() || rightIterator.hasNext()) {
+                    if (leftIterator.hasNext())
+                        add(leftIterator.next())
+                    if (rightIterator.hasNext())
+                        add(rightIterator.next())
+                }
+            }.shuffled()
+        }
+        return shuffled
     }
 
     private fun removeExtraCards(cards: List<Card>, playerCount: Int): List<Card> {
