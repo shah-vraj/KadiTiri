@@ -59,5 +59,7 @@ interface GameRepository {
 
     suspend fun castReshuffleVote(roomCode: String, userId: String, vote: String)
 
+    fun removeCurrentRoomListener()
+
     fun removeAllListeners()
 }
