@@ -31,6 +31,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -99,6 +105,8 @@ fun GameScreen(viewModel: MainViewModel) {
                     cards = sortedHand,
                     score = myScore,
                     viewModel = viewModel,
+                    uiState = uiState,
+                    currentUser = user,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -238,9 +246,15 @@ private fun GameScreenBottomBar(
     cards: List<GameCard>,
     score: Int,
     viewModel: MainViewModel,
+    uiState: GameUiState,
+    currentUser: User,
     modifier: Modifier = Modifier
 ) {
     val selectedCard by viewModel.selectedCard.collectAsState()
+    val isPlaying = uiState.state == RoomDto.State.PLAYING.name
+    val isMyTurn = uiState.turn == currentUser.userId
+    val leadSuit = uiState.currentGame.firstOrNull()?.suit
+    val hasLeadSuit = leadSuit != null && cards.any { it.suit == leadSuit }
 
     Column(modifier = modifier) {
         Row(
@@ -276,9 +290,39 @@ private fun GameScreenBottomBar(
                     label = stringResource(R.string.lbl_card_lift)
                 )
 
+                val isPlayable = when {
+                    !isPlaying || !isMyTurn -> true
+                    leadSuit == null -> true
+                    !hasLeadSuit -> true
+                    else -> card.suit == leadSuit
+                }
+
+                val grayscaleModifier = if (!isPlayable) {
+                    Modifier.drawWithContent {
+                        drawIntoCanvas { canvas ->
+                            val paint = Paint().apply {
+                                colorFilter = ColorFilter.colorMatrix(
+                                    ColorMatrix().apply { setToSaturation(0f) }
+                                )
+                            }
+                            canvas.saveLayer(
+                                bounds = Rect(
+                                    0f, 0f, size.width, size.height
+                                ),
+                                paint = paint
+                            )
+                            drawContent()
+                            canvas.restore()
+                        }
+                        drawRect(Color.Gray.copy(alpha = 0.3f))
+                    }
+                } else Modifier
+
                 PlayingCard(
                     card = card,
-                    modifier = Modifier.offset(y = yOffset),
+                    modifier = Modifier
+                        .offset(y = yOffset)
+                        .then(grayscaleModifier),
                     onClick = viewModel::onCardClicked
                 )
             }
