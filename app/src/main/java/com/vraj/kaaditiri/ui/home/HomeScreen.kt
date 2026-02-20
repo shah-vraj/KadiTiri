@@ -14,15 +14,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MaterialTheme.colorScheme
+import androidx.compose.material3.MaterialTheme.typography
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,9 +49,9 @@ import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.models.RoomDto
 import com.vraj.kaaditiri.ui.HandleAlertDialog
 import com.vraj.kaaditiri.ui.HandleToast
-import com.vraj.kaaditiri.ui.base.BaseButton
-import com.vraj.kaaditiri.ui.base.BaseTextField
 import com.vraj.kaaditiri.ui.getAlertDialogDataFor
+import com.vraj.kaaditiri.ui.model.BottomNavigationItemData
+import com.vraj.kaaditiri.ui.model.BottomNavigationItemData.BottomNavImage.BottomNavImageVector
 import com.vraj.kaaditiri.util.AlertDialogType
 import com.vraj.kaaditiri.viewmodel.MainViewModel
 
@@ -53,6 +60,19 @@ fun HomeScreen(viewModel: MainViewModel, onProfileClicked: () -> Unit) {
     val availableRooms by viewModel.filteredAvailableRooms.collectAsState()
     val joinedRooms by viewModel.joinedRooms.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
+
+    val bottomNavigationItems = listOf(
+        BottomNavigationItemData(
+            image = BottomNavImageVector(Icons.Default.AddCircle),
+            text = stringResource(R.string.txt_new_room),
+            onClick = viewModel::createRoom
+        ),
+        BottomNavigationItemData(
+            image = BottomNavImageVector(Icons.Default.Person),
+            text = stringResource(R.string.txt_profile),
+            onClick = onProfileClicked
+        )
+    )
 
     LaunchedEffect(Unit) {
         viewModel.removeCurrentRoomListener()
@@ -85,63 +105,75 @@ fun HomeScreen(viewModel: MainViewModel, onProfileClicked: () -> Unit) {
                         .padding(horizontal = 25.dp)
                 ) {
                     item {
-                        BaseButton(text = stringResource(R.string.txt_new_room)) {
-                            viewModel.createRoom()
-                        }
-                        Spacer(modifier = Modifier.height(16.dp))
-                    }
-
-                    item {
                         Text(
                             text = stringResource(R.string.txt_all_available_rooms_to_join),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onPrimary,
+                            style = typography.titleLarge,
+                            color = colorScheme.onPrimary,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
 
                     item {
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(16.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            BaseTextField(
-                                text = searchQuery,
-                                onValueChanged = viewModel::onSearchQueryChange,
-                                placeholder = stringResource(R.string.txt_search_by_room_or_host)
-                            )
-
-                            if (availableRooms.isEmpty()) {
+                        OutlinedTextField(
+                            value = searchQuery,
+                            onValueChange = viewModel::onSearchQueryChange,
+                            placeholder = {
                                 Text(
-                                    text = stringResource(R.string.txt_no_rooms_available),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(top = 16.dp)
+                                    text = stringResource(R.string.txt_search_by_room_or_host),
+                                    color = colorScheme.primary.copy(alpha = 0.6f)
                                 )
-                            }
-                        }
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    Icons.Outlined.Search,
+                                    contentDescription = "Search",
+                                    tint = colorScheme.primary.copy(alpha = 0.6f)
+                                )
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 8.dp),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = OutlinedTextFieldDefaults.colors().copy(
+                                focusedContainerColor = colorScheme.onPrimary,
+                                unfocusedContainerColor = colorScheme.onPrimary,
+                                focusedTextColor = colorScheme.primary,
+                                unfocusedTextColor = colorScheme.primary
+                            )
+                        )
                     }
 
-                    item {
-                        Box(modifier = Modifier.heightIn(max = 300.dp)) {
-                            LazyColumn(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(15.dp),
-                            ) {
-                                items(
-                                    availableRooms.entries.toList(),
-                                    key = { "available_${it.key}" }
-                                ) { (roomCode, room) ->
-                                    AvailableRoomItem(roomCode = roomCode, room = room) {
-                                        getAlertDialogDataFor(
-                                            AlertDialogType.JoinRoom(roomCode) {
-                                                viewModel.showAlertDialog(null)
-                                                viewModel.onRoomCodeChange(roomCode)
-                                                viewModel.joinRoom()
-                                            }
-                                        ).apply { viewModel.showAlertDialog(this) }
+                    if (availableRooms.isEmpty()) {
+                        item {
+                            Text(
+                                text = stringResource(R.string.txt_no_rooms_available),
+                                style = typography.labelMedium,
+                                color = colorScheme.onPrimary.copy(alpha = 0.7f),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 16.dp)
+                            )
+                        }
+                    } else {
+                        item {
+                            Box(modifier = Modifier.heightIn(max = 300.dp)) {
+                                LazyColumn(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(15.dp),
+                                ) {
+                                    items(
+                                        availableRooms.entries.toList(),
+                                        key = { "available_${it.key}" }
+                                    ) { (roomCode, room) ->
+                                        AvailableRoomItem(roomCode = roomCode, room = room) {
+                                            getAlertDialogDataFor(
+                                                AlertDialogType.JoinRoom(roomCode) {
+                                                    viewModel.showAlertDialog(null)
+                                                    viewModel.onRoomCodeChange(roomCode)
+                                                    viewModel.joinRoom()
+                                                }
+                                            ).apply { viewModel.showAlertDialog(this) }
+                                        }
                                     }
                                 }
                             }
@@ -152,8 +184,8 @@ fun HomeScreen(viewModel: MainViewModel, onProfileClicked: () -> Unit) {
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             text = stringResource(R.string.txt_all_joined_rooms),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onPrimary,
+                            style = typography.titleLarge,
+                            color = colorScheme.onPrimary,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -162,8 +194,8 @@ fun HomeScreen(viewModel: MainViewModel, onProfileClicked: () -> Unit) {
                         item {
                             Text(
                                 text = stringResource(R.string.txt_no_rooms_joined),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
+                                style = typography.labelMedium,
+                                color = colorScheme.onPrimary.copy(alpha = 0.7f),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(top = 16.dp)
@@ -206,30 +238,10 @@ fun HomeScreen(viewModel: MainViewModel, onProfileClicked: () -> Unit) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
-                        .background(MaterialTheme.colorScheme.onPrimary)
+                        .background(colorScheme.onPrimary)
                         .padding(16.dp)
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null
-                            ) { onProfileClicked() }
-                            .padding(5.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Person,
-                            contentDescription = "",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-
-                        Text(
-                            text = stringResource(R.string.txt_profile),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
+                    bottomNavigationItems.forEach { BottomNavigationItem(it) }
                 }
             }
         }
@@ -244,8 +256,9 @@ fun AvailableRoomItem(roomCode: String, room: RoomDto, onJoin: @Composable () ->
         modifier = Modifier
             .fillMaxWidth()
             .clickable { triggerClick.value = true },
-        shape = RoundedCornerShape(8.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.onPrimary)
+        shape = RoundedCornerShape(12.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        colors = CardDefaults.cardColors(containerColor = colorScheme.onPrimary)
     ) {
         Row(
             modifier = Modifier
@@ -254,37 +267,62 @@ fun AvailableRoomItem(roomCode: String, room: RoomDto, onJoin: @Composable () ->
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.txt_room_and_code, roomCode),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = colorScheme.primary
                 )
                 Text(
                     text = stringResource(
                         R.string.txt_host_and_name,
                         room.toUiState(roomCode).getHostname()
                     ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    style = typography.bodyMedium,
+                    color = colorScheme.primary,
                     modifier = Modifier
                         .fillMaxWidth(0.5f)
                         .basicMarquee(3)
                 )
             }
 
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = stringResource(R.string.txt_no_of_players, room.participants.size),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
+            Column(
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalAlignment = Alignment.End
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Group,
+                        contentDescription = "Players",
+                        tint = colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+
+                    Text(
+                        text = "${room.participants.size}",
+                        style = typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = colorScheme.primary
+                    )
+                }
+
                 Text(
                     text = room.getRoomStateForJoinedRoom(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary
+                    style = typography.bodyMedium,
+                    color = when (room.state) {
+                        RoomDto.State.WAITING.name,
+                        RoomDto.State.BIDDING.name,
+                        RoomDto.State.VOTING.name,
+                        RoomDto.State.TRUMP_SELECTION.name -> colorScheme.primary
+                        else -> colorScheme.secondary
+                    },
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
                 )
             }
         }
@@ -293,5 +331,36 @@ fun AvailableRoomItem(roomCode: String, room: RoomDto, onJoin: @Composable () ->
     if (triggerClick.value) {
         onJoin()
         triggerClick.value = false
+    }
+}
+
+@Composable
+private fun BottomNavigationItem(data: BottomNavigationItemData) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = data.onClick
+            )
+            .padding(5.dp)
+    ) {
+        when (val image = data.image) {
+            is BottomNavImageVector -> {
+                Icon(
+                    imageVector = image.icon,
+                    contentDescription = "",
+                    tint = colorScheme.primary
+                )
+            }
+        }
+
+
+        Text(
+            text = data.text,
+            style = typography.titleSmall,
+            color = colorScheme.primary
+        )
     }
 }

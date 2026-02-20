@@ -4,6 +4,11 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.Companion.Left
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.Companion.Right
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -108,6 +113,16 @@ class MainActivity : ComponentActivity() {
         NavHost(
             navController = navHostController,
             startDestination = startDestination,
+            enterTransition = {
+                fadeIn(tween(ANIMATION_DURATION)) +
+                        slideIntoContainer(Left, tween(ANIMATION_DURATION))
+            },
+            exitTransition = { fadeOut(tween(ANIMATION_DURATION)) },
+            popEnterTransition = { fadeIn(tween(ANIMATION_DURATION)) },
+            popExitTransition = {
+                fadeOut(tween(ANIMATION_DURATION)) +
+                        slideOutOfContainer(Right, tween(ANIMATION_DURATION))
+            },
             modifier = modifier
         ) {
             composable<SplashScreenRoute> { }
@@ -254,5 +269,9 @@ class MainActivity : ComponentActivity() {
         navHostController.navigate(AuthScreenRoute) {
             popUpTo(OnboardingScreenRoute) { inclusive = true }
         }
+    }
+
+    companion object {
+        private const val ANIMATION_DURATION = 700
     }
 }

@@ -82,14 +82,13 @@
     <string name="txt_signup_successful">Signup successful!</string>
     <string name="username_empty">Username cannot be empty</string>
     <string name="txt_password_reset_email_sent">Password reset email sent to registered email</string>
-    <string name="txt_reset_password">Reset Password</string>
+    <string name="txt_forgot_password">Forgot password?</string>
     <string name="txt_save">Save</string>
     <string name="txt_logout">Logout</string>
     <string name="txt_select_an_image">Select an Image</string>
     <string name="txt_cancel">Cancel</string>
     <string name="txt_profile">Profile</string>
     <string name="txt_no_rooms_available">No rooms available to join!</string>
-    <string name="txt_no_of_players">%1$d players</string>
     <string name="txt_search_by_room_or_host">Search by room or host</string>
     <string name="txt_my_score">My Score: %1$d</string>
     <string name="txt_question_mark">\?</string>
@@ -130,4 +129,5 @@
     <string name="txt_waiting_for_other_votes">Your vote has been cast.\nWaiting for other players…</string>
     <string name="txt_voted_to_bid">%1$s voted to bid with current cards</string>
     <string name="txt_players_remaining">%1$d of %2$d players remaining</string>
+    <string name="txt_forgot_password_dialog_message">Do you want to get a password reset link to your registered email?</string>
 </resources>
