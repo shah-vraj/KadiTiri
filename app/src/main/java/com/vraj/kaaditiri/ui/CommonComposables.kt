@@ -68,6 +68,13 @@ fun getAlertDialogDataFor(type: AlertDialogType): AlertDialogData = when (type) 
         subMessage = "",
         onConfirmAction = type.onLogout
     )
+
+    is AlertDialogType.ForgotPassword -> AlertDialogData(
+        title = stringResource(R.string.txt_forgot_password),
+        message = stringResource(R.string.txt_forgot_password_dialog_message),
+        subMessage = type.email,
+        onConfirmAction = type.onForgotPassword
+    )
 }
 
 @Composable

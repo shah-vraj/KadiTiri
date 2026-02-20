@@ -10,4 +10,9 @@ sealed class AlertDialogType {
     data class Logout(
         val onLogout: () -> Unit
     ) : AlertDialogType()
+
+    data class ForgotPassword(
+        val email: String,
+        val onForgotPassword: () -> Unit
+    ) : AlertDialogType()
 }
