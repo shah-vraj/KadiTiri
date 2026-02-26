@@ -87,7 +87,7 @@ fun WaitingScreen(viewModel: MainViewModel, onPopBackStack: () -> Unit) {
                     canStartGame = uiState.participants.size >= 4,
                     onStartGame = viewModel::startGame,
                     onLeaveRoom = {
-                        viewModel.leaveRoom()
+                        viewModel.leaveRoom(uiState.roomCode)
                         onPopBackStack()
                     },
                 )
