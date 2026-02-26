@@ -12,6 +12,9 @@ import com.vraj.kaaditiri.domain.model.Card
 import com.vraj.kaaditiri.domain.model.Suit
 import com.vraj.kaaditiri.domain.repository.GameRepository
 import com.vraj.kaaditiri.util.CardSerializer
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -112,16 +115,22 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
         }
     }
 
-    override fun observeRoom(roomCode: String, onChange: (RoomDto) -> Unit) {
-        val listener  = object : ValueEventListener {
+    override fun observeRoom(roomCode: String): Flow<Result<RoomDto>> = callbackFlow {
+        val listener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
-                snapshot.getValue(RoomDto::class.java)?.let(onChange)
+                snapshot.getValue(RoomDto::class.java)?.let { user ->
+                    trySend(Result.success(user))
+                } ?: trySend(Result.failure(Exception("Room not found")))
             }
 
-            override fun onCancelled(error: DatabaseError) { }
+            override fun onCancelled(error: DatabaseError) {
+                trySend(Result.failure(error.toException()))
+                close(error.toException())
+            }
         }
         roomEventListener = listener
         roomsRef.child(roomCode).addValueEventListener(listener)
+        awaitClose { roomsRef.child(roomCode).removeEventListener(listener) }
     }
 
     override fun observeAvailableRooms(userId: String, onChange: (Map<String, RoomDto>) -> Unit) {
@@ -138,26 +147,23 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
         roomsRef.addValueEventListener(listener)
     }
 
-    override suspend fun placeBid(roomCode: String, userId: String, bidAmount: Int, nextPlayerId: String) {
+    override suspend fun placeBid(roomCode: String, userId: String, bidAmount: Int) {
         val roomRef = roomsRef.child(roomCode)
         val updates = mapOf(
             "currentBid" to bidAmount,
-            "bidWinner" to userId,
-            "turn" to nextPlayerId
+            "bidWinner" to userId
         )
         roomRef.updateChildren(updates).await()
     }
 
-    override suspend fun passBid(roomCode: String, userId: String, nextPlayerId: String) {
+    override suspend fun passBid(roomCode: String, userId: String) {
         val roomRef = roomsRef.child(roomCode)
         val snapshot = roomRef.child("activeBidders").get().await()
         if (snapshot.exists()) {
-            val list = snapshot.getValue(object : GenericTypeIndicator<List<String>>() {}) ?: emptyList()
+            val list = snapshot.getValue(object : GenericTypeIndicator<List<String>>() {})
+                ?: emptyList()
             val updatedList = list - userId
-            val updates = mapOf(
-                "activeBidders" to updatedList,
-                "turn" to nextPlayerId
-            )
+            val updates = mapOf("activeBidders" to updatedList)
             roomRef.updateChildren(updates).await()
         }
     }
@@ -177,7 +183,7 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
         initialBid: Int
     ) {
         val participantIds = participants.map { it.userId }
-        val updates = mapOf<String, Any?>(
+        val updates = mapOf(
             "state" to RoomDto.State.BIDDING.name,
             "currentBid" to initialBid,
             "turn" to participantIds.first(),
@@ -249,7 +255,10 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
             .joinToString("")
     }
 
-    private fun getAvailableRoomsEventListener(userId: String, onChange: (Map<String, RoomDto>) -> Unit) =
+    private fun getAvailableRoomsEventListener(
+        userId: String,
+        onChange: (Map<String, RoomDto>) -> Unit
+    ) =
         object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 val availableRooms = snapshot.children.mapNotNull {
@@ -271,7 +280,10 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
             }
         }
 
-    private fun getJoinedRoomsEventListener(userId: String, onChange: (Map<String, RoomDto>) -> Unit) =
+    private fun getJoinedRoomsEventListener(
+        userId: String,
+        onChange: (Map<String, RoomDto>) -> Unit
+    ) =
         object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 val availableRooms = snapshot.children.mapNotNull {

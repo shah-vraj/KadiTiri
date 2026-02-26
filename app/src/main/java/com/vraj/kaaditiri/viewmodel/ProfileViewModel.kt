@@ -47,7 +47,8 @@ class ProfileViewModel @Inject constructor(
 
     fun onUserImageChange(image: Int) {
         _uiState.update { it.copy(selectedImage = image) }
-        _hasUserDataChanged.value = userData.profilePicture != ProfileUiState.availableImages.indexOf(image)
+        _hasUserDataChanged.value =
+            userData.profilePicture != ProfileUiState.availableImages.indexOf(image)
     }
 
     fun onImagePickerShown(show: Boolean) {
@@ -56,8 +57,9 @@ class ProfileViewModel @Inject constructor(
 
     fun sendPasswordReset() {
         viewModelScope.launch {
-            auth.currentUser?.email?.let {
-                auth.sendPasswordResetEmail(it)
+            authRepository.getCurrentUserEmail()?.let { email ->
+                authRepository.sendPasswordResetEmail(email)
+                    .collect { result -> result.onFailure { onFailure(it) } }
                 showToast(AppToast.StringResource(R.string.txt_password_reset_email_sent))
             }
         }
@@ -90,15 +92,16 @@ class ProfileViewModel @Inject constructor(
     }
 
     private fun loadCurrentUser() {
-        auth.currentUser?.let { firebaseUser ->
-            _uiState.update { it.copy(email = firebaseUser.email.orEmpty()) }
-            viewModelScope.launch {
-                authRepository.getUserData(firebaseUser.uid)
-                    .collect { result ->
-                        result
-                            .onSuccess { onLoadCurrentUserSuccess(it) }
-                            .onFailure { onLoadCurrentUserFailure(it) }
-                    }
+        viewModelScope.launch {
+            with(authRepository) {
+                getCurrentUserEmail()?.let { email ->
+                    _uiState.update { it.copy(email = email) }
+                }
+                getUserData().collect { result ->
+                    result
+                        .onSuccess { onLoadCurrentUserSuccess(it) }
+                        .onFailure { onLoadCurrentUserFailure(it) }
+                }
             }
         }
     }

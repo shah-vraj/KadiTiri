@@ -84,15 +84,13 @@ class MainActivity : ComponentActivity() {
         modifier: Modifier = Modifier
     ) {
         val uiState by viewModel.uiState.collectAsState()
-        val roomCode by viewModel.roomCode.collectAsState()
         val startDestination by viewModel.startDestination.collectAsState()
         val isShowingOnboardingFromProfile by viewModel.isShowingOnboardingFromProfile.collectAsState()
 
-        LaunchedEffect(uiState.state, roomCode) {
-            if (roomCode.isBlank())
-                return@LaunchedEffect
-
+        LaunchedEffect(uiState.state) {
             when (uiState.state) {
+                RoomDto.State.NOT_READY.name -> return@LaunchedEffect
+
                 RoomDto.State.WAITING.name ->
                     if (navHostController.currentDestination?.route != WaitingScreenRoute::class.qualifiedName)
                         navHostController.navigate(WaitingScreenRoute) { popUpTo(HomeScreenRoute) }

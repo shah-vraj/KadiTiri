@@ -57,7 +57,7 @@ fun GameScreen(viewModel: MainViewModel) {
         myHand.sortedWith(compareBy({ it.suit }, { it.rank.value }))
     }
     val myScore = remember(uiState.winningCards) {
-        viewModel.calculateScores(uiState.winningCards)[user.userId] ?: 0
+        viewModel.getCurrentUserScore()
     }
 
     HandleToast(viewModel)

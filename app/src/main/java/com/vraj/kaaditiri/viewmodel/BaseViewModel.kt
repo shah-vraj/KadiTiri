@@ -26,4 +26,8 @@ abstract class BaseViewModel : ViewModel() {
     fun showAlertDialog(alertDialogData: AlertDialogData?) {
         _showAlertDialog.value = alertDialogData
     }
+
+    protected fun onFailure(throwable: Throwable) {
+        showToast(AppToast.Message(throwable.message ?: "An unknown error occurred"))
+    }
 }
