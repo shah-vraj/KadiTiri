@@ -28,6 +28,20 @@ data class GameUiState(
     val bonusFriends: Int = 0,
     val friendsCount: Int = 0
 ) {
+    val bidderTeamMembers by lazy {
+        buildList {
+            bidWinner?.let {
+                add(it)
+                addAll(friendCardOwners.values)
+            }
+        }
+    }
+
+    val scores by lazy {
+        winningCards.mapValues { (_, cards) ->
+            cards.sumOf { it.points() }
+        }
+    }
 
     fun getBidWinnerName(): String =
         participants.find { it.userId == bidWinner }?.username ?: "None"
@@ -38,6 +52,25 @@ data class GameUiState(
 
     fun getRoundWinnerName(): String = getUsernameFromId(roundWinner.orEmpty())
 
+    fun getBiddingTeamPlayers(): List<PlayerDetails> = participants
+        .filter { it.userId in bidderTeamMembers }
+        .map { it.toPlayerDetail()}
+
+    fun getNonBiddingTeamPlayers(): List<PlayerDetails> = participants
+        .filter { it.userId !in bidderTeamMembers }
+        .map { it.toPlayerDetail() }
+
     private fun getUsernameFromId(userId: String): String =
         participants.find { it.userId == userId }?.username ?: "Unknown"
+
+    private fun User.toPlayerDetail() = PlayerDetails(
+        name = username,
+        score = scores[userId] ?: 0,
+        cards = winningCards[userId] ?: emptyList()
+    )
+
+    companion object {
+        const val BIDDER_TEAM = "Bidder Team"
+        const val NON_BIDDER_TEAM = "Non-Bidder Team"
+    }
 }

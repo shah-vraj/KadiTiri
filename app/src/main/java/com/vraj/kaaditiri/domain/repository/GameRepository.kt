@@ -5,6 +5,7 @@ import com.vraj.kaaditiri.data.models.PlayedCardDto
 import com.vraj.kaaditiri.data.models.RoomDto
 import com.vraj.kaaditiri.domain.model.Card
 import com.vraj.kaaditiri.domain.model.Suit
+import kotlinx.coroutines.flow.Flow
 
 interface GameRepository {
     suspend fun createRoom(user: User): String
@@ -29,15 +30,15 @@ interface GameRepository {
 
     suspend fun leaveRoom(roomCode: String, userId: String)
 
-    fun observeRoom(roomCode: String, onChange: (RoomDto) -> Unit)
+    fun observeRoom(roomCode: String) : Flow<Result<RoomDto>>
 
     fun observeAvailableRooms(userId: String, onChange: (Map<String, RoomDto>) -> Unit)
 
     fun observeJoinedRooms(userId: String, onChange: (Map<String, RoomDto>) -> Unit)
 
-    suspend fun placeBid(roomCode: String, userId: String, bidAmount: Int, nextPlayerId: String)
+    suspend fun placeBid(roomCode: String, userId: String, bidAmount: Int)
 
-    suspend fun passBid(roomCode: String, userId: String, nextPlayerId: String)
+    suspend fun passBid(roomCode: String, userId: String)
 
     suspend fun setTrumpAndFriends(roomCode: String, suit: Suit, friends: List<String>)
 

@@ -169,8 +169,7 @@ fun HomeScreen(viewModel: MainViewModel, onProfileClicked: () -> Unit) {
                                             getAlertDialogDataFor(
                                                 AlertDialogType.JoinRoom(roomCode) {
                                                     viewModel.showAlertDialog(null)
-                                                    viewModel.onRoomCodeChange(roomCode)
-                                                    viewModel.joinRoom()
+                                                    viewModel.joinRoom(roomCode)
                                                 }
                                             ).apply { viewModel.showAlertDialog(this) }
                                         }
@@ -220,8 +219,7 @@ fun HomeScreen(viewModel: MainViewModel, onProfileClicked: () -> Unit) {
                                             getAlertDialogDataFor(
                                                 AlertDialogType.JoinRoom(roomCode) {
                                                     viewModel.showAlertDialog(null)
-                                                    viewModel.onRoomCodeChange(roomCode)
-                                                    viewModel.joinRoom()
+                                                    viewModel.joinRoom(roomCode)
                                                 }
                                             ).apply { viewModel.showAlertDialog(this) }
                                         }

@@ -7,16 +7,13 @@ import com.vraj.kaaditiri.domain.model.Suit
 object DeckGenerator {
     const val TOTAL_CARDS_IN_ONE_DECK = 52
     const val TOTAL_POINTS_IN_ONE_DECK = 250
+    private const val NO_OF_PLAYERS_PER_DECK = 4
 
     fun generateDeck(playerCount: Int): List<Card> {
         if (playerCount <= 0)
             return emptyList()
 
-        var deckCount = 1
-        while (((deckCount * TOTAL_CARDS_IN_ONE_DECK) / playerCount) < 13) {
-            deckCount += 1
-        }
-
+        val deckCount = (playerCount + (NO_OF_PLAYERS_PER_DECK - 1)) / NO_OF_PLAYERS_PER_DECK
         val deck = buildList {
             repeat(deckCount) {
                 for (suit in Suit.entries) {
@@ -27,6 +24,11 @@ object DeckGenerator {
             }
         }
         return thoroughShuffle(removeExtraCards(deck, playerCount))
+    }
+
+    fun getInitialBid(playerCount: Int): Int {
+        val deckCount = (playerCount + (NO_OF_PLAYERS_PER_DECK - 1)) / NO_OF_PLAYERS_PER_DECK
+        return (deckCount * TOTAL_POINTS_IN_ONE_DECK) / 2
     }
 
     private fun thoroughShuffle(cards: List<Card>): List<Card> {
