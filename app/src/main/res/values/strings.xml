@@ -129,4 +129,6 @@
     <string name="txt_voted_to_bid">%1$s voted to bid with current cards</string>
     <string name="txt_players_remaining">%1$d of %2$d players remaining</string>
     <string name="txt_forgot_password_dialog_message">Do you want to get a password reset link to your registered email?</string>
+    <string name="txt_please_enter_valid_email_to_continue">Please enter valid email to continue</string>
+    <string name="txt_reset_password">Reset password</string>
 </resources>
