@@ -120,8 +120,24 @@ class AuthViewModel @Inject constructor(
         }
     }
 
+    fun validateEmail(email: String): Boolean {
+        if (!isEmailValid(email)) {
+            showToast(AppToast.StringResource(R.string.txt_please_enter_valid_email_to_continue))
+            return false
+        }
+        return true
+    }
+
+    fun sendPasswordResetMail(email: String) {
+        viewModelScope.launch {
+            authRepository.sendPasswordResetEmail(email)
+                .collect { result -> result.onFailure { onFailure(it) } }
+            showToast(AppToast.StringResource(R.string.txt_password_reset_email_sent))
+        }
+    }
+
     private fun areEmailAndPasswordValid(email: String, password: String): Pair<Boolean, Int?> {
-        if (email.isEmpty() || Patterns.EMAIL_ADDRESS.matcher(email).matches().not())
+        if (!isEmailValid(email))
             return false to R.string.email_not_valid
 
         if (password.length < 6)
@@ -138,6 +154,9 @@ class AuthViewModel @Inject constructor(
         showToast(AppToast.StringResource(R.string.txt_signup_successful))
         setAuthState(AuthState.Idle)
     }
+
+    private fun isEmailValid(email: String): Boolean =
+        !(email.isBlank() || Patterns.EMAIL_ADDRESS.matcher(email).matches().not())
 
     private fun onAuthFailure(throwable: Throwable) {
         setAuthState(AuthState.Error(throwable.message ?: "An unknown error occurred"))
