@@ -164,7 +164,7 @@ fun ProfileScreen(onLogout: () -> Unit, onBackPressed: () -> Unit, onHowToPlayCl
                 )
 
                 Text(
-                    text = stringResource(R.string.txt_forgot_password),
+                    text = stringResource(R.string.txt_reset_password),
                     style = typography.labelMedium,
                     color = colorScheme.onPrimary,
                     textAlign = TextAlign.End,
