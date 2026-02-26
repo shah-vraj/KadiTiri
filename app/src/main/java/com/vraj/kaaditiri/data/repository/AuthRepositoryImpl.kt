@@ -2,6 +2,7 @@ package com.vraj.kaaditiri.data.repository
 
 import com.google.firebase.auth.AuthResult
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuth.AuthStateListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
@@ -34,7 +35,11 @@ class AuthRepositoryImpl @Inject constructor(
         emit(Result.failure(it))
     }
 
-    override suspend fun signup(email: String, password: String, username: String): Flow<Result<Unit>> = flow {
+    override suspend fun signup(
+        email: String,
+        password: String,
+        username: String
+    ): Flow<Result<Unit>> = flow {
         val authResult = auth.createUserWithEmailAndPassword(email, password).await()
         val userId = authResult.user?.uid
             ?: throw IllegalStateException("User creation failed, UID is null.")
@@ -45,7 +50,14 @@ class AuthRepositoryImpl @Inject constructor(
         emit(Result.failure(it))
     }
 
-    override fun getUserData(userId: String): Flow<Result<User>> = callbackFlow {
+    override fun getUserData(): Flow<Result<User>> = callbackFlow {
+        val userId = auth.currentUser?.uid
+        if (userId == null) {
+            trySend(Result.failure(Exception("User not logged in")))
+            close()
+            return@callbackFlow
+        }
+
         val listener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 snapshot.getValue(User::class.java)?.let { user ->
@@ -79,5 +91,22 @@ class AuthRepositoryImpl @Inject constructor(
             usersRef.child(userId).removeEventListener(listener)
         }
         userValueEventListener.clear()
+    }
+
+    override fun addAuthStateListener(listener: AuthStateListener) {
+        auth.addAuthStateListener(listener)
+    }
+
+    override fun removeAuthStateListener(listener: AuthStateListener) {
+        auth.removeAuthStateListener(listener)
+    }
+
+    override fun getCurrentUserEmail(): String? = auth.currentUser?.email
+
+    override fun sendPasswordResetEmail(email: String): Flow<Result<Unit>> = flow {
+        auth.sendPasswordResetEmail(email)
+        emit(Result.success(Unit))
+    }.catch {
+        emit(Result.failure(it))
     }
 }
