@@ -89,7 +89,8 @@ class MainActivity : ComponentActivity() {
 
         LaunchedEffect(uiState.state) {
             when (uiState.state) {
-                RoomDto.State.NOT_READY.name -> return@LaunchedEffect
+                RoomDto.State.NOT_READY.name ->
+                    navHostController.popBackStack(route = HomeScreenRoute, inclusive = false)
 
                 RoomDto.State.WAITING.name ->
                     if (navHostController.currentDestination?.route != WaitingScreenRoute::class.qualifiedName)
