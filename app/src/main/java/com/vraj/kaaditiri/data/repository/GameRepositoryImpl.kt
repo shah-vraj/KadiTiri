@@ -4,6 +4,8 @@ import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.GenericTypeIndicator
+import com.google.firebase.database.MutableData
+import com.google.firebase.database.Transaction
 import com.google.firebase.database.ValueEventListener
 import com.vraj.kaaditiri.data.User
 import com.vraj.kaaditiri.data.models.PlayedCardDto
@@ -15,15 +17,19 @@ import com.vraj.kaaditiri.util.CardSerializer
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import kotlin.random.Random
 
 @Singleton
 class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameRepository {
     private val roomsRef = db.child("rooms")
 
+    private var currentRoomCode: String? = null
     private var roomEventListener: ValueEventListener? = null
     private var availableRoomsListener: ValueEventListener? = null
     private var joinedRoomsListener: ValueEventListener? = null
@@ -37,20 +43,20 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
 
     override suspend fun joinRoom(roomCode: String, user: User) {
         val roomRef = roomsRef.child(roomCode)
-        val snapshot = roomRef.get().await()
+        roomRef.runTransactionAwait { currentData ->
+            val room = currentData.getValue(RoomDto::class.java)
+                ?: return@runTransactionAwait Transaction.abort()
 
-        if (!snapshot.exists()) throw Exception("Room not found")
+            if (room.participants.any { it.userId == user.userId })
+                return@runTransactionAwait Transaction.success(currentData)
 
-        val room = snapshot.getValue(RoomDto::class.java)
-            ?: throw IllegalStateException("Invalid room")
+            if (room.state != RoomDto.State.WAITING.name && room.state != RoomDto.State.NOT_READY.name)
+                return@runTransactionAwait Transaction.abort()
 
-        if (room.participants.any { it.userId == user.userId }) return
-
-        if (room.state != RoomDto.State.WAITING.name && room.state != RoomDto.State.NOT_READY.name)
-            throw Exception("Game already started")
-
-        val updatedParticipants = room.participants + user
-        roomRef.child("participants").setValue(updatedParticipants).await()
+            val updatedParticipants = room.participants + user
+            currentData.value = room.copy(participants = updatedParticipants)
+            return@runTransactionAwait Transaction.success(currentData)
+        }
     }
 
     override suspend fun updateState(roomCode: String, state: String) {
@@ -99,28 +105,32 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
     }
 
     override suspend fun leaveRoom(roomCode: String, userId: String) {
-        val roomSnapshot = roomsRef.child(roomCode).get().await()
-        if (!roomSnapshot.exists())
-            return
+        val roomRef = roomsRef.child(roomCode)
+        roomRef.runTransactionAwait { currentData ->
+            val room = currentData.getValue(RoomDto::class.java)
+                ?: return@runTransactionAwait Transaction.success(currentData)
 
-        val room = roomSnapshot.getValue(RoomDto::class.java) ?: return
-        if (room.host == userId) {
-            closeRoom(roomCode)
-        } else {
-            val updatedParticipants = room.participants.filter { it.userId != userId }
-            roomsRef.child(roomCode)
-                .child("participants")
-                .setValue(updatedParticipants)
-                .await()
+            if (room.host == userId) {
+                currentData.value = null
+            } else {
+                val updatedParticipants = room.participants.filter { it.userId != userId }
+                currentData.value = room.copy(participants = updatedParticipants)
+            }
+            return@runTransactionAwait Transaction.success(currentData)
         }
     }
 
     override fun observeRoom(roomCode: String): Flow<Result<RoomDto>> = callbackFlow {
         val listener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
-                snapshot.getValue(RoomDto::class.java)?.let { user ->
-                    trySend(Result.success(user))
-                } ?: trySend(Result.failure(Exception("Room not found")))
+                if (snapshot.value == null) {
+                    trySend(Result.failure(Exception("Room has been closed")))
+                    close()
+                    return
+                }
+                snapshot.getValue(RoomDto::class.java)?.let { room ->
+                    trySend(Result.success(room))
+                }
             }
 
             override fun onCancelled(error: DatabaseError) {
@@ -128,6 +138,7 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
                 close(error.toException())
             }
         }
+        currentRoomCode = roomCode
         roomEventListener = listener
         roomsRef.child(roomCode).addValueEventListener(listener)
         awaitClose { roomsRef.child(roomCode).removeEventListener(listener) }
@@ -149,22 +160,23 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
 
     override suspend fun placeBid(roomCode: String, userId: String, bidAmount: Int) {
         val roomRef = roomsRef.child(roomCode)
-        val updates = mapOf(
-            "currentBid" to bidAmount,
-            "bidWinner" to userId
-        )
-        roomRef.updateChildren(updates).await()
+        roomRef.runTransactionAwait { currentData ->
+            val room = currentData.getValue(RoomDto::class.java)
+                ?: return@runTransactionAwait Transaction.success(currentData)
+            val updatedRoom = room.copy(currentBid = bidAmount, bidWinner = userId)
+            currentData.value = updatedRoom
+            return@runTransactionAwait Transaction.success(currentData)
+        }
     }
 
     override suspend fun passBid(roomCode: String, userId: String) {
         val roomRef = roomsRef.child(roomCode)
-        val snapshot = roomRef.child("activeBidders").get().await()
-        if (snapshot.exists()) {
-            val list = snapshot.getValue(object : GenericTypeIndicator<List<String>>() {})
-                ?: emptyList()
-            val updatedList = list - userId
-            val updates = mapOf("activeBidders" to updatedList)
-            roomRef.updateChildren(updates).await()
+        roomRef.runTransactionAwait { currentData ->
+            val room = currentData.getValue(RoomDto::class.java)
+                ?: return@runTransactionAwait Transaction.success(currentData)
+            val updatedBidders = room.activeBidders - userId
+            currentData.value = room.copy(activeBidders = updatedBidders)
+            return@runTransactionAwait Transaction.success(currentData)
         }
     }
 
@@ -211,11 +223,16 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
     }
 
     override suspend fun initializeVoting(roomCode: String) {
-        val updates = mapOf<String, Any?>(
-            "state" to RoomDto.State.VOTING.name,
-            "reshuffleVotes" to null
-        )
-        roomsRef.child(roomCode).updateChildren(updates).await()
+        val roomRef = roomsRef.child(roomCode)
+        roomRef.runTransactionAwait { currentData ->
+            val room = currentData.getValue(RoomDto::class.java)
+                ?: return@runTransactionAwait Transaction.success(currentData)
+            currentData.value = room.copy(
+                state = RoomDto.State.VOTING.name,
+                reshuffleVotes = emptyMap()
+            )
+            return@runTransactionAwait Transaction.success(currentData)
+        }
     }
 
     override suspend fun castReshuffleVote(roomCode: String, userId: String, vote: String) {
@@ -226,15 +243,18 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
             .await()
     }
 
-    override fun removeCurrentRoomListener() {
-        roomEventListener?.let {
-            roomsRef.removeEventListener(it)
+    override fun removeRoomListener() {
+        roomEventListener?.let { listener ->
+            currentRoomCode?.let { roomCode ->
+                roomsRef.child(roomCode).removeEventListener(listener)
+            }
         }
         roomEventListener = null
+        currentRoomCode = ""
     }
 
     override fun removeAllListeners() {
-        removeCurrentRoomListener()
+        removeRoomListener()
 
         availableRoomsListener?.let {
             roomsRef.orderByChild("state")
@@ -302,6 +322,32 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
                 // For now, do nothing on cancellation
             }
         }
+
+    suspend fun DatabaseReference.runTransactionAwait(
+        doTransaction: (MutableData) -> Transaction.Result
+    ): DataSnapshot = suspendCancellableCoroutine { continuation ->
+        val handler = object : Transaction.Handler {
+            override fun doTransaction(currentData: MutableData): Transaction.Result =
+                doTransaction(currentData)
+
+            override fun onComplete(
+                error: DatabaseError?,
+                committed: Boolean,
+                dataSnapshot: DataSnapshot?
+            ) {
+                if (error != null) {
+                    continuation.resumeWithException(error.toException())
+                } else if (committed && dataSnapshot != null) {
+                    continuation.resume(dataSnapshot)
+                } else {
+                    // Handle cases where the transaction was not committed
+                    // Can happen if retried and failed after 5 retries
+                    continuation.resumeWithException(Exception("Transaction not committed"))
+                }
+            }
+        }
+        runTransaction(handler)
+    }
 
     companion object {
         private const val ROOM_CODE_LENGTH = 6
