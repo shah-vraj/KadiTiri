@@ -25,7 +25,7 @@ data class GameUiState(
     val reshuffleVotes: Map<String, String> = emptyMap(),
     val baseFriends: Int = 0,
     val bonusFriendThreshold: Int = 0,
-    val bonusFriends: Int = 0,
+    val canHaveEvenTeamSize: Boolean = true,
     val friendsCount: Int = 0
 ) {
     val bidderTeamMembers by lazy {

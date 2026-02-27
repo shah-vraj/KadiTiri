@@ -9,10 +9,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MaterialTheme.colorScheme
+import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -53,14 +56,15 @@ fun BiddingContent(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp)
-            .background(MaterialTheme.colorScheme.background, RoundedCornerShape(16.dp))
-            .padding(24.dp),
+            .background(colorScheme.background, RoundedCornerShape(16.dp))
+            .padding(24.dp)
+            .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
             text = stringResource(R.string.txt_bidding_phase),
-            style = MaterialTheme.typography.headlineSmall,
+            style = typography.headlineSmall,
             fontWeight = FontWeight.Bold
         )
 
@@ -110,6 +114,7 @@ fun BiddingContent(
         if (isStillBidding) {
             FriendInfo(
                 baseFriends = uiState.baseFriends,
+                isBonusFriendThresholdVisible = !uiState.canHaveEvenTeamSize,
                 bonusFriendThreshold = uiState.bonusFriendThreshold,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -129,12 +134,12 @@ private fun BidInfo(
     ) {
         Text(
             text = stringResource(R.string.txt_current_bid, currentBid),
-            style = MaterialTheme.typography.titleLarge
+            style = typography.titleLarge
         )
 
         Text(
             text = stringResource(R.string.txt_bidder, bidWinner),
-            style = MaterialTheme.typography.bodyMedium
+            style = typography.bodyMedium
         )
     }
 }
@@ -156,7 +161,7 @@ private fun BidInputBlock(
         if (!isStillBidding) {
             Text(
                 text = stringResource(R.string.txt_you_have_passed_for_this_round),
-                style = MaterialTheme.typography.bodyLarge,
+                style = typography.bodyLarge,
                 modifier = Modifier.padding(vertical = 16.dp),
                 textAlign = TextAlign.Center
             )
@@ -176,8 +181,8 @@ private fun BidInputBlock(
                 .border(
                     width = 1.dp,
                     color = if (bidError != null)
-                        MaterialTheme.colorScheme.error
-                    else MaterialTheme.colorScheme.primary,
+                        colorScheme.error
+                    else colorScheme.primary,
                     shape = RoundedCornerShape(8.dp)
                 )
         )
@@ -185,8 +190,8 @@ private fun BidInputBlock(
         bidError?.let {
             Text(
                 text = it,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
+                color = colorScheme.error,
+                style = typography.bodySmall,
                 modifier = Modifier.padding(top = 4.dp)
             )
         }
@@ -210,9 +215,19 @@ private fun BidButtonsBlock(
         horizontalArrangement = Arrangement.spacedBy(15.dp),
         modifier = modifier
     ) {
+        if (bidWinner != currentUserId) {
+            BaseButton(
+                text = stringResource(R.string.txt_pass),
+                backgroundColor = colorScheme.primary,
+                modifier = Modifier.weight(0.5f)
+                    .border(1.dp, colorScheme.onPrimary, RoundedCornerShape(10.dp)),
+                onButtonClicked = { onPass() }
+            )
+        }
+
         BaseButton(
             text = stringResource(R.string.txt_place_bid),
-            backgroundColor = MaterialTheme.colorScheme.primary,
+            backgroundColor = colorScheme.primary,
             modifier = Modifier.weight(0.5f)
         ) {
             customBid.toIntOrNull()?.let {
@@ -245,15 +260,6 @@ private fun BidButtonsBlock(
                 onBidErrorChange(stringResource(R.string.txt_please_enter_a_valid_bid))
             }
         }
-
-        if (bidWinner != currentUserId) {
-            BaseButton(
-                text = stringResource(R.string.txt_pass),
-                backgroundColor = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.weight(0.5f),
-                onButtonClicked = { onPass() }
-            )
-        }
     }
 }
 
@@ -278,14 +284,14 @@ private fun BiddingProgressBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(6.dp),
-            color = MaterialTheme.colorScheme.secondary,
-            trackColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.15f),
+            color = colorScheme.secondary,
+            trackColor = colorScheme.onPrimary.copy(alpha = 0.15f),
             drawStopIndicator = {}
         )
 
         Text(
             text = stringResource(R.string.txt_players_remaining, activeBidders, totalPlayers),
-            style = MaterialTheme.typography.labelSmall,
+            style = typography.labelSmall,
             modifier = Modifier.padding(top = 4.dp)
         )
     }
@@ -294,6 +300,7 @@ private fun BiddingProgressBar(
 @Composable
 private fun FriendInfo(
     baseFriends: Int,
+    isBonusFriendThresholdVisible: Boolean,
     bonusFriendThreshold: Int,
     modifier: Modifier = Modifier
 ) {
@@ -304,15 +311,17 @@ private fun FriendInfo(
     ) {
         Text(
             text = stringResource(R.string.txt_friends_count, baseFriends),
-            style = MaterialTheme.typography.labelMedium
+            style = typography.labelMedium
         )
 
-        Text(
-            text = stringResource(
-                R.string.txt_bonus_friend_threshold,
-                bonusFriendThreshold
-            ),
-            style = MaterialTheme.typography.labelMedium
-        )
+        if (isBonusFriendThresholdVisible) {
+            Text(
+                text = stringResource(
+                    R.string.txt_bonus_friend_threshold,
+                    bonusFriendThreshold
+                ),
+                style = typography.labelMedium
+            )
+        }
     }
 }
