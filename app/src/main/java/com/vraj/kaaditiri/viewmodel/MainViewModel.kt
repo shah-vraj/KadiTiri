@@ -152,8 +152,8 @@ class MainViewModel @Inject constructor(
     }
 
     fun removeCurrentRoomListener() {
+        gameRepository.removeRoomListener()
         exitGame()
-        gameRepository.removeCurrentRoomListener()
     }
 
     fun exitGame() {
@@ -300,7 +300,10 @@ class MainViewModel @Inject constructor(
                 .collect { result ->
                     result
                         .onSuccess { dto -> onObserveRoomSuccess(roomCode, dto) }
-                        .onFailure { onFailure(it) }
+                        .onFailure {
+                            removeCurrentRoomListener()
+                            onFailure(it)
+                        }
                 }
         }
     }
