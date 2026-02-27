@@ -309,7 +309,7 @@ fun AvailableRoomItem(roomCode: String, room: RoomDto, onJoin: @Composable () ->
                 }
 
                 Text(
-                    text = room.getRoomStateForJoinedRoom(),
+                    text = room.roomStateForJoinedRoom,
                     style = typography.bodyMedium,
                     color = when (room.state) {
                         RoomDto.State.WAITING.name,
