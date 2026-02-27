@@ -1,6 +1,6 @@
 package com.vraj.kaaditiri.data.models
 
-import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_CARDS_IN_ONE_DECK
+import com.vraj.kaaditiri.data.DeckGenerator.NO_OF_PLAYERS_PER_DECK
 import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_POINTS_IN_ONE_DECK
 import com.vraj.kaaditiri.data.User
 import com.vraj.kaaditiri.ui.model.GameUiState
@@ -26,6 +26,17 @@ data class RoomDto(
     val reshuffleVotes: Map<String, String> = emptyMap(),
     val createdAt: Long = System.currentTimeMillis()
 ) {
+    val roomStateForJoinedRoom: String
+        get() = when (state) {
+            State.WAITING.name -> "Waiting for players"
+            State.BIDDING.name -> "Bidding"
+            State.VOTING.name -> "Voting"
+            State.TRUMP_SELECTION.name -> "Trump Selection"
+            State.PLAYING.name -> "Playing"
+            State.RESULT.name -> "Results"
+            else -> "Unknown"
+        }
+
     enum class State {
         NOT_READY,
         WAITING,
@@ -37,19 +48,22 @@ data class RoomDto(
     }
 
     fun toUiState(roomCode: String): GameUiState {
-        // Friend calculation logic
         val totalPlayers = participants.size
-        val bidderTeamSize = ceil(totalPlayers / 3.0).toInt()
-        val baseFriends = (bidderTeamSize - 1).coerceAtLeast(0)
-        val deckCount = ((playingCards.values.flatten().size - 1) / TOTAL_CARDS_IN_ONE_DECK) + 1
-        val totalPointsInGame = deckCount * TOTAL_POINTS_IN_ONE_DECK
+        val canHaveEvenTeamSize = totalPlayers % 2 == 0
 
-        // Calculate the threshold at 70% of total points rounded up to the nearest multiple of 5.
+        val deckCount = (totalPlayers + (NO_OF_PLAYERS_PER_DECK - 1)) / NO_OF_PLAYERS_PER_DECK
+        val totalPointsInGame = deckCount * TOTAL_POINTS_IN_ONE_DECK
         val rawThreshold = (totalPointsInGame * 0.70)
         val bonusFriendThreshold = (ceil(rawThreshold / 5.0) * 5).toInt()
 
-        val bonusFriends = if (currentBid >= bonusFriendThreshold) 1 else 0
-        val friendsCount = (baseFriends + bonusFriends).coerceAtMost(ceil(totalPlayers / 2.0).toInt() - 1)
+        val bidderTeamSize = if (canHaveEvenTeamSize) totalPlayers / 2
+        else ceil(totalPlayers / 3.0).toInt()
+        val bonusFriends = if (canHaveEvenTeamSize) 0
+        else if (currentBid >= bonusFriendThreshold) 1 else 0
+
+        val baseFriends = (bidderTeamSize - 1).coerceAtLeast(0)
+        val friendsCount =
+            (baseFriends + bonusFriends).coerceAtMost(ceil(totalPlayers / 2.0).toInt() - 1)
 
         return GameUiState(
             roomCode = roomCode,
@@ -72,18 +86,8 @@ data class RoomDto(
             reshuffleVotes = reshuffleVotes,
             baseFriends = baseFriends,
             bonusFriendThreshold = bonusFriendThreshold,
-            bonusFriends = bonusFriends,
+            canHaveEvenTeamSize = canHaveEvenTeamSize,
             friendsCount = friendsCount
         )
-    }
-
-    fun getRoomStateForJoinedRoom(): String = when (state) {
-        State.WAITING.name -> "Waiting for players"
-        State.BIDDING.name -> "Bidding"
-        State.VOTING.name -> "Voting"
-        State.TRUMP_SELECTION.name -> "Trump Selection"
-        State.PLAYING.name -> "Playing"
-        State.RESULT.name -> "Results"
-        else -> "Unknown"
     }
 }

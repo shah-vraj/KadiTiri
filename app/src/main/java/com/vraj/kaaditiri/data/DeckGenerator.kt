@@ -7,7 +7,7 @@ import com.vraj.kaaditiri.domain.model.Suit
 object DeckGenerator {
     const val TOTAL_CARDS_IN_ONE_DECK = 52
     const val TOTAL_POINTS_IN_ONE_DECK = 250
-    private const val NO_OF_PLAYERS_PER_DECK = 4
+    const val NO_OF_PLAYERS_PER_DECK = 4
 
     fun generateDeck(playerCount: Int): List<Card> {
         if (playerCount <= 0)
