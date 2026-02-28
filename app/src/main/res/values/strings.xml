@@ -131,4 +131,8 @@
     <string name="txt_forgot_password_dialog_message">Do you want to get a password reset link to your registered email?</string>
     <string name="txt_please_enter_valid_email_to_continue">Please enter valid email to continue</string>
     <string name="txt_reset_password">Reset password</string>
+    <string name="txt_history">History</string>
+    <string name="txt_plus">+</string>
+    <string name="txt_open_rooms">Open rooms</string>
+    <string name="txt_rooms">Rooms</string>
 </resources>
