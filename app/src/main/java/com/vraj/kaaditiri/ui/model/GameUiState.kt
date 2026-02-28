@@ -1,6 +1,7 @@
 package com.vraj.kaaditiri.ui.model
 
 import com.vraj.kaaditiri.data.User
+import com.vraj.kaaditiri.data.models.Communication
 import com.vraj.kaaditiri.data.models.RoomDto
 import com.vraj.kaaditiri.domain.model.Card
 
@@ -23,6 +24,7 @@ data class GameUiState(
     val friendCardPlayCount: Map<String, Int> = emptyMap(),
     val roundWinner: String? = null,
     val reshuffleVotes: Map<String, String> = emptyMap(),
+    val currentCommunication: Communication? = null,
     val baseFriends: Int = 0,
     val bonusFriendThreshold: Int = 0,
     val canHaveEvenTeamSize: Boolean = true,
@@ -60,7 +62,7 @@ data class GameUiState(
         .filter { it.userId !in bidderTeamMembers }
         .map { it.toPlayerDetail() }
 
-    private fun getUsernameFromId(userId: String): String =
+    fun getUsernameFromId(userId: String): String =
         participants.find { it.userId == userId }?.username ?: "Unknown"
 
     private fun User.toPlayerDetail() = PlayerDetails(

@@ -8,6 +8,7 @@ import com.google.firebase.database.MutableData
 import com.google.firebase.database.Transaction
 import com.google.firebase.database.ValueEventListener
 import com.vraj.kaaditiri.data.User
+import com.vraj.kaaditiri.data.models.Communication
 import com.vraj.kaaditiri.data.models.PlayedCardDto
 import com.vraj.kaaditiri.data.models.RoomDto
 import com.vraj.kaaditiri.domain.model.Card
@@ -242,6 +243,16 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
             .child(userId)
             .setValue(vote)
             .await()
+    }
+
+    override suspend fun sendCommunication(roomCode: String, communication: Communication?) {
+        val roomRef = roomsRef.child(roomCode)
+        roomRef.runTransactionAwait { currentData ->
+            val room = currentData.getValue(RoomDto::class.java)
+                ?: return@runTransactionAwait Transaction.success(currentData)
+            currentData.value = room.copy(currentCommunication = communication)
+            return@runTransactionAwait Transaction.success(currentData)
+        }
     }
 
     override fun removeRoomListener() {

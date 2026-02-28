@@ -1,6 +1,7 @@
 package com.vraj.kaaditiri.domain.repository
 
 import com.vraj.kaaditiri.data.User
+import com.vraj.kaaditiri.data.models.Communication
 import com.vraj.kaaditiri.data.models.PlayedCardDto
 import com.vraj.kaaditiri.data.models.RoomDto
 import com.vraj.kaaditiri.domain.model.Card
@@ -59,6 +60,8 @@ interface GameRepository {
     suspend fun initializeVoting(roomCode: String)
 
     suspend fun castReshuffleVote(roomCode: String, userId: String, vote: String)
+
+    suspend fun sendCommunication(roomCode: String, communication: Communication?)
 
     fun removeRoomListener()
 
