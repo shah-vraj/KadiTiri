@@ -5,6 +5,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.DeckGenerator
 import com.vraj.kaaditiri.data.User
+import com.vraj.kaaditiri.data.models.Communication
 import com.vraj.kaaditiri.data.models.PlayedCardDto
 import com.vraj.kaaditiri.data.models.RoomDto
 import com.vraj.kaaditiri.di.MainDispatcher
@@ -22,6 +23,7 @@ import com.vraj.kaaditiri.util.CardSerializer
 import com.vraj.kaaditiri.util.HomeScreenRoute
 import com.vraj.kaaditiri.util.OnboardingScreenRoute
 import com.vraj.kaaditiri.util.SplashScreenRoute
+import com.vraj.kaaditiri.util.TextToSpeechHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
@@ -42,7 +44,8 @@ class MainViewModel @Inject constructor(
     private val gameRepository: GameRepository,
     private val authRepository: AuthRepository,
     private val settingsRepository: SettingsRepository,
-    @param:MainDispatcher val mainDispatcher: CoroutineDispatcher
+    @param:MainDispatcher val mainDispatcher: CoroutineDispatcher,
+    private val textToSpeechHelper: TextToSpeechHelper
 ) : BaseViewModel() {
 
     private val _startDestination = MutableStateFlow<KClass<*>>(SplashScreenRoute::class)
@@ -68,6 +71,9 @@ class MainViewModel @Inject constructor(
 
     private val _isFloatingButtonExtended = MutableStateFlow(false)
     val isFloatingButtonExtended = _isFloatingButtonExtended.asStateFlow()
+
+    private val _isShowingCommsDialog = MutableStateFlow(false)
+    val isShowingCommsDialog = _isShowingCommsDialog.asStateFlow()
 
     private val _availableRooms = MutableStateFlow<Map<String, RoomDto>>(emptyMap())
     val filteredAvailableRooms = searchQuery
@@ -118,6 +124,7 @@ class MainViewModel @Inject constructor(
     override fun onCleared() {
         super.onCleared()
         authRepository.removeAuthStateListener(authStateListener)
+        textToSpeechHelper.release()
     }
 
     fun setIsShowingOnboardingFromProfile(isShowingFromProfile: Boolean) {
@@ -289,6 +296,44 @@ class MainViewModel @Inject constructor(
             delay(3000)
             _isFloatingButtonExtended.value = false
         }
+    }
+
+    fun shouldShowCommsDialog(isShowing: Boolean) {
+        _isShowingCommsDialog.value = isShowing
+    }
+
+    fun sendCommunication(message: String) {
+        viewModelScope.launch {
+            val communication = Communication(user.value.userId, message)
+            if (uiState.value.currentCommunication == null) {
+                runSendCommunicationJob(communication)
+                return@launch
+            }
+
+            var retryCount = 0
+            var didSendInRetry = false
+            while (retryCount <= 3) {
+                delay(2000)
+                if (uiState.value.currentCommunication == null) {
+                    runSendCommunicationJob(communication)
+                    didSendInRetry = true
+                    break
+                }
+                retryCount++
+            }
+            if (didSendInRetry.not())
+                runSendCommunicationJob(communication)
+        }
+    }
+
+    fun speak(communication: Communication) {
+        textToSpeechHelper.speak(communication.message)
+    }
+
+    private suspend fun runSendCommunicationJob(communication: Communication?) {
+        gameRepository.sendCommunication(uiState.value.roomCode, communication)
+        delay(2000)
+        gameRepository.sendCommunication(uiState.value.roomCode, null)
     }
 
     private fun loadCurrentUser() {

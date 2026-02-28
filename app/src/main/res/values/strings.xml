@@ -47,13 +47,13 @@
     <string name="txt_your_bid_max">Your Bid (Max: %1$d)</string>
     <string name="txt_place_bid">Place Bid</string>
     <string name="txt_pass">Pass</string>
-    <string name="txt_waiting_for_players_to_bid">Waiting for players to bid...</string>
+    <string name="txt_waiting_for_players_to_bid">Waiting for players to bid…</string>
     <string name="txt_please_enter_a_valid_bid">Please enter a valid bid</string>
     <string name="txt_bid_must_be_higher_than">Bid must be higher than %1$d</string>
     <string name="txt_bid_must_be_a_multiple_of_5">Bid must be a multiple of 5</string>
     <string name="txt_you_cannot_bid_again">You cannot bid again</string>
     <string name="txt_bid_cannot_exceed_max_bid">Bid cannot exceed %1$d</string>
-    <string name="txt_waiting_for_to_select_trump_and_friends">Waiting for %1$s to select trump and friends...</string>
+    <string name="txt_waiting_for_to_select_trump_and_friends">Waiting for %1$s to select trump and friends…</string>
     <string name="txt_select_friends">Select Friends (%1$d)</string>
     <string name="txt_friend_nth">Friend %1$d</string>
     <string name="txt_friends_count">"Friends: %1$d"</string>
@@ -135,4 +135,29 @@
     <string name="txt_plus">+</string>
     <string name="txt_open_rooms">Open rooms</string>
     <string name="txt_rooms">Rooms</string>
+    <string name="txt_send_a_message">Send a message</string>
+
+    <!-- In-Game Communications -->
+    <string-array name="game_comms">
+        <item>Hello everyone!</item>
+        <item>Good luck!</item>
+        <item>Let\'s play!</item>
+        <item>Bid higher!</item>
+        <item>I\'ll pass.</item>
+        <item>Let\'s go for it!</item>
+        <item>You got lucky!</item>
+        <item>Is that all you\'ve got?</item>
+        <item>Think, think, think!</item>
+        <item>Please help me my friend!</item>
+        <item>Can I get one of my friend on this?</item>
+        <item>My turn?</item>
+        <item>Your turn!</item>
+        <item>Hurry up!</item>
+        <item>I need a moment.</item>
+        <item>Oops!</item>
+        <item>Wow!</item>
+        <item>Haha!</item>
+        <item>Well played!</item>
+        <item>Good one!</item>
+    </string-array>
 </resources>

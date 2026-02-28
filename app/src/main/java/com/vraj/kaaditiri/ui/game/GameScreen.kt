@@ -1,5 +1,6 @@
 package com.vraj.kaaditiri.ui.game
 
+import android.annotation.SuppressLint
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.expandVertically
@@ -21,23 +22,32 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme.colorScheme
+import androidx.compose.material3.MaterialTheme.typography
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.User
+import com.vraj.kaaditiri.data.models.CommunicationOverlay
 import com.vraj.kaaditiri.data.models.RoomDto
 import com.vraj.kaaditiri.ui.HandleToast
 import com.vraj.kaaditiri.ui.model.GameUiState
@@ -45,10 +55,16 @@ import com.vraj.kaaditiri.util.AppToast
 import com.vraj.kaaditiri.viewmodel.MainViewModel
 import com.vraj.kaaditiri.domain.model.Card as GameCard
 
+@SuppressLint("LocalContextResourcesRead")
 @Composable
 fun GameScreen(viewModel: MainViewModel) {
     val uiState by viewModel.uiState.collectAsState()
     val user by viewModel.user.collectAsState()
+    val isShowingCommsDialog by viewModel.isShowingCommsDialog.collectAsState()
+    val context = LocalContext.current
+    val gameCommunications = remember {
+        context.resources.getStringArray(R.array.game_comms).toList()
+    }
 
     val myHand = uiState.playingCards[user.userId] ?: emptyList()
     val isMyTurn = uiState.turn == user.userId
@@ -59,56 +75,95 @@ fun GameScreen(viewModel: MainViewModel) {
     val myScore = remember(uiState.winningCards) {
         viewModel.getCurrentUserScore()
     }
+    val commSenderName = remember(uiState.currentCommunication) {
+        uiState.currentCommunication?.senderId?.let { uiState.getUsernameFromId(it) }
+    }
 
     HandleToast(viewModel)
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(top = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            GameScreenTopBar(
-                uiState = uiState,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-            )
+    LaunchedEffect(uiState.currentCommunication) {
+        uiState.currentCommunication?.let {
+            viewModel.speak(it)
+        }
+    }
 
-            DeclaredFriendsContent(
-                friends = uiState.friendCards
-            )
-
-            CenterContent(
-                uiState = uiState,
-                currentUser = user,
-                viewModel = viewModel,
-                isMyTurn = isMyTurn,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-            )
-
-            if (uiState.state != RoomDto.State.WAITING.name && uiState.state != RoomDto.State.NOT_READY.name) {
-                GameScreenBottomBar(
-                    cards = sortedHand,
-                    score = myScore,
-                    viewModel = viewModel,
-                    modifier = Modifier.fillMaxWidth()
-                )
+    Scaffold(
+        containerColor = Color.Transparent,
+        floatingActionButton = {
+            FloatingActionButton(
+                containerColor = colorScheme.secondary,
+                onClick = { viewModel.shouldShowCommsDialog(true) }
+            ) {
+                Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = "Open Communications")
             }
         }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                GameScreenTopBar(
+                    uiState = uiState,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                )
 
-        WinnerOverlay(
-            isVisible = uiState.roundWinner != null,
-            username = uiState.getRoundWinnerName(),
-            modifier = Modifier.align(Alignment.Center)
-        )
+                DeclaredFriendsContent(
+                    friends = uiState.friendCards
+                )
+
+                CenterContent(
+                    uiState = uiState,
+                    currentUser = user,
+                    viewModel = viewModel,
+                    isMyTurn = isMyTurn,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                )
+
+                if (uiState.state != RoomDto.State.WAITING.name && uiState.state != RoomDto.State.NOT_READY.name) {
+                    GameScreenBottomBar(
+                        cards = sortedHand,
+                        score = myScore,
+                        viewModel = viewModel,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+
+            WinnerOverlay(
+                isVisible = uiState.roundWinner != null,
+                username = uiState.getRoundWinnerName(),
+                modifier = Modifier.align(Alignment.Center)
+            )
+
+            if (isShowingCommsDialog) {
+                CommunicationsDialog(
+                    messages = gameCommunications,
+                    onDismiss = { viewModel.shouldShowCommsDialog(false) },
+                    onMessageSelected = { message ->
+                        viewModel.sendCommunication(message)
+                        viewModel.shouldShowCommsDialog(false)
+                    }
+                )
+            }
+
+            CommunicationOverlay(
+                isVisible = uiState.currentCommunication != null && commSenderName != null,
+                senderName = commSenderName.orEmpty(),
+                message = uiState.currentCommunication?.message.orEmpty(),
+                modifier = Modifier.align(Alignment.TopCenter)
+            )
+        }
     }
 }
 
@@ -123,16 +178,16 @@ private fun GameScreenTopBar(uiState: GameUiState, modifier: Modifier = Modifier
             if (uiState.state != RoomDto.State.BIDDING.name) {
                 Text(
                     text = stringResource(R.string.txt_current_bid, uiState.currentBid),
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = colorScheme.onPrimary,
                     fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.titleMedium
+                    style = typography.titleMedium
                 )
             }
 
             Text(
                 text = stringResource(R.string.txt_room_and_code, uiState.roomCode),
-                color = MaterialTheme.colorScheme.onPrimary,
-                style = MaterialTheme.typography.bodyMedium
+                color = colorScheme.onPrimary,
+                style = typography.bodyMedium
             )
         }
 
@@ -140,15 +195,15 @@ private fun GameScreenTopBar(uiState: GameUiState, modifier: Modifier = Modifier
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = stringResource(R.string.txt_trump_and_suit, it),
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = colorScheme.onPrimary,
                     fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.titleMedium
+                    style = typography.titleMedium
                 )
 
                 Text(
                     text = stringResource(R.string.txt_highest_bidder, uiState.getBidWinnerName()),
-                    color = MaterialTheme.colorScheme.onPrimary,
-                    style = MaterialTheme.typography.bodyMedium,
+                    color = colorScheme.onPrimary,
+                    style = typography.bodyMedium,
                     modifier = Modifier
                         .widthIn(max = 200.dp)
                         .basicMarquee(repeatDelayMillis = 10000, initialDelayMillis = 2000)
@@ -171,14 +226,14 @@ private fun DeclaredFriendsContent(friends: List<String>) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = stringResource(R.string.txt_friends),
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = colorScheme.onPrimary,
                 fontWeight = FontWeight.Bold,
-                style = MaterialTheme.typography.titleMedium
+                style = typography.titleMedium
             )
             Text(
                 text = friends.joinToString(),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onPrimary
+                style = typography.titleSmall,
+                color = colorScheme.onPrimary
             )
         }
     }
@@ -252,13 +307,13 @@ private fun GameScreenBottomBar(
         ) {
             Text(
                 text = stringResource(R.string.txt_your_hand),
-                color = MaterialTheme.colorScheme.onPrimary,
-                style = MaterialTheme.typography.titleMedium
+                color = colorScheme.onPrimary,
+                style = typography.titleMedium
             )
             Text(
                 text = stringResource(R.string.txt_my_score, score),
-                color = MaterialTheme.colorScheme.onPrimary,
-                style = MaterialTheme.typography.labelSmall,
+                color = colorScheme.onPrimary,
+                style = typography.labelSmall,
                 fontWeight = FontWeight.Bold
             )
         }
@@ -306,7 +361,7 @@ private fun WinnerOverlay(
         ) {
             Card(
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                    containerColor = colorScheme.primaryContainer
                 ),
                 modifier = Modifier.padding(32.dp),
                 elevation = CardDefaults.cardElevation(8.dp)
@@ -318,16 +373,16 @@ private fun WinnerOverlay(
                 ) {
                     Text(
                         text = stringResource(R.string.txt_winner),
-                        style = MaterialTheme.typography.headlineMedium,
+                        style = typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        color = colorScheme.onPrimaryContainer
                     )
 
                     Text(
                         text = stringResource(R.string.txt_player_won_this_round, username),
-                        style = MaterialTheme.typography.titleLarge,
+                        style = typography.titleLarge,
                         textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        color = colorScheme.onPrimaryContainer
                     )
                 }
             }
