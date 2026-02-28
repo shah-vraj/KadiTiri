@@ -1,5 +1,6 @@
 package com.vraj.kaaditiri.ui.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +19,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.models.RoomDto
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun HistoryScreen(
@@ -47,13 +50,30 @@ fun HistoryScreen(
                     .padding(top = 16.dp)
             )
         } else {
+            val groupedRooms = joinedRooms.entries
+                .groupBy { LocalDateTime.parse(it.value.createdAt).toLocalDate() }
+                .toSortedMap(compareByDescending { it })
+
             LazyColumn(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(15.dp),
             ) {
-                items(joinedRooms.entries.toList(), key = { "joined_${it.key}" }) {
-                    AvailableRoomItem(roomCode = it.key, room = it.value) {
-                        onJoinRoom(it.key)
+                groupedRooms.forEach { (date, rooms) ->
+                    stickyHeader {
+                        Text(
+                            text = date.format(DateTimeFormatter.ofPattern("MMMM dd, yyyy")),
+                            style = typography.titleMedium,
+                            color = colorScheme.onPrimary,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(colorScheme.primary)
+                                .padding(vertical = 8.dp)
+                        )
+                    }
+                    items(rooms, key = { "joined_${it.key}" }) {
+                        AvailableRoomItem(roomCode = it.key, room = it.value) {
+                            onJoinRoom(it.key)
+                        }
                     }
                 }
             }
