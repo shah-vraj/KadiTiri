@@ -5,6 +5,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -26,11 +30,15 @@ inline fun HomeScreenFloatingActionButton(
     isFloatingButtonExtended: Boolean,
     crossinline onClickExpandedFloatingButton: () -> Unit
 ) {
+    val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val extraPadding = if (bottomInset < 25.dp) bottomInset else 0.dp
+
     Card(
         colors = CardDefaults.cardColors(containerColor = colorScheme.onPrimary),
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier
-            .padding(bottom = 25.dp)
+            .navigationBarsPadding()
+            .padding(bottom = extraPadding)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,

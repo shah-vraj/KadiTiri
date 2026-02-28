@@ -7,6 +7,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
+import com.vraj.kaaditiri.util.TextToSpeechHelper
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -38,4 +39,9 @@ object AppModule {
     @Singleton
     fun provideDataStore(@ApplicationContext appContext: Context): DataStore<Preferences> =
         appContext.dataStore
+
+    @Provides
+    @Singleton
+    fun provideTextToSpeechHelper(@ApplicationContext appContext: Context): TextToSpeechHelper =
+        TextToSpeechHelper(appContext)
 }

@@ -25,6 +25,7 @@ data class RoomDto(
     val friendCardPlayCount: Map<String, Int> = emptyMap(),
     val roundWinner: String? = null,
     val reshuffleVotes: Map<String, String> = emptyMap(),
+    val currentCommunication: Communication? = null,
     val createdAt: String = LocalDateTime.now().toString()
 ) {
     val roomStateForJoinedRoom: String
@@ -85,6 +86,7 @@ data class RoomDto(
             friendCardPlayCount = friendCardPlayCount,
             roundWinner = roundWinner,
             reshuffleVotes = reshuffleVotes,
+            currentCommunication = currentCommunication,
             baseFriends = baseFriends,
             bonusFriendThreshold = bonusFriendThreshold,
             canHaveEvenTeamSize = canHaveEvenTeamSize,
