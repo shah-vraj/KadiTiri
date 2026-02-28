@@ -7,6 +7,7 @@ import com.vraj.kaaditiri.data.DeckGenerator
 import com.vraj.kaaditiri.data.User
 import com.vraj.kaaditiri.data.models.PlayedCardDto
 import com.vraj.kaaditiri.data.models.RoomDto
+import com.vraj.kaaditiri.di.MainDispatcher
 import com.vraj.kaaditiri.domain.model.Card
 import com.vraj.kaaditiri.domain.model.Suit
 import com.vraj.kaaditiri.domain.repository.AuthRepository
@@ -22,6 +23,8 @@ import com.vraj.kaaditiri.util.HomeScreenRoute
 import com.vraj.kaaditiri.util.OnboardingScreenRoute
 import com.vraj.kaaditiri.util.SplashScreenRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -38,7 +41,8 @@ import kotlin.reflect.KClass
 class MainViewModel @Inject constructor(
     private val gameRepository: GameRepository,
     private val authRepository: AuthRepository,
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
+    @param:MainDispatcher val mainDispatcher: CoroutineDispatcher
 ) : BaseViewModel() {
 
     private val _startDestination = MutableStateFlow<KClass<*>>(SplashScreenRoute::class)
@@ -61,6 +65,9 @@ class MainViewModel @Inject constructor(
 
     private val _isShowingOnboardingFromProfile = MutableStateFlow(false)
     val isShowingOnboardingFromProfile = _isShowingOnboardingFromProfile.asStateFlow()
+
+    private val _isFloatingButtonExtended = MutableStateFlow(false)
+    val isFloatingButtonExtended = _isFloatingButtonExtended.asStateFlow()
 
     private val _availableRooms = MutableStateFlow<Map<String, RoomDto>>(emptyMap())
     val filteredAvailableRooms = searchQuery
@@ -85,6 +92,7 @@ class MainViewModel @Inject constructor(
     var selectedCard = _selectedCard.asStateFlow()
 
     var isPlayingCard = false
+    private var floatingButtonExpandJob: Job? = null
 
     private val authStateListener = FirebaseAuth.AuthStateListener { firebaseAuth ->
         val user = firebaseAuth.currentUser
@@ -272,6 +280,15 @@ class MainViewModel @Inject constructor(
             nonBiddingPlayers.sumOf { it.score },
             nonBiddingPlayers
         )
+    }
+
+    fun startFloatingButtonExpandJob() {
+        floatingButtonExpandJob?.cancel()
+        floatingButtonExpandJob = viewModelScope.launch(mainDispatcher) {
+            _isFloatingButtonExtended.value = true
+            delay(3000)
+            _isFloatingButtonExtended.value = false
+        }
     }
 
     private fun loadCurrentUser() {
