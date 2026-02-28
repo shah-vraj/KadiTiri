@@ -33,7 +33,6 @@ import com.vraj.kaaditiri.ui.onboarding.OnboardingPlayRoundScreen
 import com.vraj.kaaditiri.ui.onboarding.OnboardingPointsScreen
 import com.vraj.kaaditiri.ui.onboarding.OnboardingScreen
 import com.vraj.kaaditiri.ui.onboarding.OnboardingWinConditionScreen
-import com.vraj.kaaditiri.ui.profile.ProfileScreen
 import com.vraj.kaaditiri.ui.theme.KadiTiriTheme
 import com.vraj.kaaditiri.ui.waiting.WaitingScreen
 import com.vraj.kaaditiri.util.AuthScreenRoute
@@ -212,9 +211,17 @@ class MainActivity : ComponentActivity() {
             }
 
             composable<HomeScreenRoute> {
-                HomeScreen(viewModel) {
-                    navHostController.navigate(ProfileScreenRoute)
-                }
+                HomeScreen(
+                    viewModel = viewModel,
+                    onLogout = {
+                        navHostController.navigate(AuthScreenRoute) {
+                            popUpTo(HomeScreenRoute) { inclusive = true }
+                        }
+                    },
+                    onHowToPlayClick = {
+                        navHostController.navigate(OnboardingScreenRoute)
+                    }
+                )
             }
 
             composable<WaitingScreenRoute> {
@@ -234,18 +241,7 @@ class MainActivity : ComponentActivity() {
             }
 
             composable<ProfileScreenRoute> {
-                ProfileScreen(
-                    onLogout = {
-                        navHostController.navigate(AuthScreenRoute) {
-                            popUpTo(HomeScreenRoute) { inclusive = true }
-                        }
-                    },
-                    onBackPressed = { navHostController.popBackStack() },
-                    onHowToPlayClick = {
-                        viewModel.setIsShowingOnboardingFromProfile(true)
-                        navHostController.navigate(OnboardingScreenRoute)
-                    }
-                )
+
             }
         }
     }
