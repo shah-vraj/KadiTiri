@@ -30,9 +30,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.vraj.kaaditiri.R
-import com.vraj.kaaditiri.domain.model.Card
-import com.vraj.kaaditiri.domain.model.Rank
-import com.vraj.kaaditiri.domain.model.Suit
+import com.vraj.kaaditiri.data.models.Card
+import com.vraj.kaaditiri.data.models.Rank
+import com.vraj.kaaditiri.data.models.Suit
 import com.vraj.kaaditiri.ui.OnPrimarySolidButton
 import com.vraj.kaaditiri.ui.OnPrimaryStrokeButton
 import com.vraj.kaaditiri.ui.game.PlayingCard

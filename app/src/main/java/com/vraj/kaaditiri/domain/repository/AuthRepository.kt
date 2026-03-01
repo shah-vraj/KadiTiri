@@ -2,7 +2,7 @@ package com.vraj.kaaditiri.domain.repository
 
 import com.google.firebase.auth.AuthResult
 import com.google.firebase.auth.FirebaseAuth
-import com.vraj.kaaditiri.data.User
+import com.vraj.kaaditiri.data.models.User
 import kotlinx.coroutines.flow.Flow
 
 interface AuthRepository {

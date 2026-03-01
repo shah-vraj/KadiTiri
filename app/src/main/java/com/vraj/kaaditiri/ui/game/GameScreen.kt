@@ -46,14 +46,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.vraj.kaaditiri.R
-import com.vraj.kaaditiri.data.User
 import com.vraj.kaaditiri.data.models.CommunicationOverlay
 import com.vraj.kaaditiri.data.models.RoomDto
+import com.vraj.kaaditiri.data.models.User
 import com.vraj.kaaditiri.ui.HandleToast
 import com.vraj.kaaditiri.ui.model.GameUiState
 import com.vraj.kaaditiri.util.AppToast
 import com.vraj.kaaditiri.viewmodel.MainViewModel
-import com.vraj.kaaditiri.domain.model.Card as GameCard
+import com.vraj.kaaditiri.data.models.Card as GameCard
 
 @SuppressLint("LocalContextResourcesRead")
 @Composable
