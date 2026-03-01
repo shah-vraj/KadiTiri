@@ -7,12 +7,12 @@ import com.google.firebase.database.GenericTypeIndicator
 import com.google.firebase.database.MutableData
 import com.google.firebase.database.Transaction
 import com.google.firebase.database.ValueEventListener
-import com.vraj.kaaditiri.data.User
+import com.vraj.kaaditiri.data.models.Card
 import com.vraj.kaaditiri.data.models.Communication
 import com.vraj.kaaditiri.data.models.PlayedCardDto
 import com.vraj.kaaditiri.data.models.RoomDto
-import com.vraj.kaaditiri.domain.model.Card
-import com.vraj.kaaditiri.domain.model.Suit
+import com.vraj.kaaditiri.data.models.Suit
+import com.vraj.kaaditiri.data.models.User
 import com.vraj.kaaditiri.domain.repository.GameRepository
 import com.vraj.kaaditiri.util.CardSerializer
 import kotlinx.coroutines.channels.awaitClose

@@ -1,6 +1,5 @@
 package com.vraj.kaaditiri.data.models
 
-import com.vraj.kaaditiri.domain.model.Card
 import com.vraj.kaaditiri.util.CardSerializer
 
 data class PlayedCardDto(

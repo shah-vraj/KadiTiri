@@ -1,7 +1,7 @@
 package com.vraj.kaaditiri.util
 
 import com.google.gson.Gson
-import com.vraj.kaaditiri.domain.model.Card
+import com.vraj.kaaditiri.data.models.Card
 
 object CardSerializer {
     private val gson = Gson()

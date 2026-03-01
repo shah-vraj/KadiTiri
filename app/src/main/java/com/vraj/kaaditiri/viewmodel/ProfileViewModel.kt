@@ -3,7 +3,7 @@ package com.vraj.kaaditiri.viewmodel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
 import com.vraj.kaaditiri.R
-import com.vraj.kaaditiri.data.User
+import com.vraj.kaaditiri.data.models.User
 import com.vraj.kaaditiri.domain.repository.AuthRepository
 import com.vraj.kaaditiri.domain.repository.GameRepository
 import com.vraj.kaaditiri.ui.model.ProfileUiState

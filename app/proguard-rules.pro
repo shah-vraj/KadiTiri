@@ -12,10 +12,17 @@
 #   public *;
 #}
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
-
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+-keepattributes SourceFile,LineNumberTable
+-keep class com.google.firebase.crashlytics.** { *; }
+
+# Keep all classes that are annotated with @Serializable
+-keep public class * implements kotlinx.serialization.KSerializer { *; }
+-keep class * { @kotlinx.serialization.Serializable <fields>; }-keep @kotlinx.serialization.Serializable class * { *; }
+
+# --- Explicitly keep data model classes and their members ---
+-keepclassmembers class com.vraj.kaaditiri.data.models.** { *; }
+-keep class com.vraj.kaaditiri.data.models.** { *; }

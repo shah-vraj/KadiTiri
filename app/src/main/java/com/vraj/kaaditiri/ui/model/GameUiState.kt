@@ -1,9 +1,9 @@
 package com.vraj.kaaditiri.ui.model
 
-import com.vraj.kaaditiri.data.User
+import com.vraj.kaaditiri.data.models.Card
 import com.vraj.kaaditiri.data.models.Communication
 import com.vraj.kaaditiri.data.models.RoomDto
-import com.vraj.kaaditiri.domain.model.Card
+import com.vraj.kaaditiri.data.models.User
 
 data class GameUiState(
     val roomCode: String = "",
