@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -218,9 +219,10 @@ private fun BidButtonsBlock(
         if (bidWinner != currentUserId) {
             BaseButton(
                 text = stringResource(R.string.txt_pass),
-                backgroundColor = colorScheme.primary,
+                textColor = colorScheme.primary,
+                backgroundColor = Color.Transparent,
                 modifier = Modifier.weight(0.5f)
-                    .border(1.dp, colorScheme.onPrimary, RoundedCornerShape(10.dp)),
+                    .border(1.dp, colorScheme.primary, RoundedCornerShape(10.dp)),
                 onButtonClicked = { onPass() }
             )
         }
