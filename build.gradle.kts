@@ -7,4 +7,5 @@ plugins {
     alias(libs.plugins.compose.compiler) apply false
     alias(libs.plugins.googleServices) apply false
     alias(libs.plugins.jetbrainsKotlinSerialization) apply false
+    alias(libs.plugins.firebaseCrashlytics) apply false
 }

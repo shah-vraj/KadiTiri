@@ -1,4 +1,4 @@
-package com.vraj.kaaditiri.domain.model
+package com.vraj.kaaditiri.data.models
 
 import androidx.compose.ui.graphics.Color
 import com.vraj.kaaditiri.ui.theme.RedSuitColor
@@ -18,6 +18,6 @@ enum class Suit {
 
     fun color(): Color = when(this) {
         HEARTS, DIAMONDS -> RedSuitColor
-        CLUBS, SPADES -> Color.Black
+        CLUBS, SPADES -> Color.Companion.Black
     }
 }

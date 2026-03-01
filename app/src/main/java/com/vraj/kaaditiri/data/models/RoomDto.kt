@@ -2,7 +2,6 @@ package com.vraj.kaaditiri.data.models
 
 import com.vraj.kaaditiri.data.DeckGenerator.NO_OF_PLAYERS_PER_DECK
 import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_POINTS_IN_ONE_DECK
-import com.vraj.kaaditiri.data.User
 import com.vraj.kaaditiri.ui.model.GameUiState
 import com.vraj.kaaditiri.util.CardSerializer
 import java.time.LocalDateTime

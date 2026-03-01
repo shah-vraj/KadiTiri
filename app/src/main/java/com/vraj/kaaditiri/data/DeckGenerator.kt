@@ -1,8 +1,8 @@
 package com.vraj.kaaditiri.data
 
-import com.vraj.kaaditiri.domain.model.Card
-import com.vraj.kaaditiri.domain.model.Rank
-import com.vraj.kaaditiri.domain.model.Suit
+import com.vraj.kaaditiri.data.models.Card
+import com.vraj.kaaditiri.data.models.Rank
+import com.vraj.kaaditiri.data.models.Suit
 
 object DeckGenerator {
     const val TOTAL_CARDS_IN_ONE_DECK = 52
