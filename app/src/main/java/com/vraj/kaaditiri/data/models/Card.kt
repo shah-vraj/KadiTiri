@@ -1,4 +1,4 @@
-package com.vraj.kaaditiri.domain.model
+package com.vraj.kaaditiri.data.models
 
 import java.util.UUID
 

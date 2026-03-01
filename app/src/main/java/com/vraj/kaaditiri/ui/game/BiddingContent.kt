@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_CARDS_IN_ONE_DECK
 import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_POINTS_IN_ONE_DECK
-import com.vraj.kaaditiri.data.User
+import com.vraj.kaaditiri.data.models.User
 import com.vraj.kaaditiri.ui.base.BaseButton
 import com.vraj.kaaditiri.ui.base.BaseTextField
 import com.vraj.kaaditiri.ui.model.GameUiState

@@ -17,7 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.vraj.kaaditiri.R
-import com.vraj.kaaditiri.data.User
+import com.vraj.kaaditiri.data.models.User
 import com.vraj.kaaditiri.ui.base.BaseButton
 import com.vraj.kaaditiri.ui.model.GameUiState
 import com.vraj.kaaditiri.viewmodel.MainViewModel

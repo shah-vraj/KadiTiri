@@ -1,4 +1,4 @@
-package com.vraj.kaaditiri.data
+package com.vraj.kaaditiri.data.models
 
 data class User(
     val userId: String = "",

@@ -23,7 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vraj.kaaditiri.R
-import com.vraj.kaaditiri.domain.model.Card
+import com.vraj.kaaditiri.data.models.Card
 
 @Composable
 fun PlayingCard(

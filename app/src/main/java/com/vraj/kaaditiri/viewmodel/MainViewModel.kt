@@ -4,13 +4,13 @@ import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.DeckGenerator
-import com.vraj.kaaditiri.data.User
+import com.vraj.kaaditiri.data.models.Card
 import com.vraj.kaaditiri.data.models.Communication
 import com.vraj.kaaditiri.data.models.PlayedCardDto
 import com.vraj.kaaditiri.data.models.RoomDto
+import com.vraj.kaaditiri.data.models.Suit
+import com.vraj.kaaditiri.data.models.User
 import com.vraj.kaaditiri.di.MainDispatcher
-import com.vraj.kaaditiri.domain.model.Card
-import com.vraj.kaaditiri.domain.model.Suit
 import com.vraj.kaaditiri.domain.repository.AuthRepository
 import com.vraj.kaaditiri.domain.repository.GameRepository
 import com.vraj.kaaditiri.domain.repository.SettingsRepository
