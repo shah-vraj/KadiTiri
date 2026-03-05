@@ -15,6 +15,8 @@ import com.vraj.kaaditiri.domain.repository.AuthRepository
 import com.vraj.kaaditiri.domain.repository.GameRepository
 import com.vraj.kaaditiri.domain.repository.SettingsRepository
 import com.vraj.kaaditiri.ui.game.toOrdinal
+import com.vraj.kaaditiri.ui.home.HomeScreenType
+import com.vraj.kaaditiri.ui.home.HomeScreenType.AvailableRooms
 import com.vraj.kaaditiri.ui.model.GameUiState
 import com.vraj.kaaditiri.ui.model.TeamDetails
 import com.vraj.kaaditiri.util.AppToast
@@ -46,7 +48,7 @@ class MainViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     @param:MainDispatcher val mainDispatcher: CoroutineDispatcher,
     private val textToSpeechHelper: TextToSpeechHelper
-) : BaseViewModel() {
+) : BaseViewModel(settingsRepository, textToSpeechHelper) {
 
     private val _startDestination = MutableStateFlow<KClass<*>>(SplashScreenRoute::class)
     val startDestination = _startDestination.asStateFlow()
@@ -74,6 +76,9 @@ class MainViewModel @Inject constructor(
 
     private val _isShowingCommsDialog = MutableStateFlow(false)
     val isShowingCommsDialog = _isShowingCommsDialog.asStateFlow()
+
+    private val _currentHomeScreenType = MutableStateFlow<HomeScreenType>(AvailableRooms)
+    val currentHomeScreenType = _currentHomeScreenType.asStateFlow()
 
     private val _availableRooms = MutableStateFlow<Map<String, RoomDto>>(emptyMap())
     val filteredAvailableRooms = searchQuery
@@ -125,6 +130,10 @@ class MainViewModel @Inject constructor(
         super.onCleared()
         authRepository.removeAuthStateListener(authStateListener)
         textToSpeechHelper.release()
+    }
+
+    fun addTextToSpeechInitListener(listener: () -> Unit) {
+        textToSpeechHelper.addInitListener(listener)
     }
 
     fun setIsShowingOnboardingFromProfile(isShowingFromProfile: Boolean) {
@@ -302,7 +311,7 @@ class MainViewModel @Inject constructor(
         _isShowingCommsDialog.value = isShowing
     }
 
-    fun sendCommunication(message: String) {
+    fun sendCommunication(message: Int) {
         viewModelScope.launch {
             val communication = Communication(user.value.userId, message)
             if (uiState.value.currentCommunication == null) {
@@ -326,8 +335,12 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    fun speak(communication: Communication) {
-        textToSpeechHelper.speak(communication.message)
+    fun speak(message: String) {
+        textToSpeechHelper.speak(message)
+    }
+
+    fun setCurrentHomeScreenType(type: HomeScreenType) {
+        _currentHomeScreenType.value = type
     }
 
     private suspend fun runSendCommunicationJob(communication: Communication?) {

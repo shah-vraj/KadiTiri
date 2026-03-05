@@ -7,6 +7,7 @@ import android.media.AudioManager
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.speech.tts.Voice
 import java.util.Locale
 
 class TextToSpeechHelper(context: Context) : TextToSpeech.OnInitListener {
@@ -14,6 +15,7 @@ class TextToSpeechHelper(context: Context) : TextToSpeech.OnInitListener {
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private var tts: TextToSpeech? = TextToSpeech(context, this)
     private var isReady = false
+    private val initListeners: MutableList<() -> Unit> = mutableListOf()
 
     init {
         tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
@@ -37,10 +39,36 @@ class TextToSpeechHelper(context: Context) : TextToSpeech.OnInitListener {
     override fun onInit(status: Int) {
         if (status != TextToSpeech.SUCCESS)
             return
-        val result = tts?.setLanguage(Locale.US)
-        if (result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED) {
-            isReady = true
+        setLanguage("en")
+        isReady = true
+        initListeners.onEach { it.invoke() }
+    }
+
+    fun addInitListener(listener: () -> Unit) {
+        initListeners.add(listener)
+    }
+
+    fun setLanguage(languageCode: String) {
+        val locale = when (languageCode) {
+            "gu" -> Locale("gu", "IN")
+            "hi" -> Locale("hi", "IN")
+            "en-GB" -> Locale.UK
+            else -> Locale.US
         }
+        val result = tts?.setLanguage(locale)
+        if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+            tts?.language = Locale.US
+        }
+    }
+
+    fun getVoices(languageCode: String, countryCode: String): List<Voice> = tts?.voices
+        ?.filter { it.locale.language == languageCode }
+        ?.filter { it.locale.country == countryCode }
+        ?.sortedBy { it.name }
+        ?: emptyList()
+
+    fun setVoice(voice: Voice) {
+        tts?.voice = voice
     }
 
     fun speak(text: String) {

@@ -14,10 +14,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -44,11 +47,13 @@ import com.vraj.kaaditiri.util.OnboardingPlayRoundScreenRoute
 import com.vraj.kaaditiri.util.OnboardingPointsScreenRoute
 import com.vraj.kaaditiri.util.OnboardingScreenRoute
 import com.vraj.kaaditiri.util.OnboardingWinConditionScreenRoute
-import com.vraj.kaaditiri.util.ProfileScreenRoute
 import com.vraj.kaaditiri.util.ResultsScreenRoute
 import com.vraj.kaaditiri.util.SplashScreenRoute
 import com.vraj.kaaditiri.util.WaitingScreenRoute
+import com.vraj.kaaditiri.util.updateLocale
+import com.vraj.kaaditiri.viewmodel.AuthViewModel
 import com.vraj.kaaditiri.viewmodel.MainViewModel
+import com.vraj.kaaditiri.viewmodel.ProfileViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -60,17 +65,28 @@ class MainActivity : ComponentActivity() {
             KadiTiriTheme {
                 val navHostController = rememberNavController()
                 val viewModel: MainViewModel = hiltViewModel()
+                val profileViewModel: ProfileViewModel = hiltViewModel()
+                val authViewModel: AuthViewModel = hiltViewModel()
+                val voiceLanguage by viewModel.voiceLanguage.collectAsState()
+                val context = LocalContext.current
+                val localizedContext = remember(voiceLanguage) {
+                    context.updateLocale(voiceLanguage)
+                }
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.primary)
-                ) {
-                    MainScreens(
-                        navHostController = navHostController,
-                        viewModel = viewModel,
+                CompositionLocalProvider(LocalContext provides localizedContext) {
+                    Box(
                         modifier = Modifier
-                    )
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.primary)
+                    ) {
+                        MainScreens(
+                            navHostController = navHostController,
+                            viewModel = viewModel,
+                            profileViewModel = profileViewModel,
+                            authViewModel = authViewModel,
+                            modifier = Modifier
+                        )
+                    }
                 }
             }
         }
@@ -80,6 +96,8 @@ class MainActivity : ComponentActivity() {
     private fun MainScreens(
         navHostController: NavHostController,
         viewModel: MainViewModel,
+        profileViewModel: ProfileViewModel,
+        authViewModel: AuthViewModel,
         modifier: Modifier = Modifier
     ) {
         val uiState by viewModel.uiState.collectAsState()
@@ -203,7 +221,7 @@ class MainActivity : ComponentActivity() {
             }
 
             composable<AuthScreenRoute> {
-                AuthScreen {
+                AuthScreen(authViewModel) {
                     navHostController.navigate(HomeScreenRoute) {
                         popUpTo(AuthScreenRoute) { inclusive = true }
                     }
@@ -213,6 +231,7 @@ class MainActivity : ComponentActivity() {
             composable<HomeScreenRoute> {
                 HomeScreen(
                     viewModel = viewModel,
+                    profileViewModel = profileViewModel,
                     onLogout = {
                         navHostController.navigate(AuthScreenRoute) {
                             popUpTo(HomeScreenRoute) { inclusive = true }
@@ -239,10 +258,6 @@ class MainActivity : ComponentActivity() {
                     navHostController.popBackStack(route = HomeScreenRoute, inclusive = false)
                 }
             }
-
-            composable<ProfileScreenRoute> {
-
-            }
         }
     }
 
@@ -254,7 +269,7 @@ class MainActivity : ComponentActivity() {
         if (isShowingOnboardingFromProfile) {
             viewModel.setIsShowingOnboardingFromProfile(false)
             navHostController.popBackStack(
-                route = ProfileScreenRoute,
+                route = HomeScreenRoute,
                 inclusive = false
             )
             return
