@@ -9,14 +9,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.vraj.kaaditiri.ui.HandleToast
 import com.vraj.kaaditiri.util.AppToast
 import com.vraj.kaaditiri.viewmodel.AuthViewModel
 
 @Composable
-fun AuthScreen(onLoginSuccess: () -> Unit) {
-    val authViewModel = hiltViewModel<AuthViewModel>()
+fun AuthScreen(
+    authViewModel: AuthViewModel,
+    onLoginSuccess: () -> Unit
+) {
     val isOnLoginScreen by authViewModel.isOnLoginScreen.collectAsState()
     val authState by authViewModel.authState.collectAsState()
 

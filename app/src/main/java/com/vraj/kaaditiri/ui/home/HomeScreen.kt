@@ -13,9 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -32,6 +29,7 @@ import com.vraj.kaaditiri.ui.model.BottomNavigationItemData.BottomNavImage.Botto
 import com.vraj.kaaditiri.ui.profile.ProfileScreen
 import com.vraj.kaaditiri.util.AlertDialogType
 import com.vraj.kaaditiri.viewmodel.MainViewModel
+import com.vraj.kaaditiri.viewmodel.ProfileViewModel
 
 sealed interface HomeScreenType {
     object AvailableRooms : HomeScreenType
@@ -42,6 +40,7 @@ sealed interface HomeScreenType {
 @Composable
 fun HomeScreen(
     viewModel: MainViewModel,
+    profileViewModel: ProfileViewModel,
     onHowToPlayClick: () -> Unit,
     onLogout: () -> Unit
 ) {
@@ -49,31 +48,41 @@ fun HomeScreen(
     val joinedRooms by viewModel.joinedRooms.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
     val isFloatingButtonExtended by viewModel.isFloatingButtonExtended.collectAsState()
-    var currentHomeScreenType: HomeScreenType by remember { mutableStateOf(AvailableRooms) }
+    val currentHomeScreenType by viewModel.currentHomeScreenType.collectAsState()
+    val voiceName by viewModel.voiceName.collectAsState()
 
     val bottomNavigationItems = listOf(
         BottomNavigationItemData(
             type = AvailableRooms,
             image = BottomNavImageVector(Icons.Default.House),
             text = stringResource(R.string.txt_rooms),
-            onClick = { currentHomeScreenType = AvailableRooms }
+            onClick = { viewModel.setCurrentHomeScreenType(AvailableRooms) }
         ),
         BottomNavigationItemData(
             type = History,
             image = BottomNavImageVector(Icons.Default.History),
             text = stringResource(R.string.txt_history),
-            onClick = { currentHomeScreenType = History }
+            onClick = { viewModel.setCurrentHomeScreenType(History) }
         ),
         BottomNavigationItemData(
             type = Profile,
             image = BottomNavImageVector(Icons.Default.Person),
             text = stringResource(R.string.txt_profile),
-            onClick = { currentHomeScreenType = Profile }
+            onClick = { viewModel.setCurrentHomeScreenType(Profile) }
         )
     )
 
     LaunchedEffect(Unit) {
         viewModel.removeCurrentRoomListener()
+    }
+
+    LaunchedEffect(voiceName) {
+        with(viewModel) {
+            addTextToSpeechInitListener {
+                loadAvailableVoices()
+                setVoiceFromName(voiceName)
+            }
+        }
     }
 
     HandleToast(viewModel)
@@ -129,6 +138,7 @@ fun HomeScreen(
                 )
 
                 Profile -> ProfileScreen(
+                    profileViewModel = profileViewModel,
                     onLogout = onLogout,
                     onHowToPlayClick = {
                         viewModel.setIsShowingOnboardingFromProfile(true)

@@ -44,6 +44,7 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
     }
 
     override suspend fun joinRoom(roomCode: String, user: User) {
+        if (roomCode.isBlank()) return
         val roomRef = roomsRef.child(roomCode)
         roomRef.runTransactionAwait { currentData ->
             val room = currentData.getValue(RoomDto::class.java)
@@ -62,27 +63,33 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
     }
 
     override suspend fun updateState(roomCode: String, state: String) {
+        if (roomCode.isBlank()) return
         roomsRef.child(roomCode).child("state").setValue(state).await()
     }
 
     override suspend fun updateParticipants(roomCode: String, participants: List<User>) {
+        if (roomCode.isBlank()) return
         roomsRef.child(roomCode).child("participants").setValue(participants).await()
     }
 
     override suspend fun setTrumpSuit(roomCode: String, suit: Suit) {
+        if (roomCode.isBlank()) return
         roomsRef.child(roomCode).child("trumpSuit").setValue(suit.name).await()
     }
 
     override suspend fun updateTurn(roomCode: String, userId: String) {
+        if (roomCode.isBlank()) return
         roomsRef.child(roomCode).child("turn").setValue(userId).await()
     }
 
     override suspend fun setPlayerHands(roomCode: String, hands: Map<String, List<Card>>) {
+        if (roomCode.isBlank()) return
         val serializedHands = hands.mapValues { CardSerializer.toJsonList(it.value) }
         roomsRef.child(roomCode).child("playingCards").setValue(serializedHands).await()
     }
 
     override suspend fun setCurrentGameCards(roomCode: String, cards: List<PlayedCardDto>) {
+        if (roomCode.isBlank()) return
         roomsRef.child(roomCode).child("currentGame").setValue(cards).await()
     }
 
@@ -91,6 +98,7 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
         userId: String,
         cardsWon: List<Card>
     ) {
+        if (roomCode.isBlank()) return
         val roomRef = roomsRef.child(roomCode)
         val snapshot = roomRef.child("winningCards").child(userId).get().await()
         val existingCards = if (snapshot.exists()) {
@@ -103,10 +111,12 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
     }
 
     override suspend fun closeRoom(roomCode: String) {
+        if (roomCode.isBlank()) return
         roomsRef.child(roomCode).removeValue().await()
     }
 
     override suspend fun leaveRoom(roomCode: String, userId: String) {
+        if (roomCode.isBlank()) return
         val roomRef = roomsRef.child(roomCode)
         roomRef.runTransactionAwait { currentData ->
             val room = currentData.getValue(RoomDto::class.java)
@@ -123,6 +133,11 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
     }
 
     override fun observeRoom(roomCode: String): Flow<Result<RoomDto>> = callbackFlow {
+        if (roomCode.isBlank()) {
+            trySend(Result.failure(Exception("Invalid room code")))
+            close()
+            return@callbackFlow
+        }
         val listener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 if (snapshot.value == null) {
@@ -161,6 +176,7 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
     }
 
     override suspend fun placeBid(roomCode: String, userId: String, bidAmount: Int) {
+        if (roomCode.isBlank()) return
         val roomRef = roomsRef.child(roomCode)
         roomRef.runTransactionAwait { currentData ->
             val room = currentData.getValue(RoomDto::class.java)
@@ -172,6 +188,7 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
     }
 
     override suspend fun passBid(roomCode: String, userId: String) {
+        if (roomCode.isBlank()) return
         val roomRef = roomsRef.child(roomCode)
         roomRef.runTransactionAwait { currentData ->
             val room = currentData.getValue(RoomDto::class.java)
@@ -183,6 +200,7 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
     }
 
     override suspend fun setTrumpAndFriends(roomCode: String, suit: Suit, friends: List<String>) {
+        if (roomCode.isBlank()) return
         val updates = mapOf(
             "trumpSuit" to suit.name,
             "friendCards" to friends,
@@ -196,6 +214,7 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
         participants: List<User>,
         initialBid: Int
     ) {
+        if (roomCode.isBlank()) return
         val participantIds = participants.map { it.userId }
         val updates = mapOf(
             "state" to RoomDto.State.BIDDING.name,
@@ -209,6 +228,7 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
     }
 
     override suspend fun setRoundWinner(roomCode: String, winnerId: String?) {
+        if (roomCode.isBlank()) return
         roomsRef.child(roomCode).child("roundWinner").setValue(winnerId).await()
     }
 
@@ -217,6 +237,7 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
         playCount: Map<String, Int>,
         owners: Map<String, String>
     ) {
+        if (roomCode.isBlank()) return
         val updates = mapOf<String, Any>(
             "friendCardPlayCount" to playCount,
             "friendCardOwners" to owners
@@ -225,6 +246,7 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
     }
 
     override suspend fun initializeVoting(roomCode: String) {
+        if (roomCode.isBlank()) return
         val roomRef = roomsRef.child(roomCode)
         roomRef.runTransactionAwait { currentData ->
             val room = currentData.getValue(RoomDto::class.java)
@@ -238,6 +260,7 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
     }
 
     override suspend fun castReshuffleVote(roomCode: String, userId: String, vote: String) {
+        if (roomCode.isBlank()) return
         roomsRef.child(roomCode)
             .child("reshuffleVotes")
             .child(userId)
@@ -246,6 +269,7 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
     }
 
     override suspend fun sendCommunication(roomCode: String, communication: Communication?) {
+        if (roomCode.isBlank()) return
         val roomRef = roomsRef.child(roomCode)
         roomRef.runTransactionAwait { currentData ->
             val room = currentData.getValue(RoomDto::class.java)
@@ -258,11 +282,12 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
     override fun removeRoomListener() {
         roomEventListener?.let { listener ->
             currentRoomCode?.let { roomCode ->
-                roomsRef.child(roomCode).removeEventListener(listener)
+                if (roomCode.isNotBlank())
+                    roomsRef.child(roomCode).removeEventListener(listener)
             }
         }
         roomEventListener = null
-        currentRoomCode = ""
+        currentRoomCode = null
     }
 
     override fun removeAllListeners() {
