@@ -5,7 +5,9 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.viewModelScope
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.domain.repository.AuthRepository
+import com.vraj.kaaditiri.domain.repository.SettingsRepository
 import com.vraj.kaaditiri.util.AppToast
+import com.vraj.kaaditiri.util.TextToSpeechHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,8 +16,10 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
-    private val authRepository: AuthRepository
-) : BaseViewModel() {
+    private val authRepository: AuthRepository,
+    settingsRepository: SettingsRepository,
+    textToSpeechHelper: TextToSpeechHelper
+) : BaseViewModel(settingsRepository, textToSpeechHelper) {
 
     private val _isOnLoginScreen = MutableStateFlow(false)
     val isOnLoginScreen = _isOnLoginScreen.asStateFlow()

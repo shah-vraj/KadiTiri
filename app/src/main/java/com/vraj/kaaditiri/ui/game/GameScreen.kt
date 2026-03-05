@@ -61,6 +61,8 @@ fun GameScreen(viewModel: MainViewModel) {
     val uiState by viewModel.uiState.collectAsState()
     val user by viewModel.user.collectAsState()
     val isShowingCommsDialog by viewModel.isShowingCommsDialog.collectAsState()
+    val hasVoiceCommsEnabled by viewModel.hasVoiceCommsEnabled.collectAsState()
+
     val context = LocalContext.current
     val gameCommunications = remember {
         context.resources.getStringArray(R.array.game_comms).toList()
@@ -78,12 +80,20 @@ fun GameScreen(viewModel: MainViewModel) {
     val commSenderName = remember(uiState.currentCommunication) {
         uiState.currentCommunication?.senderId?.let { uiState.getUsernameFromId(it) }
     }
+    val localizedMessage = remember(uiState.currentCommunication) {
+        uiState.currentCommunication?.let { comm ->
+            if (comm.message in gameCommunications.indices)
+                gameCommunications[comm.message]
+            else null
+        }
+    }
 
     HandleToast(viewModel)
 
     LaunchedEffect(uiState.currentCommunication) {
         uiState.currentCommunication?.let {
-            viewModel.speak(it)
+            if (hasVoiceCommsEnabled)
+                gameCommunications.getOrNull(it.message)?.let(viewModel::speak)
         }
     }
 
@@ -102,11 +112,10 @@ fun GameScreen(viewModel: MainViewModel) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .padding(16.dp)
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = 24.dp),
+                modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 GameScreenTopBar(
@@ -160,7 +169,7 @@ fun GameScreen(viewModel: MainViewModel) {
             CommunicationOverlay(
                 isVisible = uiState.currentCommunication != null && commSenderName != null,
                 senderName = commSenderName.orEmpty(),
-                message = uiState.currentCommunication?.message.orEmpty(),
+                message = localizedMessage.orEmpty(),
                 modifier = Modifier.align(Alignment.TopCenter)
             )
         }

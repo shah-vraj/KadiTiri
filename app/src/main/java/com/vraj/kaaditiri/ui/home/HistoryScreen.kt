@@ -45,6 +45,7 @@ fun HistoryScreen(
                 text = stringResource(R.string.txt_no_rooms_joined),
                 style = typography.labelMedium,
                 color = colorScheme.onPrimary.copy(alpha = 0.7f),
+                textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 16.dp)

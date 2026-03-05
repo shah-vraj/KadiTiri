@@ -1,14 +1,19 @@
 package com.vraj.kaaditiri.viewmodel
 
+import android.speech.tts.Voice
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.models.User
 import com.vraj.kaaditiri.domain.repository.AuthRepository
 import com.vraj.kaaditiri.domain.repository.GameRepository
+import com.vraj.kaaditiri.domain.repository.SettingsRepository
 import com.vraj.kaaditiri.ui.model.ProfileUiState
 import com.vraj.kaaditiri.util.AppToast
+import com.vraj.kaaditiri.util.TextToSpeechHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
@@ -20,8 +25,10 @@ import javax.inject.Inject
 class ProfileViewModel @Inject constructor(
     private val auth: FirebaseAuth,
     private val authRepository: AuthRepository,
-    private val gameRepository: GameRepository
-) : BaseViewModel() {
+    private val gameRepository: GameRepository,
+    private val settingsRepository: SettingsRepository,
+    private val textToSpeechHelper: TextToSpeechHelper
+) : BaseViewModel(settingsRepository, textToSpeechHelper) {
 
     private val _uiState = MutableStateFlow(ProfileUiState())
     val uiState = _uiState.asStateFlow()
@@ -33,9 +40,21 @@ class ProfileViewModel @Inject constructor(
     val hasUserDataChanged = _hasUserDataChanged.asStateFlow()
 
     private var userData = User()
+    private var voiceChangeJob: Job? = null
 
-    init {
-        loadCurrentUser()
+    fun loadCurrentUser() {
+        viewModelScope.launch {
+            with(authRepository) {
+                getCurrentUserEmail()?.let { email ->
+                    _uiState.update { it.copy(email = email) }
+                }
+                getUserData().collect { result ->
+                    result
+                        .onSuccess { onLoadCurrentUserSuccess(it) }
+                        .onFailure { onLoadCurrentUserFailure(it) }
+                }
+            }
+        }
     }
 
     fun onUsernameChange(username: String) {
@@ -85,25 +104,44 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
+    fun setVoiceCommsEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setVoiceCommsEnabled(enabled) }
+    }
+
+    fun setVoiceLanguage(languageCode: String) {
+        viewModelScope.launch {
+            settingsRepository.setVoiceLanguage(languageCode)
+            textToSpeechHelper.setLanguage(languageCode)
+            delay(250)
+            loadAvailableVoices()
+            availableVoices.value.firstOrNull()?.let {
+                setVoice(it)
+            }
+        }
+    }
+
+    fun setVoice(voice: Voice) {
+        voiceChangeJob?.cancel()
+        voiceChangeJob = viewModelScope.launch {
+            settingsRepository.setVoiceName(voice.name)
+            textToSpeechHelper.setVoice(voice)
+        }
+    }
+
+    fun setVoiceAndPlayTestMessage(voice: Voice, message: String) {
+        voiceChangeJob?.cancel()
+        voiceChangeJob = viewModelScope.launch {
+            settingsRepository.setVoiceName(voice.name)
+            textToSpeechHelper.setVoice(voice)
+            delay(500)
+            textToSpeechHelper.speak(message)
+        }
+    }
+
     fun logout() {
         authRepository.logout()
         authRepository.removeAllListeners(userData.userId)
         gameRepository.removeAllListeners()
-    }
-
-    private fun loadCurrentUser() {
-        viewModelScope.launch {
-            with(authRepository) {
-                getCurrentUserEmail()?.let { email ->
-                    _uiState.update { it.copy(email = email) }
-                }
-                getUserData().collect { result ->
-                    result
-                        .onSuccess { onLoadCurrentUserSuccess(it) }
-                        .onFailure { onLoadCurrentUserFailure(it) }
-                }
-            }
-        }
     }
 
     private fun onLoadCurrentUserSuccess(user: User) {
