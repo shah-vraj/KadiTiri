@@ -21,6 +21,13 @@ class AuthViewModel @Inject constructor(
     textToSpeechHelper: TextToSpeechHelper
 ) : BaseViewModel(settingsRepository, textToSpeechHelper) {
 
+    sealed class AuthState {
+        object Idle : AuthState()
+        object Loading : AuthState()
+        data class Success(@param:StringRes val message: Int) : AuthState()
+        data class Error(val message: String) : AuthState()
+    }
+
     private val _isOnLoginScreen = MutableStateFlow(false)
     val isOnLoginScreen = _isOnLoginScreen.asStateFlow()
 
@@ -41,13 +48,6 @@ class AuthViewModel @Inject constructor(
 
     private val _authState = MutableStateFlow<AuthState>(AuthState.Idle)
     val authState = _authState.asStateFlow()
-
-    sealed class AuthState {
-        object Idle : AuthState()
-        object Loading : AuthState()
-        data class Success(@param:StringRes val message: Int) : AuthState()
-        data class Error(val message: String) : AuthState()
-    }
 
     fun setIsOnLoginScreen(isOnLoginScreen: Boolean) {
         _isOnLoginScreen.value = isOnLoginScreen
@@ -86,7 +86,7 @@ class AuthViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            _authState.value = AuthState.Loading
+            setAuthState(AuthState.Loading)
             authRepository.login(email, password)
                 .collect { result ->
                     result
@@ -114,7 +114,7 @@ class AuthViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            _authState.value = AuthState.Loading
+            setAuthState(AuthState.Loading)
             authRepository.signup(email, password, username)
                 .collect { result ->
                     result

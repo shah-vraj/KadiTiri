@@ -44,6 +44,7 @@ fun HomeScreen(
     onHowToPlayClick: () -> Unit,
     onLogout: () -> Unit
 ) {
+    val uiState by viewModel.uiState.collectAsState()
     val availableRooms by viewModel.filteredAvailableRooms.collectAsState()
     val joinedRooms by viewModel.joinedRooms.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
@@ -94,7 +95,10 @@ fun HomeScreen(
         bottomBar = { HomeScreenBottomNavigation(bottomNavigationItems, currentHomeScreenType) },
         floatingActionButtonPosition = FabPosition.EndOverlay,
         floatingActionButton = {
-            HomeScreenFloatingActionButton(isFloatingButtonExtended) {
+            HomeScreenFloatingActionButton(
+                isFloatingButtonExtended = isFloatingButtonExtended,
+                isProcessing = uiState.isProcessing
+            ) {
                 if (isFloatingButtonExtended) {
                     viewModel.createRoom()
                     return@HomeScreenFloatingActionButton

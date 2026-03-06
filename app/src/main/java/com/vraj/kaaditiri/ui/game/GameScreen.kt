@@ -356,8 +356,11 @@ private fun WinnerOverlay(
     username: String,
     modifier: Modifier = Modifier
 ) {
+    if (!isVisible)
+        return
+
     AnimatedVisibility(
-        visible = isVisible,
+        visible = true,
         modifier = modifier,
         enter = fadeIn(),
         exit = fadeOut()
@@ -370,7 +373,7 @@ private fun WinnerOverlay(
         ) {
             Card(
                 colors = CardDefaults.cardColors(
-                    containerColor = colorScheme.primaryContainer
+                    containerColor = colorScheme.secondary.copy(alpha = 0.85f)
                 ),
                 modifier = Modifier.padding(32.dp),
                 elevation = CardDefaults.cardElevation(8.dp)
@@ -384,14 +387,14 @@ private fun WinnerOverlay(
                         text = stringResource(R.string.txt_winner),
                         style = typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
-                        color = colorScheme.onPrimaryContainer
+                        color = colorScheme.onPrimary
                     )
 
                     Text(
                         text = stringResource(R.string.txt_player_won_this_round, username),
                         style = typography.titleLarge,
                         textAlign = TextAlign.Center,
-                        color = colorScheme.onPrimaryContainer
+                        color = colorScheme.onPrimary
                     )
                 }
             }

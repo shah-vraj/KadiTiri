@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.reflect.KClass
@@ -153,24 +154,21 @@ class MainViewModel @Inject constructor(
     fun createRoom() {
         var roomCode = ""
         viewModelScope.launch {
-            runCatching { roomCode = gameRepository.createRoom(user.value) }
+            runCatchingWithProcessing { roomCode = gameRepository.createRoom(user.value) }
                 .onSuccess { connectToRoom(roomCode) }
-                .onFailure { onFailure(it) }
         }
     }
 
     fun joinRoom(roomCode: String) {
         viewModelScope.launch {
-            runCatching { gameRepository.joinRoom(roomCode, user.value) }
+            runCatchingWithProcessing { gameRepository.joinRoom(roomCode, user.value) }
                 .onSuccess { connectToRoom(roomCode) }
-                .onFailure { onFailure(it) }
         }
     }
 
     fun leaveRoom(roomCode: String) {
         viewModelScope.launch {
-            runCatching { gameRepository.leaveRoom(roomCode, user.value.userId) }
-                .onFailure { onFailure(it) }
+            runCatchingWithProcessing { gameRepository.leaveRoom(roomCode, user.value.userId) }
                 .also { exitGame() }
         }
     }
@@ -192,10 +190,12 @@ class MainViewModel @Inject constructor(
             val deck = DeckGenerator.generateDeck(participantsSize)
             val initialBid = DeckGenerator.getInitialBid(participantsSize)
             val playerHands = distributeCards(deck, shuffledParticipants.map { it.userId })
-            with(gameRepository) {
-                updateParticipants(uiState.roomCode, shuffledParticipants)
-                setPlayerHands(uiState.roomCode, playerHands)
-                initializeBidding(uiState.roomCode, shuffledParticipants, initialBid)
+            runCatchingWithProcessing {
+                with(gameRepository) {
+                    updateParticipants(uiState.roomCode, shuffledParticipants)
+                    setPlayerHands(uiState.roomCode, playerHands)
+                    initializeBidding(uiState.roomCode, shuffledParticipants, initialBid)
+                }
             }
         }
     }
@@ -206,11 +206,13 @@ class MainViewModel @Inject constructor(
             val isCurrentUserOnlyBidder = uiState.value.activeBidders.let { activeBidders ->
                 activeBidders.size == 1 && activeBidders.first() == user.value.userId
             }
-            with(gameRepository) {
-                placeBid(roomCode, user.value.userId, amount)
-                if (isCurrentUserOnlyBidder) {
-                    updateTurn(roomCode, user.value.userId)
-                    updateState(roomCode, RoomDto.State.TRUMP_SELECTION.name)
+            runCatchingWithProcessing {
+                with(gameRepository) {
+                    placeBid(roomCode, user.value.userId, amount)
+                    if (isCurrentUserOnlyBidder) {
+                        updateTurn(roomCode, user.value.userId)
+                        updateState(roomCode, RoomDto.State.TRUMP_SELECTION.name)
+                    }
                 }
             }
         }
@@ -225,19 +227,21 @@ class MainViewModel @Inject constructor(
             val didAllPassedWithOneBidding =
                 remainingBidders.size == 1 && uiState.value.bidWinner != null
 
-            with(gameRepository) {
-                when {
-                    didAllPassedWithoutBidding -> {
-                        passBid(currentRoomCode, user.value.userId)
-                        initializeVoting(currentRoomCode)
-                    }
+            runCatchingWithProcessing {
+                with(gameRepository) {
+                    when {
+                        didAllPassedWithoutBidding -> {
+                            passBid(currentRoomCode, user.value.userId)
+                            initializeVoting(currentRoomCode)
+                        }
 
-                    didAllPassedWithOneBidding -> {
-                        updateTurn(currentRoomCode, remainingBidders.first())
-                        updateState(currentRoomCode, RoomDto.State.TRUMP_SELECTION.name)
-                    }
+                        didAllPassedWithOneBidding -> {
+                            updateTurn(currentRoomCode, remainingBidders.first())
+                            updateState(currentRoomCode, RoomDto.State.TRUMP_SELECTION.name)
+                        }
 
-                    else -> passBid(currentRoomCode, user.value.userId)
+                        else -> passBid(currentRoomCode, user.value.userId)
+                    }
                 }
             }
         }
@@ -245,13 +249,17 @@ class MainViewModel @Inject constructor(
 
     fun castVote(vote: String) {
         viewModelScope.launch {
-            gameRepository.castReshuffleVote(uiState.value.roomCode, user.value.userId, vote)
+            runCatchingWithProcessing {
+                gameRepository.castReshuffleVote(uiState.value.roomCode, user.value.userId, vote)
+            }
         }
     }
 
     fun setTrumpSuitAndPlayer(suit: Suit, friends: List<String>) {
         viewModelScope.launch {
-            gameRepository.setTrumpAndFriends(uiState.value.roomCode, suit, friends)
+            runCatchingWithProcessing {
+                gameRepository.setTrumpAndFriends(uiState.value.roomCode, suit, friends)
+            }
         }
     }
 
@@ -379,6 +387,7 @@ class MainViewModel @Inject constructor(
                             removeCurrentRoomListener()
                             onFailure(it)
                         }
+                        .also { endProcessing() }
                 }
         }
     }
@@ -391,13 +400,15 @@ class MainViewModel @Inject constructor(
             return
 
         viewModelScope.launch {
-            with(gameRepository) {
-                if (dto.reshuffleVotes.values.all { it == VOTE_RESHUFFLE }) {
-                    val deck = DeckGenerator.generateDeck(participantsId.size)
-                    val playerHands = distributeCards(deck, participantsId)
-                    setPlayerHands(roomCode, playerHands)
+            runCatchingWithProcessing {
+                with(gameRepository) {
+                    if (dto.reshuffleVotes.values.all { it == VOTE_RESHUFFLE }) {
+                        val deck = DeckGenerator.generateDeck(participantsId.size)
+                        val playerHands = distributeCards(deck, participantsId)
+                        setPlayerHands(roomCode, playerHands)
+                    }
+                    initializeBidding(roomCode, dto.participants, dto.currentBid)
                 }
-                initializeBidding(roomCode, dto.participants, dto.currentBid)
             }
         }
     }
@@ -432,36 +443,38 @@ class MainViewModel @Inject constructor(
             return
 
         viewModelScope.launch {
-            with(gameRepository) {
-                isPlayingCard = true
-                val newHand = removeCardFromPlayerHand(card)
-                val newTable = addCardToCurrentTable(card)
+            runCatchingWithProcessing {
+                with(gameRepository) {
+                    isPlayingCard = true
+                    val newHand = removeCardFromPlayerHand(card)
+                    val newTable = addCardToCurrentTable(card)
 
-                if (newTable.size == state.participants.size) {
-                    delay(3000)
-                    val winner = determineWinner(newTable)
+                    if (newTable.size == state.participants.size) {
+                        delay(3000)
+                        val winner = determineWinner(newTable)
 
-                    delay(3000)
-                    setRoundWinner(state.roomCode, null)
+                        delay(3000)
+                        setRoundWinner(state.roomCode, null)
 
-                    val cardsOnTable = newTable.map { it.toPlayedCard().second }
-                    addWinningCards(state.roomCode, winner, cardsOnTable)
-                    trackFriendCards(state.roomCode, newTable.map { it.toPlayedCard() })
+                        val cardsOnTable = newTable.map { it.toPlayedCard().second }
+                        addWinningCards(state.roomCode, winner, cardsOnTable)
+                        trackFriendCards(state.roomCode, newTable.map { it.toPlayedCard() })
 
-                    setCurrentGameCards(state.roomCode, emptyList())
+                        setCurrentGameCards(state.roomCode, emptyList())
 
-                    if (newHand.isEmpty())
-                        updateState(state.roomCode, RoomDto.State.RESULT.name)
-                    else
-                        updateTurn(state.roomCode, winner)
-                } else {
-                    val participantIds = state.participants.map { it.userId }
-                    val currentIndex = participantIds.indexOf(user.value.userId)
-                    val nextIndex = (currentIndex + 1) % participantIds.size
-                    updateTurn(state.roomCode, participantIds[nextIndex])
+                        if (newHand.isEmpty())
+                            updateState(state.roomCode, RoomDto.State.RESULT.name)
+                        else
+                            updateTurn(state.roomCode, winner)
+                    } else {
+                        val participantIds = state.participants.map { it.userId }
+                        val currentIndex = participantIds.indexOf(user.value.userId)
+                        val nextIndex = (currentIndex + 1) % participantIds.size
+                        updateTurn(state.roomCode, participantIds[nextIndex])
+                    }
+                    isPlayingCard = false
                 }
-                isPlayingCard = false
-            }
+            }.onFailure { isPlayingCard = false }
         }
     }
 
@@ -550,6 +563,27 @@ class MainViewModel @Inject constructor(
         val winner = highestCards.last().first
         gameRepository.setRoundWinner(state.roomCode, winner)
         return winner
+    }
+
+    private suspend inline fun <T> runCatchingWithProcessing(
+        block: suspend () -> T
+    ): Result<T> {
+        startProcessing()
+        return runCatching { block() }
+            .onFailure { onFailure(it) }
+            .also { endProcessing() }
+    }
+
+    private fun startProcessing() {
+        if (uiState.value.isProcessing)
+            return
+        _uiState.update { it.copy(isProcessing = true) }
+    }
+
+    private fun endProcessing() {
+        if (!uiState.value.isProcessing)
+            return
+        _uiState.update { it.copy(isProcessing = false) }
     }
 
     companion object {

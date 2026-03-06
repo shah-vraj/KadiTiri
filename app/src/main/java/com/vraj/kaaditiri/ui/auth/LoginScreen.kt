@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Text
@@ -40,6 +39,10 @@ fun LoginScreen(viewModel: AuthViewModel) {
     val loginPassword by viewModel.loginPassword.collectAsState()
     val authState by viewModel.authState.collectAsState()
     var isShowingForgotPasswordDialog by remember { mutableStateOf(false) }
+
+    val isLoading = remember(authState) {
+        authState is AuthViewModel.AuthState.Loading
+    }
 
     if (isShowingForgotPasswordDialog) {
         getAlertDialogDataFor(
@@ -75,7 +78,8 @@ fun LoginScreen(viewModel: AuthViewModel) {
                 placeholder = stringResource(R.string.txt_email),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 modifier = Modifier
-                    .padding(top = 16.dp)
+                    .padding(top = 16.dp),
+                enabled = !isLoading
             )
 
             BaseTextField(
@@ -83,7 +87,8 @@ fun LoginScreen(viewModel: AuthViewModel) {
                 onValueChanged = viewModel::onLoginPasswordChange,
                 placeholder = stringResource(R.string.txt_password),
                 isPassword = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                enabled = !isLoading
             )
 
             Box(
@@ -100,7 +105,8 @@ fun LoginScreen(viewModel: AuthViewModel) {
                     modifier = Modifier
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
-                            indication = null
+                            indication = null,
+                            enabled = !isLoading
                         ) {
                             if (viewModel.validateEmail(loginEmail))
                                 isShowingForgotPasswordDialog = true
@@ -110,10 +116,10 @@ fun LoginScreen(viewModel: AuthViewModel) {
 
             BaseButton(
                 text = stringResource(R.string.btn_login),
-                modifier = Modifier.padding(top = 24.dp)
+                modifier = Modifier.padding(top = 24.dp),
+                isLoading = isLoading
             ) {
-                if (authState != AuthViewModel.AuthState.Loading)
-                    viewModel.onLoginClicked()
+                viewModel.onLoginClicked()
             }
 
             Text(
@@ -122,16 +128,14 @@ fun LoginScreen(viewModel: AuthViewModel) {
                 color = colorScheme.onPrimary,
                 modifier = Modifier
                     .padding(top = 24.dp)
-                    .clickable(remember { MutableInteractionSource() }, indication = null) {
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        enabled = !isLoading
+                    ) {
                         viewModel.setIsOnLoginScreen(false)
                     }
             )
-
-            if (authState == AuthViewModel.AuthState.Loading)
-                CircularProgressIndicator(
-                    color = colorScheme.onPrimary,
-                    modifier = Modifier.padding(top = 16.dp)
-                )
         }
     }
 }
