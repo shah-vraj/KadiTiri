@@ -80,14 +80,18 @@ fun getAlertDialogDataFor(type: AlertDialogType): AlertDialogData = when (type) 
 @Composable
 fun OnPrimarySolidButton(
     text: String,
-    onButtonClicked: @Composable () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    isLoading: Boolean = false,
+    onButtonClicked: @Composable () -> Unit
 ) {
     BaseButton(
         text = text,
         backgroundColor = colorScheme.onPrimary,
         textColor = colorScheme.primary,
         modifier = modifier,
+        enabled = enabled,
+        isLoading = isLoading,
         onButtonClicked = onButtonClicked
     )
 }
@@ -95,8 +99,10 @@ fun OnPrimarySolidButton(
 @Composable
 fun OnPrimaryStrokeButton(
     text: String,
-    onButtonClicked: @Composable () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    isLoading: Boolean = false,
+    onButtonClicked: @Composable () -> Unit
 ) {
     BaseButton(
         text = text,
@@ -104,6 +110,8 @@ fun OnPrimaryStrokeButton(
         textColor = colorScheme.onPrimary,
         modifier = modifier
             .border(1.dp, colorScheme.onPrimary, RoundedCornerShape(10.dp)),
+        enabled = enabled,
+        isLoading = isLoading,
         onButtonClicked = onButtonClicked
     )
 }

@@ -16,7 +16,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -44,6 +43,7 @@ class ProfileViewModel @Inject constructor(
 
     fun loadCurrentUser() {
         viewModelScope.launch {
+            startLoading()
             with(authRepository) {
                 getCurrentUserEmail()?.let { email ->
                     _uiState.update { it.copy(email = email) }
@@ -76,11 +76,15 @@ class ProfileViewModel @Inject constructor(
 
     fun sendPasswordReset() {
         viewModelScope.launch {
+            startLoading()
             authRepository.getCurrentUserEmail()?.let { email ->
                 authRepository.sendPasswordResetEmail(email)
-                    .collect { result -> result.onFailure { onFailure(it) } }
+                    .collect { result -> 
+                        stopLoading()
+                        result.onFailure { onFailure(it) } 
+                    }
                 showToast(AppToast.StringResource(R.string.txt_password_reset_email_sent))
-            }
+            } ?: stopLoading()
         }
     }
 
@@ -92,13 +96,18 @@ class ProfileViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            val userId = auth.currentUser?.uid ?: return@launch
+            startLoading()
+            val userId = auth.currentUser?.uid ?: run {
+                stopLoading()
+                return@launch
+            }
             val user = User(
                 userId = userId,
                 username = _uiState.value.username,
                 profilePicture = ProfileUiState.availableImages.indexOf(_uiState.value.selectedImage)
             )
-            authRepository.updateUserData(userId, user).launchIn(viewModelScope)
+            authRepository.updateUserData(userId, user).collect { }
+            stopLoading()
             _hasUserDataChanged.value = false
             userData = user
         }
@@ -153,6 +162,18 @@ class ProfileViewModel @Inject constructor(
                 isLoading = false
             )
         }
+    }
+
+    private fun startLoading() {
+        if (uiState.value.isLoading)
+            return
+        _uiState.update { it.copy(isLoading = true) }
+    }
+
+    private fun stopLoading() {
+        if (!uiState.value.isLoading)
+            return
+        _uiState.update { it.copy(isLoading = false) }
     }
 
     private fun onLoadCurrentUserFailure(throwable: Throwable) {

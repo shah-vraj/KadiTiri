@@ -83,12 +83,14 @@ fun VotingContent(
                 BaseButton(
                     text = stringResource(R.string.txt_reshuffle),
                     backgroundColor = MaterialTheme.colorScheme.primary,
+                    isLoading = uiState.isProcessing,
                     modifier = Modifier.weight(0.5f)
                 ) { onVote(MainViewModel.VOTE_RESHUFFLE) }
 
                 BaseButton(
                     text = stringResource(R.string.txt_bid_with_current_cards),
                     backgroundColor = MaterialTheme.colorScheme.primary,
+                    isLoading = uiState.isProcessing,
                     modifier = Modifier.weight(0.5f)
                 ) { onVote(MainViewModel.VOTE_BID) }
             }

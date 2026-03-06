@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +31,10 @@ fun SignupScreen(viewModel: AuthViewModel) {
     val signUpPassword by viewModel.signUpPassword.collectAsState()
     val authState by viewModel.authState.collectAsState()
 
+    val isLoading = remember(authState) {
+        authState is AuthViewModel.AuthState.Loading
+    }
+
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -54,14 +57,16 @@ fun SignupScreen(viewModel: AuthViewModel) {
                 placeholder = stringResource(R.string.txt_username),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                 modifier = Modifier
-                    .padding(top = 16.dp)
+                    .padding(top = 16.dp),
+                enabled = !isLoading
             )
 
             BaseTextField(
                 text = signUpEmail,
                 onValueChanged = { viewModel.onSignUpEmailChange(it) },
                 placeholder = stringResource(R.string.txt_email),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                enabled = !isLoading
             )
 
             BaseTextField(
@@ -69,15 +74,16 @@ fun SignupScreen(viewModel: AuthViewModel) {
                 onValueChanged = { viewModel.onSignUpPasswordChange(it) },
                 placeholder = stringResource(R.string.txt_password),
                 isPassword = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                enabled = !isLoading
             )
 
             BaseButton(
                 text = stringResource(R.string.btn_sign_up),
-                modifier = Modifier.padding(top = 24.dp)
+                modifier = Modifier.padding(top = 24.dp),
+                isLoading = isLoading
             ) {
-                if (authState != AuthViewModel.AuthState.Loading)
-                    viewModel.onSignupClicked()
+                viewModel.onSignupClicked()
             }
 
             Text(
@@ -86,16 +92,14 @@ fun SignupScreen(viewModel: AuthViewModel) {
                 color = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier
                     .padding(top = 24.dp)
-                    .clickable(remember { MutableInteractionSource() }, indication = null) {
+                    .clickable(
+                        remember { MutableInteractionSource() },
+                        indication = null,
+                        enabled = !isLoading
+                    ) {
                         viewModel.setIsOnLoginScreen(true)
                     }
             )
-
-            if (authState == AuthViewModel.AuthState.Loading)
-                CircularProgressIndicator(
-                    color = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.padding(top = 16.dp)
-                )
         }
     }
 }

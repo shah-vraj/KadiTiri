@@ -88,6 +88,7 @@ fun BiddingContent(
             maxBid = maxBid,
             bidError = bidError,
             onBidErrorChange = { bidError = it },
+            isLoading = uiState.isProcessing,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 8.dp)
@@ -100,6 +101,7 @@ fun BiddingContent(
                 currentBid = currentBid,
                 customBid = customBid,
                 maxBid = maxBid,
+                isLoading = uiState.isProcessing,
                 onCustomBidChange = { customBid = it },
                 onBidErrorChange = { bidError = it },
                 onBid = onBid,
@@ -153,6 +155,7 @@ private fun BidInputBlock(
     maxBid: Int,
     bidError: String?,
     onBidErrorChange: (String?) -> Unit,
+    isLoading: Boolean,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -177,6 +180,7 @@ private fun BidInputBlock(
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             placeholder = stringResource(R.string.txt_your_bid_max, maxBid),
+            enabled = !isLoading,
             modifier = Modifier
                 .fillMaxWidth(0.8f)
                 .border(
@@ -206,6 +210,7 @@ private fun BidButtonsBlock(
     currentBid: Int,
     customBid: String,
     maxBid: Int,
+    isLoading: Boolean,
     onCustomBidChange: (String) -> Unit,
     onBidErrorChange: (String?) -> Unit,
     onBid: (Int) -> Unit,
@@ -221,6 +226,7 @@ private fun BidButtonsBlock(
                 text = stringResource(R.string.txt_pass),
                 textColor = colorScheme.primary,
                 backgroundColor = Color.Transparent,
+                isLoading = isLoading,
                 modifier = Modifier.weight(0.5f)
                     .border(1.dp, colorScheme.primary, RoundedCornerShape(10.dp)),
                 onButtonClicked = { onPass() }
@@ -230,6 +236,7 @@ private fun BidButtonsBlock(
         BaseButton(
             text = stringResource(R.string.txt_place_bid),
             backgroundColor = colorScheme.primary,
+            isLoading = isLoading,
             modifier = Modifier.weight(0.5f)
         ) {
             customBid.toIntOrNull()?.let {

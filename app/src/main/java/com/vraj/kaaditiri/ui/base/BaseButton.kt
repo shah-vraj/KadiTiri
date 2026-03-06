@@ -4,9 +4,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +34,8 @@ fun BaseButton(
     textColor: Color = MaterialTheme.colorScheme.onSecondary,
     textStyle: TextStyle = MaterialTheme.typography.labelMedium,
     text: String,
+    enabled: Boolean = true,
+    isLoading: Boolean = false,
     onButtonClicked: @Composable () -> Unit
 ) {
     val triggerButtonClick = remember { mutableStateOf(false) }
@@ -40,18 +47,29 @@ fun BaseButton(
             .height(52.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(cornerRadius))
-            .background(backgroundColor)
+            .background(if (enabled && !isLoading) backgroundColor else backgroundColor.copy(alpha = 0.5f))
             .clickable(
                 interactionSource = interactionSource,
-                indication = null
+                indication = null,
+                enabled = enabled && !isLoading
             ) { triggerButtonClick.value = true }
     ) {
-        Text(
-            text = text,
-            style = textStyle,
-            lineHeight = 20.sp,
-            color = textColor
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(24.dp),
+                    color = textColor,
+                    strokeWidth = 2.dp
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+            }
+            Text(
+                text = text,
+                style = textStyle,
+                lineHeight = 20.sp,
+                color = textColor
+            )
+        }
     }
 
     if (triggerButtonClick.value) {

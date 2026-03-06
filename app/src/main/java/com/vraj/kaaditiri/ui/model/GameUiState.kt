@@ -28,7 +28,8 @@ data class GameUiState(
     val baseFriends: Int = 0,
     val bonusFriendThreshold: Int = 0,
     val canHaveEvenTeamSize: Boolean = true,
-    val friendsCount: Int = 0
+    val friendsCount: Int = 0,
+    val isProcessing: Boolean = false
 ) {
     val bidderTeamMembers by lazy {
         buildList {
