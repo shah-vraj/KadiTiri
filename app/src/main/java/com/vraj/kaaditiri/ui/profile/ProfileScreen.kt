@@ -170,7 +170,8 @@ fun ProfileScreen(
                         .padding(top = 10.dp)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
-                            indication = null
+                            indication = null,
+                            enabled = !uiState.isLoading
                         ) {
                             if (uiState.isLoading.not())
                                 isShowingForgotPasswordDialog = true
@@ -180,7 +181,11 @@ fun ProfileScreen(
 
             if (hasUserDataChanged) {
                 item {
-                    BaseButton(text = stringResource(R.string.txt_save)) {
+                    BaseButton(
+                        text = stringResource(R.string.txt_save),
+                        enabled = !uiState.isLoading,
+                        isLoading = uiState.isLoading
+                    ) {
                         profileViewModel.saveProfile()
                     }
                 }
@@ -201,6 +206,7 @@ fun ProfileScreen(
 
                     Switch(
                         checked = hasVoiceCommsEnabled,
+                        enabled = !uiState.isLoading,
                         colors = SwitchDefaults.colors(
                             uncheckedThumbColor = colorScheme.primary,
                             checkedThumbColor = colorScheme.primary,
@@ -220,6 +226,7 @@ fun ProfileScreen(
                     AnimatedVisibility(visible = hasVoiceCommsEnabled) {
                         LanguageSelector(
                             selectedLanguage = voiceLanguage,
+                            enabled = !uiState.isLoading,
                             onLanguageSelected = profileViewModel::setVoiceLanguage
                         )
                     }
@@ -228,6 +235,7 @@ fun ProfileScreen(
                         VoiceSelector(
                             voices = availableVoices,
                             selectedVoiceName = voiceName,
+                            enabled = !uiState.isLoading,
                             onVoiceSelected = { voice, playTestMessage ->
                                 if (!playTestMessage) {
                                     profileViewModel.setVoice(voice)
@@ -247,6 +255,7 @@ fun ProfileScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     OnPrimarySolidButton(
                         text = stringResource(R.string.txt_how_to_play),
+                        enabled = !uiState.isLoading,
                         onButtonClicked = {
                             if (uiState.isLoading.not())
                                 onHowToPlayClick()
@@ -255,6 +264,7 @@ fun ProfileScreen(
 
                     OnPrimaryStrokeButton(
                         text = stringResource(R.string.txt_logout),
+                        enabled = !uiState.isLoading,
                         onButtonClicked = {
                             if (uiState.isLoading.not()) {
                                 getAlertDialogDataFor(
@@ -272,7 +282,7 @@ fun ProfileScreen(
         }
     }
 
-    if (uiState.isLoading)
+    if (uiState.isLoading && !hasUserDataChanged)
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier.fillMaxSize(),
@@ -340,6 +350,7 @@ fun ImagePickerDialog(
 private fun LanguageSelector(
     modifier: Modifier = Modifier,
     selectedLanguage: String,
+    enabled: Boolean = true,
     onLanguageSelected: (String) -> Unit
 ) {
     val languages = listOf(
@@ -382,7 +393,7 @@ private fun LanguageSelector(
                                 colorScheme.onPrimary.copy(0.2f)
                             else Color.Transparent
                         )
-                        .clickable { onLanguageSelected(code) }
+                        .clickable(enabled = enabled) { onLanguageSelected(code) }
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     style = typography.labelMedium,
                     color = colorScheme.onPrimary
@@ -397,6 +408,7 @@ private fun VoiceSelector(
     modifier: Modifier = Modifier,
     voices: List<Voice>,
     selectedVoiceName: String,
+    enabled: Boolean = true,
     onVoiceSelected: @Composable (Voice, Boolean) -> Unit
 ) {
     val triggerVoiceSelection = remember { mutableIntStateOf(-1) }
@@ -444,7 +456,7 @@ private fun VoiceSelector(
                                 colorScheme.onPrimary.copy(0.2f)
                             else Color.Transparent
                         )
-                        .clickable { triggerVoiceSelection.intValue = index }
+                        .clickable(enabled = enabled) { triggerVoiceSelection.intValue = index }
                         .padding(horizontal = 16.dp, vertical = 10.dp)
                 ) {
                     Text(

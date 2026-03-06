@@ -85,6 +85,7 @@ fun WaitingScreen(viewModel: MainViewModel, onPopBackStack: () -> Unit) {
                 StartLeaveRoomBlock(
                     isUserHost = isUserHost,
                     canStartGame = uiState.participants.size >= 4,
+                    isLoading = uiState.isProcessing,
                     onStartGame = viewModel::startGame,
                     onLeaveRoom = {
                         viewModel.leaveRoom(uiState.roomCode)
@@ -170,6 +171,7 @@ private fun ParticipantsListBlock(
 fun StartLeaveRoomBlock(
     isUserHost: Boolean,
     canStartGame: Boolean,
+    isLoading: Boolean,
     onStartGame: () -> Unit,
     onLeaveRoom: () -> Unit,
     modifier: Modifier = Modifier
@@ -181,7 +183,10 @@ fun StartLeaveRoomBlock(
     ) {
         if (isUserHost) {
             if (canStartGame) {
-                BaseButton(text = stringResource(R.string.txt_start_game)) { onStartGame() }
+                BaseButton(
+                    text = stringResource(R.string.txt_start_game),
+                    isLoading = isLoading
+                ) { onStartGame() }
             } else {
                 Text(
                     text = stringResource(R.string.txt_need_at_least_4_players_to_start),
@@ -200,6 +205,7 @@ fun StartLeaveRoomBlock(
         BaseButton(
             text = stringResource(R.string.txt_leave_room),
             backgroundColor = MaterialTheme.colorScheme.primary,
+            isLoading = isLoading,
             modifier = Modifier
                 .border(1.dp, MaterialTheme.colorScheme.onPrimary, RoundedCornerShape(10.dp))
         ) { onLeaveRoom() }
