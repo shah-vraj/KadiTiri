@@ -20,7 +20,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = 1
-        versionName = "1.6"
+        versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -31,7 +31,7 @@ android {
     applicationVariants.all {
         outputs.all {
             (this as com.android.build.gradle.internal.api.ApkVariantOutputImpl).apply {
-                outputFileName = "KadiTiri-alpha-${versionName}.apk"
+                outputFileName = "KadiTiri-prod-${versionName}-vc${versionCode}.apk"
             }
         }
     }
@@ -108,6 +108,10 @@ dependencies {
     implementation(libs.firebase.auth)
     implementation(libs.firebase.crashlytics)
     implementation(libs.firebase.analytics)
+
+    // Play App Update
+    implementation(libs.play.app.update)
+    implementation(libs.play.app.update.ktx)
 
     // Testing
     testImplementation(libs.junit)
