@@ -18,6 +18,7 @@ coroutinesTest = "1.10.2"
 mockito = "5.21.0"
 mockitoKotlin = "6.2.3"
 turbine = "1.2.1"
+playAppUpdate = "2.1.0"
 
 [libraries]
 # Core
@@ -62,6 +63,10 @@ firebase-database = { module = "com.google.firebase:firebase-database" }
 firebase-auth = { module = "com.google.firebase:firebase-auth" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
+
+# Play App Update
+play-app-update = { module = "com.google.android.play:app-update", version.ref = "playAppUpdate" }
+play-app-update-ktx = { module = "com.google.android.play:app-update-ktx", version.ref = "playAppUpdate" }
 
 # Testing
 junit = { module = "junit:junit", version.ref = "junit" }
