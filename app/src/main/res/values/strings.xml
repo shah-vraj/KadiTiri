@@ -124,7 +124,7 @@
     <string name="txt_all_players_passed" translatable="false">All players passed without bidding.\nWhat would you like to do?</string>
     <string name="txt_votes_cast" translatable="false">Votes: %1$d / %2$d</string>
     <string name="txt_reshuffle" translatable="false">Reshuffle</string>
-    <string name="txt_bid_with_current_cards" translatable="false">Bid with\nCurrent Cards</string>
+    <string name="txt_bid_with_current_cards" translatable="false">Re-Bid</string>
     <string name="txt_waiting_for_other_votes" translatable="false">Your vote has been cast.\nWaiting for other players…</string>
     <string name="txt_voted_to_bid" translatable="false">%1$s voted to bid with current cards</string>
     <string name="txt_players_remaining" translatable="false">%1$d of %2$d players remaining</string>
