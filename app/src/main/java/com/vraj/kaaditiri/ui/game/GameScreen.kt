@@ -139,14 +139,12 @@ fun GameScreen(viewModel: MainViewModel) {
                         .fillMaxWidth()
                 )
 
-                if (uiState.state != RoomDto.State.WAITING.name && uiState.state != RoomDto.State.NOT_READY.name) {
-                    GameScreenBottomBar(
-                        cards = sortedHand,
-                        score = myScore,
-                        viewModel = viewModel,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
+                GameScreenBottomBar(
+                    cards = sortedHand,
+                    score = myScore,
+                    viewModel = viewModel,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
 
             WinnerOverlay(
