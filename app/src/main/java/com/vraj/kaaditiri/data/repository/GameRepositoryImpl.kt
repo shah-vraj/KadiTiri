@@ -53,7 +53,7 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
             if (room.participants.any { it.userId == user.userId })
                 return@runTransactionAwait Transaction.success(currentData)
 
-            if (room.state != RoomDto.State.WAITING.name && room.state != RoomDto.State.NOT_READY.name)
+            if (room.state != RoomDto.State.WAITING.name)
                 return@runTransactionAwait Transaction.abort()
 
             val updatedParticipants = room.participants + user

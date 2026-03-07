@@ -152,10 +152,9 @@ class MainViewModel @Inject constructor(
     }
 
     fun createRoom() {
-        var roomCode = ""
         viewModelScope.launch {
-            runCatchingWithProcessing { roomCode = gameRepository.createRoom(user.value) }
-                .onSuccess { connectToRoom(roomCode) }
+            runCatchingWithProcessing { gameRepository.createRoom(user.value) }
+                .onSuccess { connectToRoom(it) }
         }
     }
 
@@ -248,9 +247,12 @@ class MainViewModel @Inject constructor(
     }
 
     fun castVote(vote: String) {
+        val state = uiState.value
         viewModelScope.launch {
             runCatchingWithProcessing {
-                gameRepository.castReshuffleVote(uiState.value.roomCode, user.value.userId, vote)
+                gameRepository.castReshuffleVote(state.roomCode, user.value.userId, vote)
+                if (uiState.value.reshuffleVotes.size == state.participants.size)
+                    resolveVoting()
             }
         }
     }
@@ -392,22 +394,31 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    private fun resolveVotingIfComplete(roomCode: String, dto: RoomDto) {
-        val participantsId = dto.participants.map { it.userId }
-        if (dto.reshuffleVotes.size < participantsId.size)
-            return
-        if (dto.host != user.value.userId)
-            return
-
+    private fun resolveVoting() {
+        val state = uiState.value
+        val participantsId = state.participants.map { it.userId }
+        val bidVotes = state.reshuffleVotes.filter { it.value == VOTE_BID }
         viewModelScope.launch {
             runCatchingWithProcessing {
                 with(gameRepository) {
-                    if (dto.reshuffleVotes.values.all { it == VOTE_RESHUFFLE }) {
-                        val deck = DeckGenerator.generateDeck(participantsId.size)
-                        val playerHands = distributeCards(deck, participantsId)
-                        setPlayerHands(roomCode, playerHands)
+                    when {
+                        bidVotes.isEmpty() -> {
+                            val deck = DeckGenerator.generateDeck(participantsId.size)
+                            val playerHands = distributeCards(deck, participantsId)
+                            setPlayerHands(state.roomCode, playerHands)
+                            initializeBidding(state.roomCode, state.participants, state.currentBid)
+                        }
+
+                        bidVotes.size == 1 -> {
+                            val winnerId = bidVotes.keys.first()
+                            placeBid(state.roomCode, winnerId, state.currentBid)
+                            updateTurn(state.roomCode, winnerId)
+                            updateState(state.roomCode, RoomDto.State.TRUMP_SELECTION.name)
+                        }
+
+                        else ->
+                            initializeBidding(state.roomCode, state.participants, state.currentBid)
                     }
-                    initializeBidding(roomCode, dto.participants, dto.currentBid)
                 }
             }
         }
@@ -510,15 +521,8 @@ class MainViewModel @Inject constructor(
         .sortedByDescending { it.value.createdAt }
         .associate { it.toPair() }
 
-    private suspend fun onObserveRoomSuccess(roomCode: String, roomDto: RoomDto) {
+    private fun onObserveRoomSuccess(roomCode: String, roomDto: RoomDto) {
         _uiState.value = roomDto.toUiState(roomCode)
-        when (roomDto.state) {
-            RoomDto.State.NOT_READY.name ->
-                gameRepository.updateState(roomCode, RoomDto.State.WAITING.name)
-
-            RoomDto.State.VOTING.name ->
-                resolveVotingIfComplete(roomCode, roomDto)
-        }
     }
 
     private suspend fun removeCardFromPlayerHand(card: Card): List<Card> {
