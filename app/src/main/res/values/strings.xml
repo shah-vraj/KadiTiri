@@ -143,6 +143,7 @@
     <string name="txt_select_character_voice" translatable="false">Select Character / Voice</string>
     <string name="txt_test_voice_message">Hello!</string>
     <string name="txt_voice_type" translatable="false">Voice %1$d</string>
+    <string name="txt_update_required_to_continue_playing">Update required to continue playing</string>
 
     <!-- In-Game Communications -->
     <string-array name="game_comms">
