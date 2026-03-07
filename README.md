@@ -39,48 +39,48 @@ KadiTiri is a point-based bidding game played with 4 or more players. It is uniq
 ## 📸 Screenshots
 
 <div align="center">
-  <img src="https://github.com/shah-vraj/KadiTiri/raw/master/assets/1Onboarding1.png" width=248 height=550 title="Onboarding 1" alt="Onboarding 1">
-  <img src="https://github.com/shah-vraj/KadiTiri/raw/master/assets/2Onboarding2.png" width=248 height=550 title="Onboarding 2" alt="Onboarding 2">
-  <img src="https://github.com/shah-vraj/KadiTiri/raw/master/assets/3Onboarding3.png" width=248 height=550 title="Onboarding 3" alt="Onboarding 3">
+  <img src="https://github.com/shah-vraj/KadiTiri/raw/main/assets/1Onboarding1.png" width=248 height=550 title="Onboarding 1" alt="Onboarding 1">
+  <img src="https://github.com/shah-vraj/KadiTiri/raw/main/assets/2Onboarding2.png" width=248 height=550 title="Onboarding 2" alt="Onboarding 2">
+  <img src="https://github.com/shah-vraj/KadiTiri/raw/main/assets/3Onboarding3.png" width=248 height=550 title="Onboarding 3" alt="Onboarding 3">
 </div>
 <br>
 
 <div align="center">
-  <img src="https://github.com/shah-vraj/KadiTiri/raw/master/assets/4Onboarding4.png" width=248 height=550 title="Onboarding 4" alt="Onboarding 4">
-  <img src="https://github.com/shah-vraj/KadiTiri/raw/master/assets/5Onboarding5.png" width=248 height=550 title="Onboarding 5" alt="Onboarding 5">
-  <img src="https://github.com/shah-vraj/KadiTiri/raw/master/assets/6Onboarding6.png" width=248 height=550 title="Onboarding 6" alt="Onboarding 6">
+  <img src="https://github.com/shah-vraj/KadiTiri/raw/main/assets/4Onboarding4.png" width=248 height=550 title="Onboarding 4" alt="Onboarding 4">
+  <img src="https://github.com/shah-vraj/KadiTiri/raw/main/assets/5Onboarding5.png" width=248 height=550 title="Onboarding 5" alt="Onboarding 5">
+  <img src="https://github.com/shah-vraj/KadiTiri/raw/main/assets/6Onboarding6.png" width=248 height=550 title="Onboarding 6" alt="Onboarding 6">
 </div>
 <br>
 
 <div align="center">
-  <img src="https://github.com/shah-vraj/KadiTiri/raw/master/assets/7LoginScreen.png" width=248 height=550 title="Login Screen" alt="Login Screen">
-  <img src="https://github.com/shah-vraj/KadiTiri/raw/master/assets/8HomeScreen.png" width=248 height=550 title="Home Screen" alt="Home Screen">
-  <img src="https://github.com/shah-vraj/KadiTiri/raw/master/assets/9HistoryScreen.png" width=248 height=550 title="History Screen" alt="History Screen">
+  <img src="https://github.com/shah-vraj/KadiTiri/raw/main/assets/7LoginScreen.png" width=248 height=550 title="Login Screen" alt="Login Screen">
+  <img src="https://github.com/shah-vraj/KadiTiri/raw/main/assets/8HomeScreen.png" width=248 height=550 title="Home Screen" alt="Home Screen">
+  <img src="https://github.com/shah-vraj/KadiTiri/raw/main/assets/9HistoryScreen.png" width=248 height=550 title="History Screen" alt="History Screen">
 </div>
 <br>
 
 <div align="center">
-  <img src="https://github.com/shah-vraj/KadiTiri/raw/master/assets/10ProfileScreen.png" width=248 height=550 title="Profile Screen" alt="Profile Screen">
-  <img src="https://github.com/shah-vraj/KadiTiri/raw/master/assets/11CreateRoom.png" width=248 height=550 title="Create Room" alt="Create Room">
-  <img src="https://github.com/shah-vraj/KadiTiri/raw/master/assets/12WaitingLobby.png" width=248 height=550 title="Waiting Lobby" alt="Waiting Lobby">
+  <img src="https://github.com/shah-vraj/KadiTiri/raw/main/assets/10ProfileScreen.png" width=248 height=550 title="Profile Screen" alt="Profile Screen">
+  <img src="https://github.com/shah-vraj/KadiTiri/raw/main/assets/11CreateRoom.png" width=248 height=550 title="Create Room" alt="Create Room">
+  <img src="https://github.com/shah-vraj/KadiTiri/raw/main/assets/12WaitingLobby.png" width=248 height=550 title="Waiting Lobby" alt="Waiting Lobby">
 </div>
 <br>
 
 <div align="center">
-  <img src="https://github.com/shah-vraj/KadiTiri/raw/master/assets/13BiddingScreen.png" width=248 height=550 title="Bidding Screen" alt="Bidding Screen">
-  <img src="https://github.com/shah-vraj/KadiTiri/raw/master/assets/14BidPlaced.png" width=248 height=550 title="Bid Placed" alt="Bid Placed">
-  <img src="https://github.com/shah-vraj/KadiTiri/raw/master/assets/15BidPassed.png" width=248 height=550 title="Bid Passed" alt="Bid Passed">
+  <img src="https://github.com/shah-vraj/KadiTiri/raw/main/assets/13BiddingScreen.png" width=248 height=550 title="Bidding Screen" alt="Bidding Screen">
+  <img src="https://github.com/shah-vraj/KadiTiri/raw/main/assets/14BidPlaced.png" width=248 height=550 title="Bid Placed" alt="Bid Placed">
+  <img src="https://github.com/shah-vraj/KadiTiri/raw/main/assets/15BidPassed.png" width=248 height=550 title="Bid Passed" alt="Bid Passed">
 </div>
 <br>
 
 <div align="center">
-  <img src="https://github.com/shah-vraj/KadiTiri/raw/master/assets/16TrumpSelection.png" width=248 height=550 title="Trump Selection" alt="Trump Selection">
-  <img src="https://github.com/shah-vraj/KadiTiri/raw/master/assets/17TableContentMyTurn.png" width=248 height=550 title="Table Content My Turn" alt="Table Content My Turn">
-  <img src="https://github.com/shah-vraj/KadiTiri/raw/master/assets/18TableContentOtherTurn.png" width=248 height=550 title="Table Content Other Turn" alt="Table Content Other Turn">
+  <img src="https://github.com/shah-vraj/KadiTiri/raw/main/assets/16TrumpSelection.png" width=248 height=550 title="Trump Selection" alt="Trump Selection">
+  <img src="https://github.com/shah-vraj/KadiTiri/raw/main/assets/17TableContentMyTurn.png" width=248 height=550 title="Table Content My Turn" alt="Table Content My Turn">
+  <img src="https://github.com/shah-vraj/KadiTiri/raw/main/assets/18TableContentOtherTurn.png" width=248 height=550 title="Table Content Other Turn" alt="Table Content Other Turn">
 </div>
 
 <div align="center">
-  <img src="https://github.com/shah-vraj/KadiTiri/raw/master/assets/19tableContentWinnerOverlay.png" width=248 height=550 title="Winner Overlay" alt="Winner Overlay">
-  <img src="https://github.com/shah-vraj/KadiTiri/raw/master/assets/20VoiceComms.png" width=248 height=550 title="Voice Communications" alt="Voice Communications">
-  <img src="https://github.com/shah-vraj/KadiTiri/raw/master/assets/21ResultsScreen.png" width=248 height=550 title="Results Screen" alt="Results Screen">
+  <img src="https://github.com/shah-vraj/KadiTiri/raw/main/assets/19tableContentWinnerOverlay.png" width=248 height=550 title="Winner Overlay" alt="Winner Overlay">
+  <img src="https://github.com/shah-vraj/KadiTiri/raw/main/assets/20VoiceComms.png" width=248 height=550 title="Voice Communications" alt="Voice Communications">
+  <img src="https://github.com/shah-vraj/KadiTiri/raw/main/assets/21ResultsScreen.png" width=248 height=550 title="Results Screen" alt="Results Screen">
 </div>
