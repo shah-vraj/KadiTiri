@@ -39,6 +39,7 @@ import com.vraj.kaaditiri.data.models.RoomDto
 import com.vraj.kaaditiri.ui.auth.AuthScreen
 import com.vraj.kaaditiri.ui.game.GameScreen
 import com.vraj.kaaditiri.ui.home.HomeScreen
+import com.vraj.kaaditiri.ui.nointernet.InternetNotAvailable
 import com.vraj.kaaditiri.ui.onboarding.OnboardingBidWinnerScreen
 import com.vraj.kaaditiri.ui.onboarding.OnboardingBiddingScreen
 import com.vraj.kaaditiri.ui.onboarding.OnboardingPlayRoundScreen
@@ -50,6 +51,7 @@ import com.vraj.kaaditiri.ui.waiting.WaitingScreen
 import com.vraj.kaaditiri.util.AuthScreenRoute
 import com.vraj.kaaditiri.util.GameScreenRoute
 import com.vraj.kaaditiri.util.HomeScreenRoute
+import com.vraj.kaaditiri.util.InternetNotAvailableRoute
 import com.vraj.kaaditiri.util.OnboardingBidWinnerScreenRoute
 import com.vraj.kaaditiri.util.OnboardingBiddingScreenRoute
 import com.vraj.kaaditiri.util.OnboardingPlayRoundScreenRoute
@@ -197,6 +199,12 @@ class MainActivity : ComponentActivity() {
             },
             modifier = modifier
         ) {
+            composable<InternetNotAvailableRoute> {
+                InternetNotAvailable {
+                    finish()
+                }
+            }
+
             composable<SplashScreenRoute> { }
 
             composable<OnboardingScreenRoute> {
