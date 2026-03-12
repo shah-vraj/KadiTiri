@@ -7,6 +7,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
+import com.vraj.kaaditiri.util.NetworkHelper
 import com.vraj.kaaditiri.util.TextToSpeechHelper
 import dagger.Module
 import dagger.Provides
@@ -44,4 +45,9 @@ object AppModule {
     @Singleton
     fun provideTextToSpeechHelper(@ApplicationContext appContext: Context): TextToSpeechHelper =
         TextToSpeechHelper(appContext)
+
+    @Provides
+    @Singleton
+    fun provideNetworkHelper(@ApplicationContext appContext: Context): NetworkHelper =
+        NetworkHelper(appContext)
 }

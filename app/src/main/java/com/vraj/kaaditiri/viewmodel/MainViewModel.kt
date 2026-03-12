@@ -23,6 +23,8 @@ import com.vraj.kaaditiri.util.AppToast
 import com.vraj.kaaditiri.util.AuthScreenRoute
 import com.vraj.kaaditiri.util.CardSerializer
 import com.vraj.kaaditiri.util.HomeScreenRoute
+import com.vraj.kaaditiri.util.InternetNotAvailableRoute
+import com.vraj.kaaditiri.util.NetworkHelper
 import com.vraj.kaaditiri.util.OnboardingScreenRoute
 import com.vraj.kaaditiri.util.SplashScreenRoute
 import com.vraj.kaaditiri.util.TextToSpeechHelper
@@ -48,7 +50,8 @@ class MainViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val settingsRepository: SettingsRepository,
     @param:MainDispatcher val mainDispatcher: CoroutineDispatcher,
-    private val textToSpeechHelper: TextToSpeechHelper
+    private val textToSpeechHelper: TextToSpeechHelper,
+    private val networkHelper: NetworkHelper
 ) : BaseViewModel(settingsRepository, textToSpeechHelper) {
 
     private val _startDestination = MutableStateFlow<KClass<*>>(SplashScreenRoute::class)
@@ -110,7 +113,9 @@ class MainViewModel @Inject constructor(
         val user = firebaseAuth.currentUser
         viewModelScope.launch {
             val hasCompletedOnboarding = settingsRepository.hasCompletedOnboarding.first()
-            _startDestination.value = if (!hasCompletedOnboarding) {
+            _startDestination.value = if (!networkHelper.isNetworkAvailable()) {
+                InternetNotAvailableRoute::class
+            } else if (!hasCompletedOnboarding) {
                 OnboardingScreenRoute::class
             } else {
                 user?.let { currentUser ->
