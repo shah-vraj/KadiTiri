@@ -3,6 +3,9 @@ package com.vraj.kaaditiri.util
 import kotlinx.serialization.Serializable
 
 @Serializable
+object InternetNotAvailableRoute
+
+@Serializable
 object SplashScreenRoute
 
 @Serializable
