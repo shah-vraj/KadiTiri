@@ -9,6 +9,8 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MaterialTheme.colorScheme
+import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -36,13 +38,13 @@ fun BaseTextField(
             .height(52.dp)
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.small)
-            .background(MaterialTheme.colorScheme.background)
+            .background(colorScheme.background)
             .padding(start = 19.dp, end = 21.dp)
     ) {
         BasicTextField(
             value = text,
             onValueChange = { onValueChanged(it) },
-            textStyle = MaterialTheme.typography.bodyMedium,
+            textStyle = typography.bodyMedium,
             visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
             singleLine = true,
             enabled = enabled,
@@ -53,7 +55,8 @@ fun BaseTextField(
                     if (text.isEmpty()) {
                         Text(
                             text = placeholder,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = typography.bodyMedium,
+                            color = colorScheme.primary,
                             modifier = Modifier
                                 .align(Alignment.CenterStart)
                                 .alpha(0.5f)
@@ -62,7 +65,7 @@ fun BaseTextField(
                 }
                 innerTextField()
             },
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.secondary),
+            cursorBrush = SolidColor(colorScheme.secondary),
             modifier = Modifier
                 .fillMaxWidth()
                 .align(Alignment.Center)

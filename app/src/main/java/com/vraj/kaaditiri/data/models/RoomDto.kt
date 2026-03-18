@@ -4,7 +4,7 @@ import com.vraj.kaaditiri.data.DeckGenerator.NO_OF_PLAYERS_PER_DECK
 import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_POINTS_IN_ONE_DECK
 import com.vraj.kaaditiri.ui.model.GameUiState
 import com.vraj.kaaditiri.util.CardSerializer
-import java.time.LocalDateTime
+import java.time.Instant
 import kotlin.math.ceil
 
 data class RoomDto(
@@ -25,7 +25,7 @@ data class RoomDto(
     val roundWinner: String? = null,
     val reshuffleVotes: Map<String, String> = emptyMap(),
     val currentCommunication: Communication? = null,
-    val createdAt: String = LocalDateTime.now().toString()
+    val createdAt: String = Instant.now().toString()
 ) {
     val roomStateForJoinedRoom: String
         get() = when (state) {

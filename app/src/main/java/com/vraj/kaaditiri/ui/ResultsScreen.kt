@@ -72,87 +72,77 @@ fun ResultsScreen(viewModel: MainViewModel, onPopBackStack: () -> Unit) {
         isOnBidderTeam == bidderTeamWon
     }
 
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Scaffold(
-            containerColor = Color.Transparent,
+    Scaffold(
+        containerColor = Color.Transparent,
+        modifier = Modifier.fillMaxSize()
+    ) { innerPadding ->
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-        ) { innerPadding ->
-            Box(
+                .padding(innerPadding)
+        ) {
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
+                    .padding(horizontal = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Column(
+                Spacer(modifier = Modifier.height(32.dp))
+
+                Text(
+                    text = stringResource(R.string.txt_game_over),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Text(
+                    text = stringResource(R.string.txt_team_won, winningTeamName),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.secondary,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Text(
+                    text = stringResource(R.string.txt_bid_target, uiState.currentBid),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                LazyColumn(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Spacer(modifier = Modifier.height(32.dp))
-
-                    Text(
-                        text = stringResource(R.string.txt_game_over),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Text(
-                        text = stringResource(R.string.txt_team_won, winningTeamName),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.secondary,
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Text(
-                        text = stringResource(R.string.txt_bid_target, uiState.currentBid),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    LazyColumn(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        item {
-                            TeamSection(
-                                team = bidderTeam,
-                                isWinningTeam = bidderTeamWon
-                            )
-                        }
-
-                        item {
-                            TeamSection(
-                                team = nonBidderTeam,
-                                isWinningTeam = !bidderTeamWon
-                            )
-                        }
+                    item {
+                        TeamSection(
+                            team = bidderTeam,
+                            isWinningTeam = bidderTeamWon
+                        )
                     }
 
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    BaseButton(text = stringResource(R.string.txt_leave_room)) {
-                        viewModel.exitGame()
-                        onPopBackStack()
+                    item {
+                        TeamSection(
+                            team = nonBidderTeam,
+                            isWinningTeam = !bidderTeamWon
+                        )
                     }
-
-                    Spacer(modifier = Modifier.height(16.dp))
                 }
 
-                if (currentUserWon) {
-                    ConfettiOverlay()
-                } else {
-                    PoopOverlay()
+                Spacer(modifier = Modifier.height(12.dp))
+
+                BaseButton(text = stringResource(R.string.txt_leave_room)) {
+                    viewModel.exitGame()
+                    onPopBackStack()
                 }
+
+                Spacer(modifier = Modifier.height(16.dp))
             }
+
+            if (currentUserWon) ConfettiOverlay() else PoopOverlay()
         }
     }
 }
@@ -234,8 +224,7 @@ private fun PoopOverlay(modifier: Modifier = Modifier) {
         val t = progress.value
 
         particles.forEach { p ->
-            val yOffset = ((p.initialY + t * p.speed * 1.4f + t * t * 0.4f)
-                * screenH.value).dp
+            val yOffset = ((p.initialY + t * p.speed * 1.4f + t * t * 0.4f) * screenH.value).dp
             val xOffset = (p.x * screenW.value).dp
 
             if (yOffset > screenH || yOffset < (-40).dp) return@forEach
@@ -294,14 +283,14 @@ fun TeamSection(
             team.players
                 .sortedByDescending { it.score }
                 .forEachIndexed { index, player ->
-                PlayerRow(name = player.name, score = player.score)
-                if (index < team.players.lastIndex) {
-                    HorizontalDivider(
-                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.1f),
-                        modifier = Modifier.padding(vertical = 4.dp)
-                    )
+                    PlayerRow(name = player.name, score = player.score)
+                    if (index < team.players.lastIndex) {
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.1f),
+                            modifier = Modifier.padding(vertical = 4.dp)
+                        )
+                    }
                 }
-            }
         }
     }
 }

@@ -32,7 +32,7 @@ fun AuthScreen(
                 authViewModel.showToast(AppToast.Message(state.message))
 
             else -> { }
-        }
+        }.also { authViewModel.setAuthState(AuthViewModel.AuthState.Idle) }
     }
 
     HandleToast(authViewModel)

@@ -140,6 +140,10 @@ class AuthViewModel @Inject constructor(
         }
     }
 
+    fun setAuthState(state: AuthState) {
+        _authState.value = state
+    }
+
     private fun areEmailAndPasswordValid(email: String, password: String): Pair<Boolean, Int?> {
         if (!isEmailValid(email))
             return false to R.string.email_not_valid
@@ -164,9 +168,5 @@ class AuthViewModel @Inject constructor(
 
     private fun onAuthFailure(throwable: Throwable) {
         setAuthState(AuthState.Error(throwable.message ?: "An unknown error occurred"))
-    }
-
-    private fun setAuthState(state: AuthState) {
-        _authState.value = state
     }
 }

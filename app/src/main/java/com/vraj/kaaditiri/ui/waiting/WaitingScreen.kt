@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -36,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.models.User
 import com.vraj.kaaditiri.ui.HandleToast
+import com.vraj.kaaditiri.ui.TopBannerAd
 import com.vraj.kaaditiri.ui.base.BaseButton
 import com.vraj.kaaditiri.ui.model.ProfileUiState.Companion.getImageId
 import com.vraj.kaaditiri.viewmodel.MainViewModel
@@ -51,48 +53,40 @@ fun WaitingScreen(viewModel: MainViewModel, onPopBackStack: () -> Unit) {
 
     HandleToast(viewModel)
 
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Scaffold(
-            containerColor = Color.Transparent,
+    Scaffold(
+        containerColor = Color.Transparent,
+        topBar = { TopBannerAd(modifier = Modifier.statusBarsPadding()) },
+        modifier = Modifier.fillMaxSize()
+    ) { innerPadding ->
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-        ) { innerPadding ->
-            Column(
+                .padding(innerPadding)
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            RoomCodeBlock(roomCode = uiState.roomCode)
+
+            ParticipantsListBlock(
+                participants = uiState.participants,
+                hostId = uiState.host,
+                currentUserId = user.userId,
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                RoomCodeBlock(
-                    roomCode = uiState.roomCode,
-                    modifier = Modifier.padding(top = 32.dp)
-                )
+                    .padding(top = 32.dp)
+                    .weight(1f)
+            )
 
-                ParticipantsListBlock(
-                    participants = uiState.participants,
-                    hostId = uiState.host,
-                    currentUserId = user.userId,
-                    modifier = Modifier
-                        .padding(top = 32.dp)
-                        .weight(1f)
-                )
-
-                StartLeaveRoomBlock(
-                    isUserHost = isUserHost,
-                    canStartGame = uiState.participants.size >= 4,
-                    isLoading = uiState.isProcessing,
-                    onStartGame = viewModel::startGame,
-                    onLeaveRoom = {
-                        viewModel.leaveRoom(uiState.roomCode)
-                        onPopBackStack()
-                    },
-                )
-            }
+            StartLeaveRoomBlock(
+                isUserHost = isUserHost,
+                canStartGame = uiState.participants.size >= 4,
+                isLoading = uiState.isProcessing,
+                onStartGame = viewModel::startGame,
+                onLeaveRoom = {
+                    viewModel.leaveRoom(uiState.roomCode)
+                    onPopBackStack()
+                },
+            )
         }
     }
 }
