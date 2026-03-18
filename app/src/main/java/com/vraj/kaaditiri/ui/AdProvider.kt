@@ -17,11 +17,13 @@ import com.google.android.gms.ads.AdView
 
 object AdProvider {
     private var adView: AdView? = null
-    private const val USE_TEST_AD = true
-    private val AD_UNIT_ID = if (USE_TEST_AD)
-        "ca-app-pub-3940256099942544/9214589741"
-    else
-        "ca-app-pub-8992410147925175/8158942292"
+    private const val USE_TEST_AD = false
+    private val AD_UNIT_ID by lazy {
+        if (USE_TEST_AD)
+            "ca-app-pub-3940256099942544/9214589741"
+        else
+            "ca-app-pub-8992410147925175/8158942292"
+    }
 
     fun getAdView(context: Context): AdView = adView ?: run {
         val displayMetrics = context.resources.displayMetrics
