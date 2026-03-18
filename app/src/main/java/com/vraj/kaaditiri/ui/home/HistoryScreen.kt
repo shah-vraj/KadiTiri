@@ -19,7 +19,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.models.RoomDto
-import java.time.LocalDateTime
+import java.time.Instant
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
 @Composable
@@ -52,7 +53,7 @@ fun HistoryScreen(
             )
         } else {
             val groupedRooms = joinedRooms.entries
-                .groupBy { LocalDateTime.parse(it.value.createdAt).toLocalDate() }
+                .groupBy { Instant.parse(it.value.createdAt).atZone(ZoneOffset.UTC).toLocalDate() }
                 .toSortedMap(compareByDescending { it })
 
             LazyColumn(

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -50,6 +51,7 @@ import com.vraj.kaaditiri.data.models.CommunicationOverlay
 import com.vraj.kaaditiri.data.models.RoomDto
 import com.vraj.kaaditiri.data.models.User
 import com.vraj.kaaditiri.ui.HandleToast
+import com.vraj.kaaditiri.ui.TopBannerAd
 import com.vraj.kaaditiri.ui.model.GameUiState
 import com.vraj.kaaditiri.util.AppToast
 import com.vraj.kaaditiri.viewmodel.MainViewModel
@@ -69,7 +71,6 @@ fun GameScreen(viewModel: MainViewModel) {
     }
 
     val myHand = uiState.playingCards[user.userId] ?: emptyList()
-    val isMyTurn = uiState.turn == user.userId
 
     val sortedHand = remember(myHand) {
         myHand.sortedWith(compareBy({ it.suit }, { it.rank.value }))
@@ -99,6 +100,7 @@ fun GameScreen(viewModel: MainViewModel) {
 
     Scaffold(
         containerColor = Color.Transparent,
+        topBar = { TopBannerAd(modifier = Modifier.statusBarsPadding()) },
         floatingActionButton = {
             FloatingActionButton(
                 containerColor = colorScheme.secondary,
@@ -122,7 +124,8 @@ fun GameScreen(viewModel: MainViewModel) {
                     uiState = uiState,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = 8.dp)
                 )
 
                 DeclaredFriendsContent(
@@ -133,8 +136,8 @@ fun GameScreen(viewModel: MainViewModel) {
                     uiState = uiState,
                     currentUser = user,
                     viewModel = viewModel,
-                    isMyTurn = isMyTurn,
                     modifier = Modifier
+                        .padding(top = 20.dp)
                         .weight(1f)
                         .fillMaxWidth()
                 )
@@ -251,7 +254,6 @@ private fun CenterContent(
     uiState: GameUiState,
     currentUser: User,
     viewModel: MainViewModel,
-    isMyTurn: Boolean,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -288,7 +290,7 @@ private fun CenterContent(
             else -> {
                 TableContent(
                     uiState = uiState,
-                    isMyTurn = isMyTurn
+                    currentUsername = currentUser.username,
                 )
             }
         }

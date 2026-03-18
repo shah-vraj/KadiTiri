@@ -43,6 +43,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.reflect.KClass
+import kotlin.time.Instant
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
@@ -523,7 +524,7 @@ class MainViewModel @Inject constructor(
     }
 
     private fun Map<String, RoomDto>.sortedDescendingByCreatedTime() = entries
-        .sortedByDescending { it.value.createdAt }
+        .sortedByDescending { Instant.parse(it.value.createdAt) }
         .associate { it.toPair() }
 
     private fun onObserveRoomSuccess(roomCode: String, roomDto: RoomDto) {
