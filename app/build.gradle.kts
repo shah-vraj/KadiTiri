@@ -19,7 +19,7 @@ android {
         applicationId = "com.vraj.kaaditiri"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
+        versionCode = 5
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -62,6 +62,8 @@ android {
     composeOptions { kotlinCompilerExtensionVersion = "1.5.7" }
 
     packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
+
+    bundle { language { enableSplit = false } }
 }
 
 dependencies {
