@@ -20,7 +20,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.tasks.await
-import java.time.LocalDateTime
+import java.time.Instant
+import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.resume
@@ -323,7 +324,7 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
                         it.getValue(RoomDto::class.java)?.let { room ->
                             if (room.participants.any { user -> user.userId == userId })
                                 null
-                            else if (LocalDateTime.parse(room.createdAt) < availableRoomThreshold)
+                            else if (Instant.parse(room.createdAt).isBefore(availableRoomThreshold))
                                 null
                             else roomCode to room
                         }
@@ -389,6 +390,6 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
     companion object {
         private const val ROOM_CODE_LENGTH = 6
         private const val ALL_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-        private val availableRoomThreshold = LocalDateTime.now().minusDays(1)
+        private val availableRoomThreshold = Instant.now().minus(1, ChronoUnit.DAYS)
     }
 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -15,19 +16,20 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MaterialTheme.colorScheme
+import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.ui.model.GameUiState
@@ -38,31 +40,32 @@ import com.vraj.kaaditiri.ui.theme.TableBorderColor
 @Composable
 fun TableContent(
     uiState: GameUiState,
-    isMyTurn: Boolean
+    currentUsername: String
 ) {
     val playedCardsMap = uiState.currentGameWithPlayer.toMap()
     val lazyListState = rememberLazyListState()
 
-    val roundPlayerOrder = remember(uiState.participants, uiState.turn, uiState.currentGameWithPlayer) {
-        val participants = uiState.participants
-        if (participants.isEmpty()) return@remember emptyList()
+    val roundPlayerOrder =
+        remember(uiState.participants, uiState.turn, uiState.currentGameWithPlayer) {
+            val participants = uiState.participants
+            if (participants.isEmpty()) return@remember emptyList()
 
-        val roundStarterId = if (uiState.currentGameWithPlayer.isNotEmpty()) {
-            uiState.currentGameWithPlayer.first().first
-        } else {
-            uiState.turn
-        }
-
-        roundStarterId?.let { starterId ->
-            val startIndex = participants.indexOfFirst { it.userId == starterId }
-            if (startIndex != -1) {
-                participants.slice(startIndex until participants.size) +
-                        participants.slice(0 until startIndex)
+            val roundStarterId = if (uiState.currentGameWithPlayer.isNotEmpty()) {
+                uiState.currentGameWithPlayer.first().first
             } else {
-                participants
+                uiState.turn
             }
-        } ?: participants
-    }
+
+            roundStarterId?.let { starterId ->
+                val startIndex = participants.indexOfFirst { it.userId == starterId }
+                if (startIndex != -1) {
+                    participants.slice(startIndex until participants.size) +
+                            participants.slice(0 until startIndex)
+                } else {
+                    participants
+                }
+            } ?: participants
+        }
 
     LaunchedEffect(uiState.currentGameWithPlayer.size) {
         if (uiState.currentGameWithPlayer.isNotEmpty()) {
@@ -72,69 +75,53 @@ fun TableContent(
         }
     }
 
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(TableBackgroundColor, RoundedCornerShape(16.dp))
+            .border(2.dp, TableBorderColor, RoundedCornerShape(16.dp)),
+        contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = if (isMyTurn)
-                stringResource(R.string.txt_your_turn)
-            else stringResource(R.string.txt_players_turn, uiState.getPlayerTurnName()),
-            style = MaterialTheme.typography.headlineMedium,
-            color = if (isMyTurn) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onPrimary,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 16.dp, start = 16.dp, end = 16.dp)
-        )
+        if (roundPlayerOrder.isEmpty()) {
+            Text(
+                stringResource(R.string.txt_table_empty),
+                color = Color.White.copy(alpha = 0.5f),
+                style = typography.titleMedium
+            )
+        } else {
+            LazyRow(
+                state = lazyListState,
+                horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(horizontal = 24.dp)
+            ) {
+                items(roundPlayerOrder) { player ->
+                    val card = playedCardsMap[player.userId]
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Image(
+                            painter = painterResource(id = getImageId(player.profilePicture)),
+                            contentDescription = "User Avatar",
+                            modifier = Modifier
+                                .size(45.dp)
+                                .clip(CircleShape)
+                                .padding(5.dp)
+                        )
 
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(16.dp)
-                .background(TableBackgroundColor, RoundedCornerShape(16.dp))
-                .border(2.dp, TableBorderColor, RoundedCornerShape(16.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            if (roundPlayerOrder.isEmpty()) {
-                Text(
-                    stringResource(R.string.txt_table_empty),
-                    color = Color.White.copy(alpha = 0.5f),
-                    style = MaterialTheme.typography.titleMedium
-                )
-            } else {
-                LazyRow(
-                    state = lazyListState,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(horizontal = 24.dp)
-                ) {
-                    items(roundPlayerOrder) { player ->
-                        val card = playedCardsMap[player.userId]
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Image(
-                                painter = painterResource(id = getImageId(player.profilePicture)),
-                                contentDescription = "User Avatar",
-                                modifier = Modifier
-                                    .size(45.dp)
-                                    .clip(CircleShape)
-                                    .padding(5.dp)
-                            )
+                        card?.let {
+                            PlayingCard(card = it, onClick = { })
+                        } ?: DummyCard()
 
-                            card?.let {
-                                PlayingCard(card = it, onClick = { })
-                            } ?: DummyCard()
-
-                            Text(
-                                text = player.username,
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
+                        Text(
+                            text = player.username,
+                            color = colorScheme.onPrimary,
+                            style = typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier
+                                .alpha(if (player.username == currentUsername) 1f else 0.5f)
+                        )
                     }
                 }
             }

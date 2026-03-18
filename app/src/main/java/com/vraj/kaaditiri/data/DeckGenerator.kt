@@ -3,6 +3,7 @@ package com.vraj.kaaditiri.data
 import com.vraj.kaaditiri.data.models.Card
 import com.vraj.kaaditiri.data.models.Rank
 import com.vraj.kaaditiri.data.models.Suit
+import kotlin.math.ceil
 
 object DeckGenerator {
     const val TOTAL_CARDS_IN_ONE_DECK = 52
@@ -27,8 +28,10 @@ object DeckGenerator {
     }
 
     fun getInitialBid(playerCount: Int): Int {
+        val bidThreshold = if (playerCount % 2 == 0) 0.6 else 0.5
         val deckCount = (playerCount + (NO_OF_PLAYERS_PER_DECK - 1)) / NO_OF_PLAYERS_PER_DECK
-        return (deckCount * TOTAL_POINTS_IN_ONE_DECK) / 2
+        val initialBid = (deckCount * TOTAL_POINTS_IN_ONE_DECK) * bidThreshold
+        return (ceil(initialBid / 5.0) * 5).toInt()
     }
 
     private fun thoroughShuffle(cards: List<Card>): List<Card> {
