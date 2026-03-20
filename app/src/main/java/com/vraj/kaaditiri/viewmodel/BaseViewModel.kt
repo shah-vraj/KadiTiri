@@ -38,14 +38,14 @@ abstract class BaseViewModel(
     private val _availableVoices = MutableStateFlow<List<Voice>>(emptyList())
     val availableVoices = _availableVoices.asStateFlow()
 
-    private val languageCode: String
+    protected val languageCode: String
         get() = when (voiceLanguage.value) {
             "gu" -> "gu"
             "hi" -> "hi"
             "en-GB" -> "en"
             else -> "en"
         }
-    private val countryCode: String
+    protected val countryCode: String
         get() = when (voiceLanguage.value) {
             "gu" -> "IN"
             "hi" -> "IN"

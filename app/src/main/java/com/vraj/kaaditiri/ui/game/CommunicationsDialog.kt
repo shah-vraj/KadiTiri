@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme.colorScheme
@@ -29,7 +29,7 @@ fun CommunicationsDialog(
     modifier: Modifier = Modifier,
     messages: List<String>,
     onDismiss: () -> Unit,
-    onMessageSelected: (Int) -> Unit
+    onMessageSelected: (String) -> Unit
 ) {
     AlertDialog(
         modifier = modifier,
@@ -43,7 +43,7 @@ fun CommunicationsDialog(
         },
         text = {
             LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                itemsIndexed(messages) { index, message ->
+                items(messages) { message ->
                     Column(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
@@ -55,7 +55,7 @@ fun CommunicationsDialog(
                             textAlign = TextAlign.Center,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable(onClick = { onMessageSelected(index) })
+                                .clickable(onClick = { onMessageSelected(message) })
                                 .padding(vertical = 8.dp)
                         )
 

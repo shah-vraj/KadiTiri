@@ -41,7 +41,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -64,11 +63,7 @@ fun GameScreen(viewModel: MainViewModel) {
     val user by viewModel.user.collectAsState()
     val isShowingCommsDialog by viewModel.isShowingCommsDialog.collectAsState()
     val hasVoiceCommsEnabled by viewModel.hasVoiceCommsEnabled.collectAsState()
-
-    val context = LocalContext.current
-    val gameCommunications = remember {
-        context.resources.getStringArray(R.array.game_comms).toList()
-    }
+    val gameCommunications by viewModel.gameCommunications.collectAsState(emptyList())
 
     val myHand = uiState.playingCards[user.userId] ?: emptyList()
 
@@ -79,14 +74,12 @@ fun GameScreen(viewModel: MainViewModel) {
         viewModel.getCurrentUserScore()
     }
     val commSenderName = remember(uiState.currentCommunication) {
-        uiState.currentCommunication?.senderId?.let { uiState.getUsernameFromId(it) }
+        uiState.currentCommunication?.senderId?.let {
+            uiState.getUsernameFromId(it)
+        }.orEmpty()
     }
     val localizedMessage = remember(uiState.currentCommunication) {
-        uiState.currentCommunication?.let { comm ->
-            if (comm.message in gameCommunications.indices)
-                gameCommunications[comm.message]
-            else null
-        }
+        uiState.currentCommunication?.message.orEmpty()
     }
 
     HandleToast(viewModel)
@@ -94,7 +87,7 @@ fun GameScreen(viewModel: MainViewModel) {
     LaunchedEffect(uiState.currentCommunication) {
         uiState.currentCommunication?.let {
             if (hasVoiceCommsEnabled)
-                gameCommunications.getOrNull(it.message)?.let(viewModel::speak)
+                viewModel.speak(it)
         }
     }
 
@@ -168,9 +161,9 @@ fun GameScreen(viewModel: MainViewModel) {
             }
 
             CommunicationOverlay(
-                isVisible = uiState.currentCommunication != null && commSenderName != null,
-                senderName = commSenderName.orEmpty(),
-                message = localizedMessage.orEmpty(),
+                isVisible = uiState.currentCommunication != null,
+                senderName = commSenderName,
+                message = localizedMessage,
                 modifier = Modifier.align(Alignment.TopCenter)
             )
         }
