@@ -11,6 +11,8 @@ import com.vraj.kaaditiri.data.models.RoomDto
 import com.vraj.kaaditiri.data.models.Suit
 import com.vraj.kaaditiri.data.models.User
 import com.vraj.kaaditiri.di.MainDispatcher
+import com.vraj.kaaditiri.domain.factory.CommFactory
+import com.vraj.kaaditiri.domain.factory.CommStringFactory
 import com.vraj.kaaditiri.domain.repository.AuthRepository
 import com.vraj.kaaditiri.domain.repository.GameRepository
 import com.vraj.kaaditiri.domain.repository.SettingsRepository
@@ -38,6 +40,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -52,7 +55,8 @@ class MainViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     @param:MainDispatcher val mainDispatcher: CoroutineDispatcher,
     private val textToSpeechHelper: TextToSpeechHelper,
-    private val networkHelper: NetworkHelper
+    private val networkHelper: NetworkHelper,
+    private val commFactory: CommFactory
 ) : BaseViewModel(settingsRepository, textToSpeechHelper) {
 
     private val _startDestination = MutableStateFlow<KClass<*>>(SplashScreenRoute::class)
@@ -106,6 +110,21 @@ class MainViewModel @Inject constructor(
 
     private val _selectedCard = MutableStateFlow<Card?>(null)
     var selectedCard = _selectedCard.asStateFlow()
+
+    private val commStringFactory: CommStringFactory
+        get() {
+            val type = when (voiceLanguage.value) {
+                "gu" -> CommFactory.Type.Gujarati
+                "hi" -> CommFactory.Type.Hindi
+                "en-GB" -> CommFactory.Type.EnglishUK
+                else -> CommFactory.Type.EnglishUS
+            }
+            return commFactory.getCommStringFactory(type)
+        }
+
+    val gameCommunications = voiceLanguage.map {
+        commStringFactory.getStrings()
+    }
 
     var isPlayingCard = false
     private var floatingButtonExpandJob: Job? = null
@@ -327,9 +346,16 @@ class MainViewModel @Inject constructor(
         _isShowingCommsDialog.value = isShowing
     }
 
-    fun sendCommunication(message: Int) {
+    fun sendCommunication(message: String) {
         viewModelScope.launch {
-            val communication = Communication(user.value.userId, message)
+            val communication = Communication(
+                senderId = user.value.userId,
+                message = message,
+                voiceLanguage = voiceLanguage.value,
+                voiceName = voiceName.value,
+                languageCode = languageCode,
+                countryCode = countryCode
+            )
             if (uiState.value.currentCommunication == null) {
                 runSendCommunicationJob(communication)
                 return@launch
@@ -351,17 +377,58 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    fun speak(message: String) {
-        textToSpeechHelper.speak(message)
+    fun speak(communication: Communication) {
+        viewModelScope.launch {
+            with(textToSpeechHelper) {
+                if (communication.senderId != user.value.userId) {
+                    communication.let {
+                        setLanguageAndVoice(
+                            voiceLanguage = it.voiceLanguage,
+                            voiceName = it.voiceName,
+                            languageCode = it.languageCode,
+                            countryCode = it.countryCode
+                        )
+                    }
+                    delay(300)
+                }
+
+                speak(communication.message)
+
+                if (communication.senderId != user.value.userId) {
+                    setLanguageAndVoice(
+                        voiceLanguage = voiceLanguage.value,
+                        voiceName = voiceName.value,
+                        languageCode = languageCode,
+                        countryCode = countryCode
+                    )
+                }
+            }
+        }
     }
 
     fun setCurrentHomeScreenType(type: HomeScreenType) {
         _currentHomeScreenType.value = type
     }
 
+    private fun setLanguageAndVoice(
+        voiceLanguage: String,
+        voiceName: String,
+        languageCode: String,
+        countryCode: String
+    ) {
+        with(textToSpeechHelper) {
+            getVoices(languageCode, countryCode)
+                .firstOrNull { it.name == voiceName }
+                ?.let {
+                    setLanguage(voiceLanguage)
+                    setVoice(it)
+                }
+        }
+    }
+
     private suspend fun runSendCommunicationJob(communication: Communication?) {
         gameRepository.sendCommunication(uiState.value.roomCode, communication)
-        delay(2000)
+        delay(3500)
         gameRepository.sendCommunication(uiState.value.roomCode, null)
     }
 

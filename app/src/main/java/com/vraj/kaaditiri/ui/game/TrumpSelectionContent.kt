@@ -46,6 +46,7 @@ import com.vraj.kaaditiri.data.models.Rank
 import com.vraj.kaaditiri.data.models.Suit
 import com.vraj.kaaditiri.data.models.User
 import com.vraj.kaaditiri.ui.base.BaseButton
+import com.vraj.kaaditiri.ui.model.FriendCard
 import com.vraj.kaaditiri.ui.model.GameUiState
 
 @Composable
@@ -59,7 +60,7 @@ fun TrumpSelectionContent(
     var selectedSuit by remember { mutableStateOf(Suit.HEARTS) }
 
     val friends = remember(uiState.friendsCount) {
-        mutableStateOf(List(uiState.friendsCount) { Triple(Suit.HEARTS, Rank.ACE, 1) })
+        mutableStateOf(List(uiState.friendsCount) { FriendCard(Suit.HEARTS, Rank.ACE, 1) })
     }
 
     if (!isCurrentUserBidWinner) {
@@ -95,8 +96,8 @@ fun TrumpSelectionContent(
             selectedSuit = selectedSuit,
             onSelectSuit = {
                 selectedSuit = it
-                friends.value = friends.value.map { triple ->
-                    Triple(it, triple.second, triple.third)
+                friends.value = friends.value.map { friendCard ->
+                    friendCard.copy(suit = it)
                 }
             }
         )
@@ -109,13 +110,13 @@ fun TrumpSelectionContent(
             fontWeight = FontWeight.Bold
         )
 
-        friends.value.forEachIndexed { index, selection ->
+        friends.value.forEachIndexed { index, friendCard ->
             val deckCount = ((uiState.playingCards.values.flatten().size - 1) /
                     DeckGenerator.TOTAL_CARDS_IN_ONE_DECK) + 1
 
             FriendSelector(
                 index = index,
-                selection = selection,
+                friendCard = friendCard,
                 deckCount = deckCount,
                 onUpdate = { newSelection ->
                     val newList = friends.value.toMutableList()
@@ -133,8 +134,8 @@ fun TrumpSelectionContent(
             text = stringResource(R.string.txt_start_game),
             backgroundColor = MaterialTheme.colorScheme.primary
         ) {
-            val formattedFriends = friends.value.map { (s, r, i) ->
-                "${s.symbol()}${r.shortName()} (${i.toOrdinal()})"
+            val formattedFriends = friends.value.map { friendCard ->
+                friendCard.toString()
             }
             if (formattedFriends.size != formattedFriends.toSet().size) {
                 onError(R.string.error_duplicate_friend_cards)
@@ -148,12 +149,10 @@ fun TrumpSelectionContent(
 @Composable
 fun FriendSelector(
     index: Int,
-    selection: Triple<Suit, Rank, Int>,
+    friendCard: FriendCard,
     deckCount: Int,
-    onUpdate: (Triple<Suit, Rank, Int>) -> Unit
+    onUpdate: (FriendCard) -> Unit
 ) {
-    val (suit, rank, instance) = selection
-
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
@@ -167,23 +166,23 @@ fun FriendSelector(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DropdownSelector(
                     items = Suit.entries,
-                    selectedItem = suit,
-                    onItemSelected = { onUpdate(selection.copy(first = it)) },
+                    selectedItem = friendCard.suit,
+                    onItemSelected = { onUpdate(friendCard.copy(suit = it)) },
                     itemLabel = { it.symbol() }
                 )
 
                 DropdownSelector(
                     items = Rank.entries,
-                    selectedItem = rank,
-                    onItemSelected = { onUpdate(selection.copy(second = it)) },
+                    selectedItem = friendCard.rank,
+                    onItemSelected = { onUpdate(friendCard.copy(rank = it)) },
                     itemLabel = { it.shortName() }
                 )
 
                 if (deckCount > 1) {
                     DropdownSelector(
                         items = (1..deckCount).toList(),
-                        selectedItem = instance,
-                        onItemSelected = { onUpdate(selection.copy(third = it)) },
+                        selectedItem = friendCard.instance,
+                        onItemSelected = { onUpdate(friendCard.copy(instance = it)) },
                         itemLabel = { it.toOrdinal() }
                     )
                 }
