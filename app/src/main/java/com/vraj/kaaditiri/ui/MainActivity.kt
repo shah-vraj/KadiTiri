@@ -299,8 +299,10 @@ class MainActivity : ComponentActivity() {
 
             composable<AuthScreenRoute> {
                 AuthScreen(authViewModel) {
-                    navHostController.navigate(HomeScreenRoute) {
-                        popUpTo(AuthScreenRoute) { inclusive = true }
+                    if (navHostController.currentDestination?.route != HomeScreenRoute::class.qualifiedName) {
+                        navHostController.navigate(HomeScreenRoute) {
+                            popUpTo(AuthScreenRoute) { inclusive = true }
+                        }
                     }
                 }
             }
