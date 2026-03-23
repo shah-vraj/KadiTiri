@@ -27,17 +27,6 @@ data class RoomDto(
     val currentCommunication: Communication? = null,
     val createdAt: String = Instant.now().toString()
 ) {
-    val roomStateForJoinedRoom: String
-        get() = when (state) {
-            State.WAITING.name -> "Waiting for players"
-            State.BIDDING.name -> "Bidding"
-            State.VOTING.name -> "Voting"
-            State.TRUMP_SELECTION.name -> "Trump Selection"
-            State.PLAYING.name -> "Playing"
-            State.RESULT.name -> "Results"
-            else -> "Unknown"
-        }
-
     enum class State {
         NOT_READY,
         WAITING,
@@ -86,6 +75,7 @@ data class RoomDto(
             roundWinner = roundWinner,
             reshuffleVotes = reshuffleVotes,
             currentCommunication = currentCommunication,
+            createdAt = createdAt,
             baseFriends = baseFriends,
             bonusFriendThreshold = bonusFriendThreshold,
             canHaveEvenTeamSize = canHaveEvenTeamSize,

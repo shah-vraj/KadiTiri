@@ -71,7 +71,7 @@ class MainViewModel @Inject constructor(
     private val _user = MutableStateFlow(User())
     val user = _user.asStateFlow()
 
-    private val _joinedRooms = MutableStateFlow<Map<String, RoomDto>>(emptyMap())
+    private val _joinedRooms = MutableStateFlow<List<GameUiState>>(emptyList())
     val joinedRooms = _joinedRooms.asStateFlow()
 
     private val _searchQuery = MutableStateFlow("")
@@ -89,23 +89,22 @@ class MainViewModel @Inject constructor(
     private val _currentHomeScreenType = MutableStateFlow<HomeScreenType>(AvailableRooms)
     val currentHomeScreenType = _currentHomeScreenType.asStateFlow()
 
-    private val _availableRooms = MutableStateFlow<Map<String, RoomDto>>(emptyMap())
+    private val _availableRooms = MutableStateFlow<List<GameUiState>>(emptyList())
     val filteredAvailableRooms = searchQuery
         .combine(_availableRooms) { query, rooms ->
             if (query.isBlank()) {
                 rooms
             } else {
-                rooms.filter { (roomCode, room) ->
-                    roomCode.contains(query, ignoreCase = true) ||
-                            room.toUiState(roomCode).getHostname()
-                                .contains(query, ignoreCase = true)
+                rooms.filter { room ->
+                    room.roomCode.contains(query, ignoreCase = true) ||
+                            room.getHostname().contains(query, ignoreCase = true)
                 }
             }
         }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = emptyMap()
+            initialValue = emptyList()
         )
 
     private val _selectedCard = MutableStateFlow<Card?>(null)
@@ -592,7 +591,7 @@ class MainViewModel @Inject constructor(
 
     private fun Map<String, RoomDto>.sortedDescendingByCreatedTime() = entries
         .sortedByDescending { Instant.parse(it.value.createdAt) }
-        .associate { it.toPair() }
+        .map { it.value.toUiState(it.key) }
 
     private fun onObserveRoomSuccess(roomCode: String, roomDto: RoomDto) {
         _uiState.value = roomDto.toUiState(roomCode)

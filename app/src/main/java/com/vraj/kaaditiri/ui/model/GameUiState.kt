@@ -4,6 +4,8 @@ import com.vraj.kaaditiri.data.models.Card
 import com.vraj.kaaditiri.data.models.Communication
 import com.vraj.kaaditiri.data.models.RoomDto
 import com.vraj.kaaditiri.data.models.User
+import java.time.Instant
+import java.time.temporal.ChronoUnit
 
 data class GameUiState(
     val roomCode: String = "",
@@ -25,12 +27,24 @@ data class GameUiState(
     val roundWinner: String? = null,
     val reshuffleVotes: Map<String, String> = emptyMap(),
     val currentCommunication: Communication? = null,
+    val createdAt: String = Instant.now().minus(20, ChronoUnit.DAYS).toString(),
     val baseFriends: Int = 0,
     val bonusFriendThreshold: Int = 0,
     val canHaveEvenTeamSize: Boolean = true,
     val friendsCount: Int = 0,
     val isProcessing: Boolean = false
 ) {
+    val roomStateForJoinedRoom: String
+        get() = when (state) {
+            RoomDto.State.WAITING.name -> "Waiting for players"
+            RoomDto.State.BIDDING.name -> "Bidding"
+            RoomDto.State.VOTING.name -> "Voting"
+            RoomDto.State.TRUMP_SELECTION.name -> "Trump Selection"
+            RoomDto.State.PLAYING.name -> "Playing"
+            RoomDto.State.RESULT.name -> "Results"
+            else -> "Unknown"
+        }
+
     val bidderTeamMembers by lazy {
         buildList {
             bidWinner?.let {
@@ -51,13 +65,11 @@ data class GameUiState(
 
     fun getHostname(): String = getUsernameFromId(host)
 
-    fun getPlayerTurnName(): String = getUsernameFromId(turn.orEmpty())
-
     fun getRoundWinnerName(): String = getUsernameFromId(roundWinner.orEmpty())
 
     fun getBiddingTeamPlayers(): List<PlayerDetails> = participants
         .filter { it.userId in bidderTeamMembers }
-        .map { it.toPlayerDetail()}
+        .map { it.toPlayerDetail() }
 
     fun getNonBiddingTeamPlayers(): List<PlayerDetails> = participants
         .filter { it.userId !in bidderTeamMembers }
@@ -67,7 +79,7 @@ data class GameUiState(
         participants.find { it.userId == userId }?.username ?: "Unknown"
 
     private fun User.toPlayerDetail() = PlayerDetails(
-        name = username,
+        user = this,
         score = scores[userId] ?: 0,
         cards = winningCards[userId] ?: emptyList()
     )

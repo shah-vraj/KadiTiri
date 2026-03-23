@@ -59,16 +59,14 @@ fun ResultsScreen(viewModel: MainViewModel, onPopBackStack: () -> Unit) {
         viewModel.buildTeams(uiState)
     }
 
-    // Capture once so exitGame() resetting state doesn't trigger a new overlay
     val bidderTeamWon = remember { bidderTeam.score >= uiState.currentBid }
     val winningTeamName = if (bidderTeamWon)
         stringResource(R.string.txt_team_bidder)
     else
         stringResource(R.string.txt_team_non_bidder)
 
-    // Determine if current user won based on their team membership
     val currentUserWon = remember {
-        val isOnBidderTeam = bidderTeam.players.any { it.name == currentUser.username }
+        val isOnBidderTeam = bidderTeam.players.any { it.user.userId == currentUser.userId }
         isOnBidderTeam == bidderTeamWon
     }
 
@@ -283,7 +281,7 @@ fun TeamSection(
             team.players
                 .sortedByDescending { it.score }
                 .forEachIndexed { index, player ->
-                    PlayerRow(name = player.name, score = player.score)
+                    PlayerRow(name = player.user.username, score = player.score)
                     if (index < team.players.lastIndex) {
                         HorizontalDivider(
                             color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.1f),
