@@ -12,13 +12,13 @@ import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.vraj.kaaditiri.R
-import com.vraj.kaaditiri.data.models.RoomDto
+import com.vraj.kaaditiri.data.models.User
+import com.vraj.kaaditiri.ui.model.GameUiState
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -26,7 +26,8 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun HistoryScreen(
     modifier: Modifier = Modifier,
-    joinedRooms: Map<String, RoomDto>,
+    currentUser: User,
+    joinedRooms: List<GameUiState>,
     onJoinRoom: @Composable (String) -> Unit
 ) {
     Column(
@@ -52,14 +53,11 @@ fun HistoryScreen(
                     .padding(top = 16.dp)
             )
         } else {
-            val groupedRooms = joinedRooms.entries
-                .groupBy { Instant.parse(it.value.createdAt).atZone(ZoneOffset.UTC).toLocalDate() }
+            val groupedRooms = joinedRooms
+                .groupBy { Instant.parse(it.createdAt).atZone(ZoneOffset.UTC).toLocalDate() }
                 .toSortedMap(compareByDescending { it })
 
-            LazyColumn(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(15.dp),
-            ) {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(15.dp)) {
                 groupedRooms.forEach { (date, rooms) ->
                     stickyHeader {
                         Text(
@@ -72,9 +70,9 @@ fun HistoryScreen(
                                 .padding(vertical = 8.dp)
                         )
                     }
-                    items(rooms, key = { "joined_${it.key}" }) {
-                        AvailableRoomItem(roomCode = it.key, room = it.value) {
-                            onJoinRoom(it.key)
+                    items(rooms, key = { "joined_${it.roomCode}" }) { room ->
+                        AvailableRoomItem(currentUser = currentUser, room = room) {
+                            onJoinRoom(room.roomCode)
                         }
                     }
                 }

@@ -24,14 +24,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.vraj.kaaditiri.R
-import com.vraj.kaaditiri.data.models.RoomDto
+import com.vraj.kaaditiri.ui.model.GameUiState
 
 @Composable
 fun OpenRoomsScreen(
     modifier: Modifier = Modifier,
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
-    availableRooms: Map<String, RoomDto>,
+    availableRooms: List<GameUiState>,
     onJoinRoom: @Composable (String) -> Unit
 ) {
     Column(
@@ -93,9 +93,9 @@ fun OpenRoomsScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(15.dp),
                     ) {
-                        items(availableRooms.entries.toList(), key = { "available_${it.key}" }) {
-                            AvailableRoomItem(roomCode = it.key, room = it.value) {
-                                onJoinRoom(it.key)
+                        items(availableRooms, key = { "available_${it.roomCode}" }) {
+                            AvailableRoomItem(room = it) {
+                                onJoinRoom(it.roomCode)
                             }
                         }
                     }
