@@ -51,6 +51,7 @@ fun HomeScreen(
     val isFloatingButtonExtended by viewModel.isFloatingButtonExtended.collectAsState()
     val currentHomeScreenType by viewModel.currentHomeScreenType.collectAsState()
     val voiceName by viewModel.voiceName.collectAsState()
+    val user by viewModel.user.collectAsState()
 
     val bottomNavigationItems = listOf(
         BottomNavigationItemData(
@@ -130,6 +131,7 @@ fun HomeScreen(
                 )
 
                 History -> HistoryScreen(
+                    currentUser = user,
                     joinedRooms = joinedRooms,
                     onJoinRoom = { roomCode ->
                         getAlertDialogDataFor(

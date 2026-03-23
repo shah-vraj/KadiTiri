@@ -1,152 +1,153 @@
 <resources>
-    <string name="app_name" translatable="false">KadiTiri</string>
-    <string name="txt_home_title" translatable="false">Welcome to Kadi Tiri</string>
-    <string name="txt_enter_username" translatable="false">Enter Username</string>
-    <string name="txt_new_room" translatable="false">New Room</string>
-    <string name="txt_enter_room_code" translatable="false">Enter Room Code</string>
-    <string name="txt_join_room" translatable="false">Join Room</string>
-    <string name="error_create_room" translatable="false">Please enter valid username</string>
-    <string name="error_duplicate_friend_cards" translatable="false">You cannot select the same friend card twice</string>
-    <string name="txt_start_game" translatable="false">Start Game</string>
-    <string name="txt_room_code" translatable="false">Room Code</string>
-    <string name="txt_participants_count" translatable="false">Participants (%1$d)</string>
-    <string name="txt_waiting_for_host_to_start" translatable="false">Waiting for host to start…</string>
-    <string name="txt_leave_room" translatable="false">Leave Room</string>
-    <string name="txt_host_you" translatable="false">Host (You)</string>
-    <string name="txt_host" translatable="false">Host</string>
-    <string name="txt_you" translatable="false">You</string>
-    <string name="txt_room_and_code" translatable="false">Room: %1$s</string>
-    <string name="txt_host_and_name" translatable="false">Host: %1$s</string>
-    <string name="txt_trump_and_suit" translatable="false">Trump: %1$s</string>
-    <string name="txt_waiting_for_host_to_setup_game" translatable="false">Waiting for host to setup game…</string>
-    <string name="txt_you_can_check_your_cards_below" translatable="false">You can check your cards below</string>
-    <string name="txt_your_turn" translatable="false">Your Turn</string>
-    <string name="txt_players_turn" translatable="false">%1$s\'s Turn</string>
-    <string name="txt_table_empty" translatable="false">Table Empty</string>
-    <string name="txt_your_hand" translatable="false">Your Hand</string>
-    <string name="lbl_card_lift" translatable="false">card_lift</string>
-    <string name="txt_winner" translatable="false">Winner!</string>
-    <string name="txt_player_won_this_round" translatable="false">%1$s won this round!</string>
-    <string name="txt_highest_bidder" translatable="false">Bidder: %1$s</string>
-    <string name="txt_select_trump_suit" translatable="false">Select Trump Suit</string>
-    <string name="txt_select_first_player" translatable="false">Select First Player</string>
-    <string name="txt_start_round" translatable="false">Start Round</string>
-    <string name="txt_game_over" translatable="false">Game Over!</string>
-    <string name="txt_final_standings" translatable="false">Final Standings</string>
-    <string name="txt_player_pts" translatable="false">%1$d pts</string>
-    <string name="txt_need_at_least_4_players_to_start" translatable="false">Need at least 4 players to start</string>
-    <string name="txt_friends" translatable="false">Friends:</string>
-    <string name="txt_original_bid" translatable="false">Original bid: %1$d</string>
-    <string name="txt_room_code_is_empty" translatable="false">Room code is empty</string>
-    <string name="txt_not_your_turn" translatable="false">Not your turn!</string>
-    <string name="txt_you_must_follow_suit" translatable="false">You must follow suit!</string>
-    <string name="txt_bidding_phase" translatable="false">Bidding Phase</string>
-    <string name="txt_current_bid" translatable="false">Current Bid: %1$d</string>
-    <string name="txt_bidder" translatable="false">Bidder: %1$s</string>
-    <string name="txt_you_have_passed_for_this_round" translatable="false">You have passed for this round.</string>
-    <string name="txt_your_bid_max" translatable="false">Your Bid (Max: %1$d)</string>
-    <string name="txt_place_bid" translatable="false">Place Bid</string>
-    <string name="txt_pass" translatable="false">Pass</string>
-    <string name="txt_waiting_for_players_to_bid" translatable="false">Waiting for players to bid…</string>
-    <string name="txt_please_enter_a_valid_bid" translatable="false">Please enter a valid bid</string>
-    <string name="txt_bid_must_be_higher_than" translatable="false">Bid must be higher than %1$d</string>
-    <string name="txt_bid_must_be_a_multiple_of_5" translatable="false">Bid must be a multiple of 5</string>
-    <string name="txt_you_cannot_bid_again" translatable="false">You cannot bid again</string>
-    <string name="txt_bid_cannot_exceed_max_bid" translatable="false">Bid cannot exceed %1$d</string>
-    <string name="txt_waiting_for_to_select_trump_and_friends" translatable="false">Waiting for %1$s to select trump and friends…</string>
-    <string name="txt_select_friends" translatable="false">Select Friends (%1$d)</string>
-    <string name="txt_friend_nth" translatable="false">Friend %1$d</string>
-    <string name="txt_friends_count" translatable="false">"Friends: %1$d"</string>
-    <string name="txt_bonus_friend_threshold" translatable="false">"Bonus friend at: %1$d"</string>
-    <string name="txt_team_bidder" translatable="false">Bidder Team</string>
-    <string name="txt_team_non_bidder" translatable="false">Non-Bidder Team</string>
-    <string name="txt_team_won" translatable="false">%1$s Won!</string>
-    <string name="txt_team_score" translatable="false">Team Score: %1$d</string>
-    <string name="txt_bid_target" translatable="false">Bid Target: %1$d</string>
-    <string name="txt_unknown_friend" translatable="false">Unknown</string>
-    <string name="txt_username" translatable="false">Username</string>
-    <string name="txt_email" translatable="false">Email</string>
-    <string name="txt_password" translatable="false">Password</string>
-    <string name="btn_login" translatable="false">Login</string>
-    <string name="txt_don_t_have_an_account_sign_up" translatable="false">Don\'t have an account? Sign up</string>
-    <string name="btn_sign_up" translatable="false">Sign up</string>
-    <string name="txt_already_have_an_account_login" translatable="false">Already have an account? Login</string>
-    <string name="txt_welcome_back" translatable="false">Welcome Back!</string>
-    <string name="txt_log_in_to_continue_your_card_game_adventure" translatable="false">Log in to continue your card game adventure.</string>
-    <string name="txt_create_an_account" translatable="false">Create an account</string>
-    <string name="txt_join_the_community_and_start_playing" translatable="false">Join the community and start playing!</string>
-    <string name="email_not_valid" translatable="false">Email is not valid</string>
-    <string name="password_too_short" translatable="false">Password should be at least 4 characters</string>
-    <string name="txt_login_successful" translatable="false">Login successful!</string>
-    <string name="txt_signup_successful" translatable="false">Signup successful!</string>
-    <string name="username_empty" translatable="false">Username cannot be empty</string>
-    <string name="txt_password_reset_email_sent" translatable="false">Password reset email sent to registered email</string>
-    <string name="txt_forgot_password" translatable="false">Forgot password?</string>
-    <string name="txt_save" translatable="false">Save</string>
-    <string name="txt_logout" translatable="false">Logout</string>
-    <string name="txt_select_an_image" translatable="false">Select an Image</string>
-    <string name="txt_cancel" translatable="false">Cancel</string>
-    <string name="txt_profile" translatable="false">Profile</string>
-    <string name="txt_no_rooms_available" translatable="false">No rooms available to join!</string>
-    <string name="txt_search_by_room_or_host" translatable="false">Search by room or host</string>
-    <string name="txt_my_score" translatable="false">My Score: %1$d</string>
-    <string name="txt_question_mark" translatable="false">\?</string>
-    <string name="txt_all_available_rooms_to_join" translatable="false">All available rooms to join</string>
-    <string name="txt_all_joined_rooms" translatable="false">All joined rooms</string>
-    <string name="txt_no_rooms_joined" translatable="false">You haven\'t joined any room yet!</string>
-    <string name="txt_confirm" translatable="false">Confirm</string>
-    <string name="txt_log_out_title" translatable="false">Logout</string>
-    <string name="txt_log_out_message" translatable="false">Are you sure you want to logout of the application?</string>
-    <string name="txt_join_room_title" translatable="false">Join room?</string>
-    <string name="txt_join_room_message" translatable="false">"Are you sure you want to join this room?</string>
-    <string name="txt_join_room_sub_message" translatable="false">Room code: %1$s</string>
-    <string name="txt_how_to_play" translatable="false">How to Play</string>
-    <string name="txt_onboarding_screen_title" translatable="false">Welcome to KadiTiri!</string>
-    <string name="txt_onboarding_screen_subtitle" translatable="false">The goal is to win rounds, collect point cards, and help your team score enough points to meet its bid.</string>
-    <string name="txt_next" translatable="false">Next</string>
-    <string name="txt_skip" translatable="false">Skip</string>
-    <string name="txt_onboarding_points_screen_title" translatable="false">Know Your Points</string>
-    <string name="txt_onboarding_points_screen_subtitle" translatable="false">Only some cards have point values. Winning rounds with these cards is how you score.</string>
-    <string name="txt_onboarding_bidding_screen_title" translatable="false">Making a Bid</string>
-    <string name="txt_onboarding_bidding_screen_subtitle" translatable="false">Players take turns bidding on the total points they believe their team can collect. The highest bidder wins the bid and gets to lead.</string>
-    <string name="txt_onboarding_bid_winner_title" translatable="false">Bid Winner\'s Power</string>
-    <string name="txt_onboarding_bid_winner_subtitle" translatable="false">The bid winner chooses a Trump Suit (the most powerful suit) and secretly calls for Friends by naming specific cards (e.g., \'First Ace of Spades\').</string>
-    <string name="txt_onboarding_play_round_title" translatable="false">Playing the Cards</string>
-    <string name="txt_onboarding_play_round_subtitle" translatable="false">You must follow the suit of the first card played in a round. If you don\'t have one, you can play a powerful Trump card to try and win the round.</string>
-    <string name="txt_onboarding_play_round_information" translatable="false">First card played was of Heart but last player didn\'t had any heart card and decided to play the trump and wins the round</string>
-    <string name="txt_let_s_play" translatable="false">Let\'s Play!</string>
-    <string name="txt_onboarding_win_condition_title" translatable="false">Winning the Game</string>
-    <string name="txt_onboarding_win_condition_subtitle" translatable="false">At the end, points are tallied. If the Bidder\'s team scores equal to or more than their bid, they win! Otherwise, the non-bidding team wins.</string>
-    <string name="txt_onboarding_win_content_bid" translatable="false">Bid: 160</string>
-    <string name="txt_bidder_team_score" translatable="false">"Bidder Team Score: "</string>
-    <string name="txt_onboarding_points_screen_card_points_title" translatable="false">%1$d points %2$s</string>
-    <string name="txt_voting_phase" translatable="false">Voting Phase</string>
-    <string name="txt_all_players_passed" translatable="false">All players passed without bidding.\nWhat would you like to do?</string>
-    <string name="txt_votes_cast" translatable="false">Votes: %1$d / %2$d</string>
-    <string name="txt_reshuffle" translatable="false">Reshuffle</string>
-    <string name="txt_bid_with_current_cards" translatable="false">Re-Bid</string>
-    <string name="txt_waiting_for_other_votes" translatable="false">Your vote has been cast.\nWaiting for other players…</string>
-    <string name="txt_voted_to_bid" translatable="false">%1$s voted to bid with current cards</string>
-    <string name="txt_players_remaining" translatable="false">%1$d of %2$d players remaining</string>
-    <string name="txt_forgot_password_dialog_message" translatable="false">Do you want to get a password reset link to your registered email?</string>
-    <string name="txt_please_enter_valid_email_to_continue" translatable="false">Please enter valid email to continue</string>
-    <string name="txt_reset_password" translatable="false">Reset password</string>
-    <string name="txt_history" translatable="false">History</string>
-    <string name="txt_plus" translatable="false">+</string>
-    <string name="txt_open_rooms" translatable="false">Open rooms</string>
-    <string name="txt_rooms" translatable="false">Rooms</string>
-    <string name="txt_send_a_message" translatable="false">Send a message</string>
-    <string name="txt_voice_comms" translatable="false">Voice Communications</string>
-    <string name="txt_language" translatable="false">Language</string>
-    <string name="txt_voice_pitch" translatable="false">Voice pitch</string>
-    <string name="txt_voice_rate" translatable="false">Voice rate</string>
-    <string name="txt_select_character_voice" translatable="false">Select Character / Voice</string>
+    <string name="app_name">KadiTiri</string>
+    <string name="txt_home_title">Welcome to Kadi Tiri</string>
+    <string name="txt_enter_username">Enter Username</string>
+    <string name="txt_new_room">New Room</string>
+    <string name="txt_enter_room_code">Enter Room Code</string>
+    <string name="txt_join_room">Join Room</string>
+    <string name="error_create_room">Please enter valid username</string>
+    <string name="error_duplicate_friend_cards">You cannot select the same friend card twice</string>
+    <string name="txt_start_game">Start Game</string>
+    <string name="txt_room_code">Room Code</string>
+    <string name="txt_participants_count">Participants (%1$d)</string>
+    <string name="txt_waiting_for_host_to_start">Waiting for host to start…</string>
+    <string name="txt_leave_room">Leave Room</string>
+    <string name="txt_host_you">Host (You)</string>
+    <string name="txt_host">Host</string>
+    <string name="txt_you">You</string>
+    <string name="txt_room_and_code">Room: %1$s</string>
+    <string name="txt_host_and_name">Host: %1$s</string>
+    <string name="txt_trump_and_suit">Trump: %1$s</string>
+    <string name="txt_waiting_for_host_to_setup_game">Waiting for host to setup game…</string>
+    <string name="txt_you_can_check_your_cards_below">You can check your cards below</string>
+    <string name="txt_your_turn">Your Turn</string>
+    <string name="txt_players_turn">%1$s\'s Turn</string>
+    <string name="txt_table_empty">Table Empty</string>
+    <string name="txt_your_hand">Your Hand</string>
+    <string name="lbl_card_lift">card_lift</string>
+    <string name="txt_winner">Winner!</string>
+    <string name="txt_player_won_this_round">%1$s won this round!</string>
+    <string name="txt_highest_bidder">Bidder: %1$s</string>
+    <string name="txt_select_trump_suit">Select Trump Suit</string>
+    <string name="txt_select_first_player">Select First Player</string>
+    <string name="txt_start_round">Start Round</string>
+    <string name="txt_game_over">Game Over!</string>
+    <string name="txt_final_standings">Final Standings</string>
+    <string name="txt_player_pts">%1$d pts</string>
+    <string name="txt_need_at_least_4_players_to_start">Need at least 4 players to start</string>
+    <string name="txt_friends">Friends:</string>
+    <string name="txt_original_bid">Original bid: %1$d</string>
+    <string name="txt_room_code_is_empty">Room code is empty</string>
+    <string name="txt_not_your_turn">Not your turn!</string>
+    <string name="txt_you_must_follow_suit">You must follow suit!</string>
+    <string name="txt_bidding_phase">Bidding Phase</string>
+    <string name="txt_current_bid">Current Bid: %1$d</string>
+    <string name="txt_bidder">Bidder: %1$s</string>
+    <string name="txt_you_have_passed_for_this_round">You have passed for this round.</string>
+    <string name="txt_your_bid_max">Your Bid (Max: %1$d)</string>
+    <string name="txt_place_bid">Place Bid</string>
+    <string name="txt_pass">Pass</string>
+    <string name="txt_waiting_for_players_to_bid">Waiting for players to bid…</string>
+    <string name="txt_please_enter_a_valid_bid">Please enter a valid bid</string>
+    <string name="txt_bid_must_be_higher_than">Bid must be higher than %1$d</string>
+    <string name="txt_bid_must_be_a_multiple_of_5">Bid must be a multiple of 5</string>
+    <string name="txt_you_cannot_bid_again">You cannot bid again</string>
+    <string name="txt_bid_cannot_exceed_max_bid">Bid cannot exceed %1$d</string>
+    <string name="txt_waiting_for_to_select_trump_and_friends">Waiting for %1$s to select trump and friends…</string>
+    <string name="txt_select_friends">Select Friends (%1$d)</string>
+    <string name="txt_friend_nth">Friend %1$d</string>
+    <string name="txt_friends_count">"Friends: %1$d"</string>
+    <string name="txt_bonus_friend_threshold">"Bonus friend at: %1$d"</string>
+    <string name="txt_team_bidder">Bidder Team</string>
+    <string name="txt_team_non_bidder">Non-Bidder Team</string>
+    <string name="txt_team_won">%1$s Won!</string>
+    <string name="txt_team_score">Team Score: %1$d</string>
+    <string name="txt_bid_target">Bid Target: %1$d</string>
+    <string name="txt_unknown_friend">Unknown</string>
+    <string name="txt_username">Username</string>
+    <string name="txt_email">Email</string>
+    <string name="txt_password">Password</string>
+    <string name="btn_login">Login</string>
+    <string name="txt_don_t_have_an_account_sign_up">Don\'t have an account? Sign up</string>
+    <string name="btn_sign_up">Sign up</string>
+    <string name="txt_already_have_an_account_login">Already have an account? Login</string>
+    <string name="txt_welcome_back">Welcome Back!</string>
+    <string name="txt_log_in_to_continue_your_card_game_adventure">Log in to continue your card game adventure.</string>
+    <string name="txt_create_an_account">Create an account</string>
+    <string name="txt_join_the_community_and_start_playing">Join the community and start playing!</string>
+    <string name="email_not_valid">Email is not valid</string>
+    <string name="password_too_short">Password should be at least 4 characters</string>
+    <string name="txt_login_successful">Login successful!</string>
+    <string name="txt_signup_successful">Signup successful!</string>
+    <string name="username_empty">Username cannot be empty</string>
+    <string name="txt_password_reset_email_sent">Password reset email sent to registered email</string>
+    <string name="txt_forgot_password">Forgot password?</string>
+    <string name="txt_save">Save</string>
+    <string name="txt_logout">Logout</string>
+    <string name="txt_select_an_image">Select an Image</string>
+    <string name="txt_cancel">Cancel</string>
+    <string name="txt_profile">Profile</string>
+    <string name="txt_no_rooms_available">No rooms available to join!</string>
+    <string name="txt_search_by_room_or_host">Search by room or host</string>
+    <string name="txt_my_score">My Score: %1$d</string>
+    <string name="txt_question_mark">\?</string>
+    <string name="txt_all_available_rooms_to_join">All available rooms to join</string>
+    <string name="txt_all_joined_rooms">All joined rooms</string>
+    <string name="txt_no_rooms_joined">You haven\'t joined any room yet!</string>
+    <string name="txt_confirm">Confirm</string>
+    <string name="txt_log_out_title">Logout</string>
+    <string name="txt_log_out_message">Are you sure you want to logout of the application?</string>
+    <string name="txt_join_room_title">Join room?</string>
+    <string name="txt_join_room_message">"Are you sure you want to join this room?</string>
+    <string name="txt_join_room_sub_message">Room code: %1$s</string>
+    <string name="txt_how_to_play">How to Play</string>
+    <string name="txt_onboarding_screen_title">Welcome to KadiTiri!</string>
+    <string name="txt_onboarding_screen_subtitle">The goal is to win rounds, collect point cards, and help your team score enough points to meet its bid.</string>
+    <string name="txt_next">Next</string>
+    <string name="txt_skip">Skip</string>
+    <string name="txt_onboarding_points_screen_title">Know Your Points</string>
+    <string name="txt_onboarding_points_screen_subtitle">Only some cards have point values. Winning rounds with these cards is how you score.</string>
+    <string name="txt_onboarding_bidding_screen_title">Making a Bid</string>
+    <string name="txt_onboarding_bidding_screen_subtitle">Players take turns bidding on the total points they believe their team can collect. The highest bidder wins the bid and gets to lead.</string>
+    <string name="txt_onboarding_bid_winner_title">Bid Winner\'s Power</string>
+    <string name="txt_onboarding_bid_winner_subtitle">The bid winner chooses a Trump Suit (the most powerful suit) and secretly calls for Friends by naming specific cards (e.g., \'First Ace of Spades\').</string>
+    <string name="txt_onboarding_play_round_title">Playing the Cards</string>
+    <string name="txt_onboarding_play_round_subtitle">You must follow the suit of the first card played in a round. If you don\'t have one, you can play a powerful Trump card to try and win the round.</string>
+    <string name="txt_onboarding_play_round_information">First card played was of Heart but last player didn\'t had any heart card and decided to play the trump and wins the round</string>
+    <string name="txt_let_s_play">Let\'s Play!</string>
+    <string name="txt_onboarding_win_condition_title">Winning the Game</string>
+    <string name="txt_onboarding_win_condition_subtitle">At the end, points are tallied. If the Bidder\'s team scores equal to or more than their bid, they win! Otherwise, the non-bidding team wins.</string>
+    <string name="txt_onboarding_win_content_bid">Bid: 160</string>
+    <string name="txt_bidder_team_score">"Bidder Team Score: "</string>
+    <string name="txt_onboarding_points_screen_card_points_title">%1$d points %2$s</string>
+    <string name="txt_voting_phase">Voting Phase</string>
+    <string name="txt_all_players_passed">All players passed without bidding.\nWhat would you like to do?</string>
+    <string name="txt_votes_cast">Votes: %1$d / %2$d</string>
+    <string name="txt_reshuffle">Reshuffle</string>
+    <string name="txt_bid_with_current_cards">Re-Bid</string>
+    <string name="txt_waiting_for_other_votes">Your vote has been cast.\nWaiting for other players…</string>
+    <string name="txt_voted_to_bid">%1$s voted to bid with current cards</string>
+    <string name="txt_players_remaining">%1$d of %2$d players remaining</string>
+    <string name="txt_forgot_password_dialog_message">Do you want to get a password reset link to your registered email?</string>
+    <string name="txt_please_enter_valid_email_to_continue">Please enter valid email to continue</string>
+    <string name="txt_reset_password">Reset password</string>
+    <string name="txt_history">History</string>
+    <string name="txt_plus">+</string>
+    <string name="txt_open_rooms">Open rooms</string>
+    <string name="txt_rooms">Rooms</string>
+    <string name="txt_send_a_message">Send a message</string>
+    <string name="txt_voice_comms">Voice Communications</string>
+    <string name="txt_language">Language</string>
+    <string name="txt_voice_pitch">Voice pitch</string>
+    <string name="txt_voice_rate">Voice rate</string>
+    <string name="txt_select_character_voice">Select Character / Voice</string>
     <string name="txt_test_voice_message">Hello!</string>
-    <string name="txt_voice_type" translatable="false">Voice %1$d</string>
-    <string name="txt_update_required_to_continue_playing" translatable="false">Update required to continue playing</string>
-    <string name="no_internet_title" translatable="false">No Connection</string>
-    <string name="no_internet_description" translatable="false">Please check your internet connection and restart the app to continue playing.</string>
-    <string name="btn_exit" translatable="false">Exit</string>
+    <string name="txt_voice_type">Voice %1$d</string>
+    <string name="txt_update_required_to_continue_playing">Update required to continue playing</string>
+    <string name="no_internet_title">No Connection</string>
+    <string name="no_internet_description">Please check your internet connection and restart the app to continue playing.</string>
+    <string name="btn_exit">Exit</string>
+    <string name="txt_score">Score: %1$d</string>
 
     <!-- In-Game Communications -->
     <string-array name="game_comms">

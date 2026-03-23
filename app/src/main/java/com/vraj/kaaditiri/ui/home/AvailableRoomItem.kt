@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -27,10 +28,34 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.models.RoomDto
+import com.vraj.kaaditiri.data.models.User
+import com.vraj.kaaditiri.ui.model.GameUiState
+import com.vraj.kaaditiri.ui.theme.LostRoomBackground
+import com.vraj.kaaditiri.ui.theme.WonRoomBackground
 
 @Composable
-fun AvailableRoomItem(roomCode: String, room: RoomDto, onJoin: @Composable () -> Unit) {
+fun AvailableRoomItem(
+    currentUser: User? = null,
+    room: GameUiState,
+    onJoin: @Composable () -> Unit
+) {
     val triggerClick = remember { mutableStateOf(false) }
+    val didWon by remember {
+        mutableStateOf(
+            when (room.state) {
+                RoomDto.State.RESULT.name -> {
+                    val biddingPlayers = room.getBiddingTeamPlayers()
+                    val didBidderTeamWin = biddingPlayers.sumOf { it.score } >= room.currentBid
+                    currentUser?.let { user ->
+                        biddingPlayers.any { it.user.userId == user.userId } == didBidderTeamWin
+                    }
+                }
+
+                else -> null
+            }
+        )
+    }
+    val textColor = didWon?.let { colorScheme.onPrimary } ?: colorScheme.primary
 
     Card(
         modifier = Modifier
@@ -38,7 +63,10 @@ fun AvailableRoomItem(roomCode: String, room: RoomDto, onJoin: @Composable () ->
             .clickable { triggerClick.value = true },
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = colorScheme.onPrimary)
+        colors = CardDefaults.cardColors(
+            containerColor = (didWon?.let { if (it) WonRoomBackground else LostRoomBackground }
+                ?: colorScheme.onPrimary).copy(alpha = 0.75f)
+        )
     ) {
         Row(
             modifier = Modifier
@@ -49,20 +77,19 @@ fun AvailableRoomItem(roomCode: String, room: RoomDto, onJoin: @Composable () ->
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.txt_room_and_code, roomCode),
+                    text = stringResource(R.string.txt_room_and_code, room.roomCode),
                     style = typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = colorScheme.primary
+                    color = textColor
                 )
                 Text(
                     text = stringResource(
                         R.string.txt_host_and_name,
-                        room.toUiState(roomCode).getHostname()
+                        room.getHostname()
                     ),
                     style = typography.bodyMedium,
-                    color = colorScheme.primary,
+                    color = textColor,
                     modifier = Modifier
-                        .fillMaxWidth(0.5f)
                         .basicMarquee(3)
                 )
             }
@@ -78,7 +105,7 @@ fun AvailableRoomItem(roomCode: String, room: RoomDto, onJoin: @Composable () ->
                     Icon(
                         imageVector = Icons.Default.Group,
                         contentDescription = "Players",
-                        tint = colorScheme.primary,
+                        tint = didWon?.let { colorScheme.onPrimary } ?: colorScheme.primary,
                         modifier = Modifier.size(20.dp)
                     )
 
@@ -86,24 +113,20 @@ fun AvailableRoomItem(roomCode: String, room: RoomDto, onJoin: @Composable () ->
                         text = "${room.participants.size}",
                         style = typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = colorScheme.primary
+                        color = textColor
                     )
                 }
 
                 Text(
-                    text = room.roomStateForJoinedRoom,
+                    text = didWon?.let {
+                        stringResource(
+                            R.string.txt_score,
+                            room.scores.getOrDefault(currentUser?.userId.orEmpty(), 0)
+                        )
+                    } ?: room.roomStateForJoinedRoom,
                     style = typography.bodyMedium,
-                    color = when (room.state) {
-                        RoomDto.State.WAITING.name,
-                        RoomDto.State.BIDDING.name,
-                        RoomDto.State.VOTING.name,
-                        RoomDto.State.TRUMP_SELECTION.name -> colorScheme.primary
-
-                        else -> colorScheme.secondary
-                    },
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                    color = textColor,
+                    fontWeight = FontWeight.SemiBold
                 )
             }
         }
