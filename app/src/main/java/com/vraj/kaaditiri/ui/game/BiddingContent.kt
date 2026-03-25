@@ -69,9 +69,9 @@ fun BiddingContent(
             fontWeight = FontWeight.Bold
         )
 
-        BiddingProgressBar(
-            totalPlayers = uiState.participants.size,
-            activeBidders = uiState.activeBidders.size,
+        BiddingStatusHeader(
+            participants = uiState.participants,
+            activeBidders = uiState.activeBidders,
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -273,35 +273,51 @@ private fun BidButtonsBlock(
 }
 
 @Composable
-private fun BiddingProgressBar(
-    totalPlayers: Int,
-    activeBidders: Int,
+private fun BiddingStatusHeader(
+    participants: List<User>,
+    activeBidders: List<String>,
     modifier: Modifier = Modifier
 ) {
-    val passed = totalPlayers - activeBidders
+    val totalPlayers = participants.size
+    val remainingBidders = activeBidders.size
+    val passed = totalPlayers - remainingBidders
+    
     val progress by animateFloatAsState(
         targetValue = if (totalPlayers > 0) passed.toFloat() / totalPlayers else 0f,
         label = "bidding_progress"
     )
 
+    val remainingNames = participants
+        .filter { activeBidders.contains(it.userId) }
+        .map { it.username }
+
+    val statusText = when {
+        remainingBidders == 0 -> "Bidding finished"
+        remainingBidders <= 3 -> "Waiting for: ${remainingNames.joinToString(", ")}"
+        else -> stringResource(R.string.txt_players_remaining, remainingBidders, totalPlayers)
+    }
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         LinearProgressIndicator(
             progress = { progress },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(6.dp),
+                .height(6.dp)
+                .background(colorScheme.primary, RoundedCornerShape(3.dp)),
             color = colorScheme.secondary,
-            trackColor = colorScheme.onPrimary.copy(alpha = 0.15f),
+            trackColor = Color.Transparent,
             drawStopIndicator = {}
         )
 
         Text(
-            text = stringResource(R.string.txt_players_remaining, activeBidders, totalPlayers),
+            text = statusText,
             style = typography.labelSmall,
-            modifier = Modifier.padding(top = 4.dp)
+            color = colorScheme.primary,
+            textAlign = TextAlign.Center
         )
     }
 }
