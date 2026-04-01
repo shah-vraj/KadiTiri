@@ -46,14 +46,15 @@ data class RoomDto(
         val rawThreshold = (totalPointsInGame * 0.70)
         val bonusFriendThreshold = (ceil(rawThreshold / 5.0) * 5).toInt()
 
-        val bidderTeamSize = if (canHaveEvenTeamSize) totalPlayers / 2
-        else ceil(totalPlayers / 3.0).toInt()
-        val bonusFriends = if (canHaveEvenTeamSize) 0
-        else if (currentBid >= bonusFriendThreshold) 1 else 0
+        val bidderTeamSize = totalPlayers / 2
+        val bonusFriends = when {
+            canHaveEvenTeamSize -> 0
+            currentBid >= bonusFriendThreshold -> 1
+            else -> 0
+        }
 
         val baseFriends = (bidderTeamSize - 1).coerceAtLeast(0)
-        val friendsCount =
-            (baseFriends + bonusFriends).coerceAtMost(ceil(totalPlayers / 2.0).toInt() - 1)
+        val friendsCount = baseFriends + bonusFriends
 
         return GameUiState(
             roomCode = roomCode,
