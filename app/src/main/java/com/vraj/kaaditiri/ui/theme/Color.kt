@@ -11,5 +11,5 @@ val TableBackgroundColor = Color(0xFF35654D)
 val TableBorderColor = Color(0xFF1A3326)
 val RedSuitColor = Color(0xFFE53935)
 
-val LostRoomBackground = Color(0xFFDC2A2A)
-val WonRoomBackground = Color(0xFF00AA55)
+val LostRoomBackground = Color(0xFFFFCDD2)
+val WonRoomBackground = Color(0xFFC8E6C9)
