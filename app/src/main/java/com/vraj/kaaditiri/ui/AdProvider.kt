@@ -17,6 +17,7 @@ import com.google.android.gms.ads.AdView
 
 object AdProvider {
     private var adView: AdView? = null
+    private var activeAdComposables = 0
     private const val USE_TEST_AD = false
     private val AD_UNIT_ID by lazy {
         if (USE_TEST_AD)
@@ -25,21 +26,38 @@ object AdProvider {
             "ca-app-pub-8992410147925175/8158942292"
     }
 
-    fun getAdView(context: Context): AdView = adView ?: run {
-        val displayMetrics = context.resources.displayMetrics
-        val screenWidth = (displayMetrics.widthPixels / displayMetrics.density).toInt()
-        val adSize =
-            AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, screenWidth)
-        AdView(context).apply {
+    fun getAdView(context: Context): AdView = adView ?: synchronized(this) {
+        adView ?: AdView(context).apply {
+            val displayMetrics = context.resources.displayMetrics
+            val screenWidth = (displayMetrics.widthPixels / displayMetrics.density).toInt()
+            val adSize =
+                AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, screenWidth)
             adUnitId = AD_UNIT_ID
             setAdSize(adSize)
             loadAd(AdRequest.Builder().build())
+            adView = this
+        }
+    }
+
+    fun onAdComposed() {
+        activeAdComposables++
+        if (activeAdComposables > 0) {
+            adView?.resume()
+        }
+    }
+
+    fun onAdDisposed() {
+        activeAdComposables--
+        if (activeAdComposables <= 0) {
+            activeAdComposables = 0
+            adView?.pause()
         }
     }
 
     fun destroy() {
         adView?.destroy()
         adView = null
+        activeAdComposables = 0
     }
 }
 
@@ -49,8 +67,8 @@ fun TopBannerAd(modifier: Modifier = Modifier) {
     val lifecycleOwner = LocalLifecycleOwner.current
 
     DisposableEffect(lifecycleOwner) {
+        val adView = AdProvider.getAdView(context)
         val observer = LifecycleEventObserver { _, event ->
-            val adView = AdProvider.getAdView(context)
             when (event) {
                 Lifecycle.Event.ON_RESUME -> adView.resume()
                 Lifecycle.Event.ON_PAUSE -> adView.pause()
@@ -59,9 +77,11 @@ fun TopBannerAd(modifier: Modifier = Modifier) {
         }
 
         lifecycleOwner.lifecycle.addObserver(observer)
+        AdProvider.onAdComposed()
 
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
+            AdProvider.onAdDisposed()
         }
     }
 
