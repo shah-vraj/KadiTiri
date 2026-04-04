@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,15 +19,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Scaffold
@@ -37,7 +37,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -45,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.models.CommunicationOverlay
 import com.vraj.kaaditiri.data.models.RoomDto
@@ -82,6 +85,8 @@ fun GameScreen(viewModel: MainViewModel) {
         uiState.currentCommunication?.message.orEmpty()
     }
 
+    var isShowingGameInfo by remember { mutableStateOf(false) }
+
     HandleToast(viewModel)
 
     LaunchedEffect(uiState.currentCommunication) {
@@ -113,17 +118,25 @@ fun GameScreen(viewModel: MainViewModel) {
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                GameScreenTopBar(
-                    uiState = uiState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .padding(bottom = 8.dp)
-                )
+                Box(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+                    IconButton(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .offset(y = (-12).dp),
+                        onClick = { isShowingGameInfo = true }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = "Game Info",
+                            tint = colorScheme.onPrimary
+                        )
+                    }
 
-                DeclaredFriendsContent(
-                    friends = uiState.friendCards
-                )
+                    DeclaredFriendsContent(
+                        modifier = Modifier.align(Alignment.Center),
+                        friends = uiState.friendCards
+                    )
+                }
 
                 CenterContent(
                     uiState = uiState,
@@ -160,6 +173,13 @@ fun GameScreen(viewModel: MainViewModel) {
                 )
             }
 
+            if (isShowingGameInfo) {
+                GameInfoDialog(
+                    uiState = uiState,
+                    onDismiss = { isShowingGameInfo = false }
+                )
+            }
+
             CommunicationOverlay(
                 isVisible = uiState.currentCommunication != null,
                 senderName = commSenderName,
@@ -171,54 +191,82 @@ fun GameScreen(viewModel: MainViewModel) {
 }
 
 @Composable
-private fun GameScreenTopBar(uiState: GameUiState, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column {
-            if (uiState.state != RoomDto.State.BIDDING.name) {
+private fun GameInfoDialog(
+    uiState: GameUiState,
+    onDismiss: () -> Unit
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Card(
+            colors = CardDefaults.cardColors(
+                containerColor = colorScheme.secondary.copy(alpha = 0.95f)
+            ),
+            elevation = CardDefaults.cardElevation(8.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .padding(24.dp)
+                    .fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
                 Text(
-                    text = stringResource(R.string.txt_current_bid, uiState.currentBid),
-                    color = colorScheme.onPrimary,
+                    text = stringResource(R.string.txt_game_details),
+                    style = typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
-                    style = typography.titleMedium
-                )
-            }
-
-            Text(
-                text = stringResource(R.string.txt_room_and_code, uiState.roomCode),
-                color = colorScheme.onPrimary,
-                style = typography.bodyMedium
-            )
-        }
-
-        uiState.trumpSuit?.let {
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = stringResource(R.string.txt_trump_and_suit, it),
-                    color = colorScheme.onPrimary,
-                    fontWeight = FontWeight.Bold,
-                    style = typography.titleMedium
+                    color = colorScheme.onPrimary
                 )
 
-                Text(
-                    text = stringResource(R.string.txt_highest_bidder, uiState.getBidWinnerName()),
-                    color = colorScheme.onPrimary,
-                    style = typography.bodyMedium,
-                    modifier = Modifier
-                        .widthIn(max = 200.dp)
-                        .basicMarquee(repeatDelayMillis = 10000, initialDelayMillis = 2000)
+                if (uiState.state != RoomDto.State.BIDDING.name) {
+                    InfoRow(
+                        label = stringResource(R.string.txt_current_bid_label),
+                        value = uiState.currentBid.toString()
+                    )
+                }
+
+                InfoRow(
+                    label = stringResource(R.string.txt_room_code_label),
+                    value = uiState.roomCode
                 )
+
+                uiState.trumpSuit?.let {
+                    InfoRow(
+                        label = stringResource(R.string.txt_trump_label),
+                        value = it
+                    )
+
+                    InfoRow(
+                        label = stringResource(R.string.txt_bid_winner_label),
+                        value = uiState.getBidWinnerName()
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun DeclaredFriendsContent(friends: List<String>) {
+private fun InfoRow(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = label,
+            style = typography.bodyLarge,
+            color = colorScheme.onPrimary.copy(alpha = 0.7f)
+        )
+        Text(
+            text = value,
+            style = typography.bodyLarge,
+            fontWeight = FontWeight.Bold,
+            color = colorScheme.onPrimary
+        )
+    }
+}
+
+@Composable
+private fun DeclaredFriendsContent(modifier: Modifier = Modifier, friends: List<String>) {
     AnimatedVisibility(
+        modifier = modifier,
         visible = friends.isNotEmpty(),
         enter = expandVertically() + fadeIn(),
         exit = shrinkVertically() + fadeOut()
@@ -249,6 +297,8 @@ private fun CenterContent(
     viewModel: MainViewModel,
     modifier: Modifier = Modifier
 ) {
+    val isMyTurn = uiState.turn == currentUser.userId
+
     Box(
         modifier = modifier,
         contentAlignment = Alignment.Center
@@ -283,6 +333,7 @@ private fun CenterContent(
             else -> {
                 TableContent(
                     uiState = uiState,
+                    isMyTurn = isMyTurn,
                     currentUsername = currentUser.username,
                 )
             }

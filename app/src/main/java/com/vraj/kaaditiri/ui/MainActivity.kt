@@ -21,6 +21,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -165,24 +166,47 @@ class MainActivity : ComponentActivity() {
         val isShowingOnboardingFromProfile by viewModel.isShowingOnboardingFromProfile.collectAsState()
 
         LaunchedEffect(uiState.state) {
-            when (uiState.state) {
-                RoomDto.State.NOT_READY.name ->
-                    navHostController.popBackStack(route = HomeScreenRoute, inclusive = false)
+            // 1. Check if the lifecycle is RESUMED.
+            // If it's STARTED or DESTROYING (like during a back gesture), don't navigate.
+            val lifecycleState = navHostController.currentBackStackEntry?.lifecycle?.currentState
+            if (lifecycleState != Lifecycle.State.RESUMED) return@LaunchedEffect
 
-                RoomDto.State.WAITING.name ->
-                    if (navHostController.currentDestination?.route != WaitingScreenRoute::class.qualifiedName)
-                        navHostController.navigate(WaitingScreenRoute) { popUpTo(HomeScreenRoute) }
+            when (uiState.state) {
+                RoomDto.State.NOT_READY.name -> {
+                    if (navHostController.previousBackStackEntry != null)
+                        navHostController.popBackStack(route = HomeScreenRoute, inclusive = false)
+                }
+
+                RoomDto.State.WAITING.name -> {
+                    val currentRoute = navHostController.currentDestination?.route
+                    val targetRoute = WaitingScreenRoute::class.qualifiedName
+                    if (currentRoute != targetRoute) {
+                        navHostController.navigate(WaitingScreenRoute) {
+                            popUpTo(HomeScreenRoute)
+                        }
+                    }
+                }
 
                 RoomDto.State.BIDDING.name,
                 RoomDto.State.VOTING.name,
                 RoomDto.State.TRUMP_SELECTION.name,
-                RoomDto.State.PLAYING.name ->
-                    if (navHostController.currentDestination?.route != GameScreenRoute::class.qualifiedName)
-                        navHostController.navigate(GameScreenRoute) { popUpTo(HomeScreenRoute) }
+                RoomDto.State.PLAYING.name -> {
+                    val currentRoute = navHostController.currentDestination?.route
+                    val targetRoute = GameScreenRoute::class.qualifiedName
+                    if (currentRoute != targetRoute) {
+                        navHostController.navigate(GameScreenRoute) {
+                            popUpTo(HomeScreenRoute)
+                        }
+                    }
+                }
 
-                RoomDto.State.RESULT.name ->
-                    if (navHostController.currentDestination?.route != ResultsScreenRoute::class.qualifiedName)
+                RoomDto.State.RESULT.name -> {
+                    val currentRoute = navHostController.currentDestination?.route
+                    val targetRoute = ResultsScreenRoute::class.qualifiedName
+                    if (currentRoute != targetRoute) {
                         navHostController.navigate(ResultsScreenRoute)
+                    }
+                }
             }
         }
 
