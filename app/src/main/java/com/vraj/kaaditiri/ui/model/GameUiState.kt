@@ -67,6 +67,8 @@ data class GameUiState(
 
     fun getRoundWinnerName(): String = getUsernameFromId(roundWinner.orEmpty())
 
+    fun getPlayerTurnName(): String = getUsernameFromId(turn.orEmpty())
+
     fun getBiddingTeamPlayers(): List<PlayerDetails> = participants
         .filter { it.userId in bidderTeamMembers }
         .map { it.toPlayerDetail() }

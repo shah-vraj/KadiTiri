@@ -148,6 +148,11 @@
     <string name="no_internet_description">Please check your internet connection and restart the app to continue playing.</string>
     <string name="btn_exit">Exit</string>
     <string name="txt_score">Score: %1$d</string>
+    <string name="txt_game_details">Game Details</string>
+    <string name="txt_current_bid_label">Current Bid:</string>
+    <string name="txt_room_code_label">Room Code:</string>
+    <string name="txt_trump_label">Trump Suit:</string>
+    <string name="txt_bid_winner_label">Bid Winner:</string>
 
     <!-- In-Game Communications -->
     <string-array name="game_comms">

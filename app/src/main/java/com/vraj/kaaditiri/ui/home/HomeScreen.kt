@@ -17,6 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.ui.HandleAlertDialog
 import com.vraj.kaaditiri.ui.HandleToast
@@ -44,6 +47,7 @@ fun HomeScreen(
     onHowToPlayClick: () -> Unit,
     onLogout: () -> Unit
 ) {
+    val lifecycleOwner = LocalLifecycleOwner.current
     val uiState by viewModel.uiState.collectAsState()
     val availableRooms by viewModel.filteredAvailableRooms.collectAsState()
     val joinedRooms by viewModel.joinedRooms.collectAsState()
@@ -52,6 +56,8 @@ fun HomeScreen(
     val currentHomeScreenType by viewModel.currentHomeScreenType.collectAsState()
     val voiceName by viewModel.voiceName.collectAsState()
     val user by viewModel.user.collectAsState()
+    val lifecycleState by lifecycleOwner.lifecycle.currentStateAsState()
+
 
     val bottomNavigationItems = listOf(
         BottomNavigationItemData(
@@ -74,8 +80,9 @@ fun HomeScreen(
         )
     )
 
-    LaunchedEffect(Unit) {
-        viewModel.removeCurrentRoomListener()
+    LaunchedEffect(lifecycleState) {
+        if (lifecycleState == Lifecycle.State.RESUMED)
+            viewModel.removeCurrentRoomListener()
     }
 
     LaunchedEffect(voiceName) {

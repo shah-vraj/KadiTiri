@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.ui.model.GameUiState
@@ -40,6 +41,7 @@ import com.vraj.kaaditiri.ui.theme.TableBorderColor
 @Composable
 fun TableContent(
     uiState: GameUiState,
+    isMyTurn: Boolean,
     currentUsername: String
 ) {
     val playedCardsMap = uiState.currentGameWithPlayer.toMap()
@@ -67,6 +69,10 @@ fun TableContent(
             } ?: participants
         }
 
+    val currentGamePoints = remember(uiState.currentGameWithPlayer) {
+        uiState.currentGameWithPlayer.sumOf { it.second.points() }
+    }
+
     LaunchedEffect(uiState.currentGameWithPlayer.size) {
         if (uiState.currentGameWithPlayer.isNotEmpty()) {
             lazyListState.animateScrollToItem(uiState.currentGameWithPlayer.size - 1)
@@ -75,56 +81,86 @@ fun TableContent(
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(TableBackgroundColor, RoundedCornerShape(16.dp))
-            .border(2.dp, TableBorderColor, RoundedCornerShape(16.dp)),
-        contentAlignment = Alignment.Center
+    Column (
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (roundPlayerOrder.isEmpty()) {
-            Text(
-                stringResource(R.string.txt_table_empty),
-                color = Color.White.copy(alpha = 0.5f),
-                style = typography.titleMedium
-            )
-        } else {
-            LazyRow(
-                state = lazyListState,
-                horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 24.dp)
-            ) {
-                items(roundPlayerOrder) { player ->
-                    val card = playedCardsMap[player.userId]
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Image(
-                            painter = painterResource(id = getImageId(player.profilePicture)),
-                            contentDescription = "User Avatar",
-                            modifier = Modifier
-                                .size(45.dp)
-                                .clip(CircleShape)
-                                .padding(5.dp)
-                        )
+        Text(
+            text = if (isMyTurn)
+                stringResource(R.string.txt_your_turn)
+            else stringResource(R.string.txt_players_turn, uiState.getPlayerTurnName()),
+            style = typography.titleLarge,
+            color = if (isMyTurn) colorScheme.tertiary else colorScheme.onPrimary,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(vertical = 5.dp)
+        )
 
-                        card?.let {
-                            PlayingCard(card = it, onClick = { })
-                        } ?: DummyCard()
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(TableBackgroundColor, RoundedCornerShape(16.dp))
+                .border(2.dp, TableBorderColor, RoundedCornerShape(16.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            if (roundPlayerOrder.isEmpty()) {
+                Text(
+                    stringResource(R.string.txt_table_empty),
+                    color = Color.White.copy(alpha = 0.5f),
+                    style = typography.titleMedium
+                )
+            } else {
+                LazyRow(
+                    state = lazyListState,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 24.dp)
+                ) {
+                    items(roundPlayerOrder) { player ->
+                        val card = playedCardsMap[player.userId]
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Image(
+                                painter = painterResource(id = getImageId(player.profilePicture)),
+                                contentDescription = "User Avatar",
+                                modifier = Modifier
+                                    .size(45.dp)
+                                    .clip(CircleShape)
+                                    .padding(5.dp)
+                            )
 
-                        Text(
-                            text = player.username,
-                            color = colorScheme.onPrimary,
-                            style = typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier
-                                .alpha(if (player.username == currentUsername) 1f else 0.5f)
-                        )
+                            card?.let {
+                                PlayingCard(card = it, onClick = { })
+                            } ?: DummyCard()
+
+                            Text(
+                                text = player.username,
+                                color = colorScheme.onPrimary,
+                                style = typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier
+                                    .alpha(if (player.username == currentUsername) 1f else 0.5f)
+                            )
+                        }
                     }
+                }
+
+                if (currentGamePoints > 0) {
+                    Text(
+                        text = currentGamePoints.toString(),
+                        style = typography.labelSmall,
+                        color = colorScheme.primary,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .clip(RoundedCornerShape(topEnd = 16.dp, bottomStart = 16.dp))
+                            .background(colorScheme.onPrimary)
+                            .padding(5.dp)
+                    )
                 }
             }
         }
     }
+
 }
