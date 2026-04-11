@@ -18,6 +18,6 @@ enum class Suit {
 
     fun color(): Color = when(this) {
         HEARTS, DIAMONDS -> RedSuitColor
-        CLUBS, SPADES -> Color.Companion.Black
+        CLUBS, SPADES -> Color.Black
     }
 }

@@ -1,4 +1,4 @@
-package com.vraj.kaaditiri.data.models
+package com.vraj.kaaditiri.ui.game
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
