@@ -1,9 +1,9 @@
 package com.vraj.kaaditiri.data.models
 
-import com.vraj.kaaditiri.data.DeckGenerator.NO_OF_PLAYERS_PER_DECK
-import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_POINTS_IN_ONE_DECK
 import com.vraj.kaaditiri.ui.model.GameUiState
 import com.vraj.kaaditiri.util.CardSerializer
+import com.vraj.kaaditiri.util.DeckGenerator.NO_OF_PLAYERS_PER_DECK
+import com.vraj.kaaditiri.util.DeckGenerator.TOTAL_POINTS_IN_ONE_DECK
 import java.time.Instant
 import kotlin.math.ceil
 

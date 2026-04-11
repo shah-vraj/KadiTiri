@@ -31,12 +31,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.vraj.kaaditiri.R
-import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_CARDS_IN_ONE_DECK
-import com.vraj.kaaditiri.data.DeckGenerator.TOTAL_POINTS_IN_ONE_DECK
 import com.vraj.kaaditiri.data.models.User
 import com.vraj.kaaditiri.ui.base.BaseButton
 import com.vraj.kaaditiri.ui.base.BaseTextField
 import com.vraj.kaaditiri.ui.model.GameUiState
+import com.vraj.kaaditiri.util.DeckGenerator.TOTAL_CARDS_IN_ONE_DECK
+import com.vraj.kaaditiri.util.DeckGenerator.TOTAL_POINTS_IN_ONE_DECK
 
 @Composable
 fun BiddingContent(
@@ -58,7 +58,7 @@ fun BiddingContent(
             .fillMaxWidth()
             .padding(16.dp)
             .background(colorScheme.background, RoundedCornerShape(16.dp))
-            .padding(24.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp)
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -307,6 +307,7 @@ private fun BiddingStatusHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(6.dp)
+                .padding(horizontal = 5.dp)
                 .background(colorScheme.primary, RoundedCornerShape(3.dp)),
             color = colorScheme.secondary,
             trackColor = Color.Transparent,

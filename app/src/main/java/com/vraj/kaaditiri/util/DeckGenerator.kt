@@ -1,4 +1,4 @@
-package com.vraj.kaaditiri.data
+package com.vraj.kaaditiri.util
 
 import com.vraj.kaaditiri.data.models.Card
 import com.vraj.kaaditiri.data.models.Rank

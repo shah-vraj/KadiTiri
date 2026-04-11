@@ -41,13 +41,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vraj.kaaditiri.R
-import com.vraj.kaaditiri.data.DeckGenerator
 import com.vraj.kaaditiri.data.models.Rank
 import com.vraj.kaaditiri.data.models.Suit
 import com.vraj.kaaditiri.data.models.User
 import com.vraj.kaaditiri.ui.base.BaseButton
 import com.vraj.kaaditiri.ui.model.FriendCard
 import com.vraj.kaaditiri.ui.model.GameUiState
+import com.vraj.kaaditiri.util.DeckGenerator
 
 @Composable
 fun TrumpSelectionContent(
