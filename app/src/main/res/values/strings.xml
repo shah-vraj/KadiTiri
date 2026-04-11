@@ -153,36 +153,4 @@
     <string name="txt_room_code_label">Room Code:</string>
     <string name="txt_trump_label">Trump Suit:</string>
     <string name="txt_bid_winner_label">Bid Winner:</string>
-
-    <!-- In-Game Communications -->
-    <string-array name="game_comms">
-        <item>Hello everyone!</item>
-        <item>Good luck!</item>
-        <item>I literally got the worst cards!</item>
-        <item>I\'ll pass.</item>
-        <item>Let\'s vote for reshuffle</item>
-        <item>Oh my god, previous cards were better than this</item>
-        <item>I promise I will be a good friend</item>
-        <item>I bet you will win this</item>
-        <item>I bet you will lose this</item>
-        <item>Bid higher!</item>
-        <item>Please don\'t bid higher</item>
-        <item>Don\'t you dare take this hand!</item>
-        <item>Please leave this hand for me</item>
-        <item>Is that all you\'ve got?</item>
-        <item>Yes</item>
-        <item>No</item>
-        <item>I was not expecting that!</item>
-        <item>Please help me my friend!</item>
-        <item>Can I get one of my friend on this?</item>
-        <item>My turn?</item>
-        <item>Your turn!</item>
-        <item>Hurry up!</item>
-        <item>I need a moment.</item>
-        <item>Oops!</item>
-        <item>Wow!</item>
-        <item>Haha!</item>
-        <item>Well played!</item>
-        <item>Good one!</item>
-    </string-array>
 </resources>

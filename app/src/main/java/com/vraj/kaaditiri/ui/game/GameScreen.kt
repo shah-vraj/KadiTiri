@@ -3,14 +3,15 @@ package com.vraj.kaaditiri.ui.game
 import android.annotation.SuppressLint
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,9 +19,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Info
@@ -32,6 +35,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,6 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -49,8 +54,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.vraj.kaaditiri.R
-import com.vraj.kaaditiri.data.models.CommunicationOverlay
 import com.vraj.kaaditiri.data.models.RoomDto
+import com.vraj.kaaditiri.data.models.Suit
 import com.vraj.kaaditiri.data.models.User
 import com.vraj.kaaditiri.ui.HandleToast
 import com.vraj.kaaditiri.ui.TopBannerAd
@@ -112,38 +117,25 @@ fun GameScreen(viewModel: MainViewModel) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(16.dp)
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 16.dp)
         ) {
             Column(
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Box(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
-                    IconButton(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .offset(y = (-12).dp),
-                        onClick = { isShowingGameInfo = true }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Info,
-                            contentDescription = "Game Info",
-                            tint = colorScheme.onPrimary
-                        )
-                    }
-
-                    DeclaredFriendsContent(
-                        modifier = Modifier.align(Alignment.Center),
-                        friends = uiState.friendCards
-                    )
-                }
+                GameTopInfo(
+                    currentUser = user,
+                    uiState = uiState,
+                    onInfoClick = { isShowingGameInfo = true }
+                )
 
                 CenterContent(
                     uiState = uiState,
                     currentUser = user,
                     viewModel = viewModel,
                     modifier = Modifier
-                        .padding(top = 20.dp)
+                        .padding(top = 8.dp)
                         .weight(1f)
                         .fillMaxWidth()
                 )
@@ -263,29 +255,104 @@ private fun InfoRow(label: String, value: String) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DeclaredFriendsContent(modifier: Modifier = Modifier, friends: List<String>) {
-    AnimatedVisibility(
-        modifier = modifier,
-        visible = friends.isNotEmpty(),
-        enter = expandVertically() + fadeIn(),
-        exit = shrinkVertically() + fadeOut()
-    ) {
-        if (friends.isEmpty())
-            return@AnimatedVisibility
+private fun GameTopInfo(
+    currentUser: User,
+    uiState: GameUiState,
+    onInfoClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    if (uiState.bidWinner == null) return
+    if (uiState.state == RoomDto.State.BIDDING.name) return
+    if (uiState.state == RoomDto.State.VOTING.name) return
+    if (uiState.state == RoomDto.State.TRUMP_SELECTION.name && currentUser.userId == uiState.bidWinner)
+        return
 
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = stringResource(R.string.txt_friends),
-                color = colorScheme.onPrimary,
-                fontWeight = FontWeight.Bold,
-                style = typography.titleMedium
-            )
-            Text(
-                text = friends.joinToString(),
-                style = typography.titleSmall,
-                color = colorScheme.onPrimary
-            )
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = colorScheme.onPrimary.copy(alpha = 0.08f),
+        shape = RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp),
+        border = BorderStroke(0.5.dp, colorScheme.onPrimary.copy(alpha = 0.15f))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 10.dp)
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = uiState.getBidWinnerName(),
+                        style = typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colorScheme.onPrimary
+                    )
+
+                    Surface(
+                        color = colorScheme.onPrimary.copy(alpha = 0.15f),
+                        shape = RoundedCornerShape(6.dp)
+                    ) {
+                        Text(
+                            text = uiState.currentBid.toString(),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                            style = typography.labelSmall,
+                            color = colorScheme.onPrimary,
+                            fontWeight = FontWeight.Black
+                        )
+                    }
+
+                    uiState.trumpSuit?.let { trump ->
+                        val suitSymbol = try {
+                            Suit.valueOf(trump).symbol()
+                        } catch (_: Exception) {
+                            trump
+                        }
+                        Text(
+                            text = stringResource(R.string.txt_trump_and_suit, suitSymbol),
+                            style = typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colorScheme.onPrimary
+                        )
+                    }
+                }
+
+                if (uiState.friendCards.isNotEmpty()) {
+                    FlowRow(
+                        modifier = Modifier.padding(top = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        uiState.friendCards.forEach { friend ->
+                            Text(
+                                text = friend,
+                                style = typography.labelSmall,
+                                color = colorScheme.primary,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(colorScheme.onPrimary)
+                                    .padding(horizontal = 4.dp, vertical = 1.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            IconButton(
+                onClick = onInfoClick,
+                modifier = Modifier.size(28.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Info,
+                    contentDescription = "Game Info",
+                    tint = colorScheme.onPrimary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
     }
 }
@@ -412,12 +479,12 @@ private fun WinnerOverlay(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.7f)),
+                .background(Color.Black.copy(alpha = 0.2f)),
             contentAlignment = Alignment.Center
         ) {
             Card(
                 colors = CardDefaults.cardColors(
-                    containerColor = colorScheme.secondary.copy(alpha = 0.85f)
+                    containerColor = colorScheme.secondary
                 ),
                 modifier = Modifier.padding(32.dp),
                 elevation = CardDefaults.cardElevation(8.dp)

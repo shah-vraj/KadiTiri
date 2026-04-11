@@ -3,7 +3,6 @@ package com.vraj.kaaditiri.viewmodel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
 import com.vraj.kaaditiri.R
-import com.vraj.kaaditiri.data.DeckGenerator
 import com.vraj.kaaditiri.data.models.Card
 import com.vraj.kaaditiri.data.models.Communication
 import com.vraj.kaaditiri.data.models.PlayedCardDto
@@ -24,6 +23,7 @@ import com.vraj.kaaditiri.ui.model.TeamDetails
 import com.vraj.kaaditiri.util.AppToast
 import com.vraj.kaaditiri.util.AuthScreenRoute
 import com.vraj.kaaditiri.util.CardSerializer
+import com.vraj.kaaditiri.util.DeckGenerator
 import com.vraj.kaaditiri.util.HomeScreenRoute
 import com.vraj.kaaditiri.util.InternetNotAvailableRoute
 import com.vraj.kaaditiri.util.NetworkHelper
