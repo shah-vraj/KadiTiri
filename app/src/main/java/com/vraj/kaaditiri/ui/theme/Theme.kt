@@ -11,14 +11,28 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 
+// Material3 colorScheme mapped to the redesign tokens.
+// `primary` keeps the legacy meaning of "app canvas" (deep navy-black) so existing screens
+// that read colorScheme.primary as background continue to work. `secondary` keeps the
+// legacy meaning of "accent" (orange). `background` is the elevated surface used by
+// fields and cards on the dark canvas.
 private val colorScheme = darkColorScheme(
-    primary = DarkBlue,
-    onPrimary = Color.White,
-    secondary = Orange,
-    onSecondary = Color.White,
-    background = LightGray,
-    onBackground = RegularBlue,
-    tertiary = Gold
+    primary = KtBg,
+    onPrimary = KtOnBg,
+    secondary = KtAccent,
+    onSecondary = KtOnBg,
+    background = KtSurface,
+    onBackground = KtOnBg,
+    surface = KtSurface,
+    onSurface = KtOnBg,
+    surfaceVariant = KtSurface2,
+    onSurfaceVariant = KtOnBgMuted,
+    tertiary = KtHighlight,
+    onTertiary = KtBg,
+    error = KtDanger,
+    onError = KtOnBg,
+    outline = KtBorder,
+    outlineVariant = KtBorder
 )
 
 @Composable
@@ -27,13 +41,10 @@ fun KadiTiriTheme(content: @Composable () -> Unit) {
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            window.statusBarColor = colorScheme.primary.toArgb()
+            window.statusBarColor = KtBg.toArgb()
             WindowCompat.getInsetsController(window, view).apply {
-                // Show status bar
                 show(WindowInsetsCompat.Type.statusBars())
-                // Accepts status bar as part of UI. If false passed, content might go behind status bar
                 WindowCompat.setDecorFitsSystemWindows(window, true)
-                // Set True to have dark text in status bar (false for white text)
                 isAppearanceLightStatusBars = false
             }
         }

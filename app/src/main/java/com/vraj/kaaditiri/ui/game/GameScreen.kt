@@ -2,11 +2,13 @@ package com.vraj.kaaditiri.ui.game
 
 import android.annotation.SuppressLint
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,19 +25,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme.colorScheme
-import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,9 +44,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -60,7 +57,15 @@ import com.vraj.kaaditiri.data.models.User
 import com.vraj.kaaditiri.ui.HandleToast
 import com.vraj.kaaditiri.ui.TopBannerAd
 import com.vraj.kaaditiri.ui.model.GameUiState
-import com.vraj.kaaditiri.util.AppToast
+import com.vraj.kaaditiri.ui.theme.KtAccent
+import com.vraj.kaaditiri.ui.theme.KtBg
+import com.vraj.kaaditiri.ui.theme.KtBorder
+import com.vraj.kaaditiri.ui.theme.KtHighlight
+import com.vraj.kaaditiri.ui.theme.KtOnBg
+import com.vraj.kaaditiri.ui.theme.KtOnBgMuted
+import com.vraj.kaaditiri.ui.theme.KtSurface
+import com.vraj.kaaditiri.ui.theme.KtSurface2
+import com.vraj.kaaditiri.ui.theme.KtType
 import com.vraj.kaaditiri.viewmodel.MainViewModel
 import com.vraj.kaaditiri.data.models.Card as GameCard
 
@@ -96,8 +101,7 @@ fun GameScreen(viewModel: MainViewModel) {
 
     LaunchedEffect(uiState.currentCommunication) {
         uiState.currentCommunication?.let {
-            if (hasVoiceCommsEnabled)
-                viewModel.speak(it)
+            if (hasVoiceCommsEnabled) viewModel.speak(it)
         }
     }
 
@@ -105,11 +109,22 @@ fun GameScreen(viewModel: MainViewModel) {
         containerColor = Color.Transparent,
         topBar = { TopBannerAd(modifier = Modifier.statusBarsPadding()) },
         floatingActionButton = {
-            FloatingActionButton(
-                containerColor = colorScheme.secondary,
-                onClick = { viewModel.shouldShowCommsDialog(true) }
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(56.dp)
+                    .shadow(elevation = 24.dp, shape = CircleShape)
+                    .clip(CircleShape)
+                    .background(KtAccent)
+                    .padding(0.dp)
             ) {
-                Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = "Open Communications")
+                IconButton(onClick = { viewModel.shouldShowCommsDialog(true) }) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.Chat,
+                        contentDescription = "Open Communications",
+                        tint = KtOnBg
+                    )
+                }
             }
         }
     ) { innerPadding ->
@@ -183,53 +198,38 @@ fun GameScreen(viewModel: MainViewModel) {
 }
 
 @Composable
-private fun GameInfoDialog(
-    uiState: GameUiState,
-    onDismiss: () -> Unit
-) {
+private fun GameInfoDialog(uiState: GameUiState, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
-        Card(
-            colors = CardDefaults.cardColors(
-                containerColor = colorScheme.secondary.copy(alpha = 0.95f)
-            ),
-            elevation = CardDefaults.cardElevation(8.dp)
+        Column(
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier
+                .clip(RoundedCornerShape(20.dp))
+                .background(KtSurface)
+                .border(1.dp, KtBorder, RoundedCornerShape(20.dp))
+                .padding(24.dp)
+                .fillMaxWidth()
         ) {
-            Column(
-                modifier = Modifier
-                    .padding(24.dp)
-                    .fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.txt_game_details),
-                    style = typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = colorScheme.onPrimary
-                )
-
-                if (uiState.state != RoomDto.State.BIDDING.name) {
-                    InfoRow(
-                        label = stringResource(R.string.txt_current_bid_label),
-                        value = uiState.currentBid.toString()
-                    )
-                }
-
+            Text(
+                text = stringResource(R.string.txt_game_details),
+                style = KtType.h3,
+                color = KtOnBg
+            )
+            if (uiState.state != RoomDto.State.BIDDING.name) {
                 InfoRow(
-                    label = stringResource(R.string.txt_room_code_label),
-                    value = uiState.roomCode
+                    label = stringResource(R.string.txt_current_bid_label),
+                    value = uiState.currentBid.toString()
                 )
-
-                uiState.trumpSuit?.let {
-                    InfoRow(
-                        label = stringResource(R.string.txt_trump_label),
-                        value = it
-                    )
-
-                    InfoRow(
-                        label = stringResource(R.string.txt_bid_winner_label),
-                        value = uiState.getBidWinnerName()
-                    )
-                }
+            }
+            InfoRow(
+                label = stringResource(R.string.txt_room_code_label),
+                value = uiState.roomCode
+            )
+            uiState.trumpSuit?.let {
+                InfoRow(label = stringResource(R.string.txt_trump_label), value = it)
+                InfoRow(
+                    label = stringResource(R.string.txt_bid_winner_label),
+                    value = uiState.getBidWinnerName()
+                )
             }
         }
     }
@@ -241,17 +241,8 @@ private fun InfoRow(label: String, value: String) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(
-            text = label,
-            style = typography.bodyLarge,
-            color = colorScheme.onPrimary.copy(alpha = 0.7f)
-        )
-        Text(
-            text = value,
-            style = typography.bodyLarge,
-            fontWeight = FontWeight.Bold,
-            color = colorScheme.onPrimary
-        )
+        Text(text = label, style = KtType.body, color = KtOnBgMuted)
+        Text(text = value, style = KtType.bodyBold, color = KtOnBg)
     }
 }
 
@@ -266,60 +257,50 @@ private fun GameTopInfo(
     if (uiState.bidWinner == null) return
     if (uiState.state == RoomDto.State.BIDDING.name) return
     if (uiState.state == RoomDto.State.VOTING.name) return
-    if (uiState.state == RoomDto.State.TRUMP_SELECTION.name && currentUser.userId == uiState.bidWinner)
-        return
+    if (uiState.state == RoomDto.State.TRUMP_SELECTION.name && currentUser.userId == uiState.bidWinner) return
 
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = colorScheme.onPrimary.copy(alpha = 0.08f),
-        shape = RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp),
-        border = BorderStroke(0.5.dp, colorScheme.onPrimary.copy(alpha = 0.15f))
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp))
+            .background(KtSurface)
+            .border(1.dp, KtBorder, RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp))
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp)
+        Row(modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 10.dp)
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
                         text = uiState.getBidWinnerName(),
-                        style = typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = colorScheme.onPrimary
+                        style = KtType.bodyBold,
+                        color = KtOnBg
                     )
-
-                    Surface(
-                        color = colorScheme.onPrimary.copy(alpha = 0.15f),
-                        shape = RoundedCornerShape(6.dp)
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(KtSurface2)
+                            .padding(horizontal = 8.dp, vertical = 2.dp)
                     ) {
                         Text(
                             text = uiState.currentBid.toString(),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                            style = typography.labelSmall,
-                            color = colorScheme.onPrimary,
-                            fontWeight = FontWeight.Black
+                            style = KtType.tabularBodyBold,
+                            color = KtAccent
                         )
                     }
-
                     uiState.trumpSuit?.let { trump ->
-                        val suitSymbol = try {
-                            Suit.valueOf(trump).symbol()
-                        } catch (_: Exception) {
-                            trump
-                        }
+                        val suitSymbol = try { Suit.valueOf(trump).symbol() } catch (_: Exception) { trump }
                         Text(
                             text = stringResource(R.string.txt_trump_and_suit, suitSymbol),
-                            style = typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = colorScheme.onPrimary
+                            style = KtType.bodyBold,
+                            color = KtOnBg
                         )
                     }
                 }
-
                 if (uiState.friendCards.isNotEmpty()) {
                     FlowRow(
                         modifier = Modifier.padding(top = 6.dp),
@@ -329,19 +310,17 @@ private fun GameTopInfo(
                         uiState.friendCards.forEach { friend ->
                             Text(
                                 text = friend,
-                                style = typography.labelSmall,
-                                color = colorScheme.primary,
-                                fontWeight = FontWeight.Bold,
+                                style = KtType.caption,
+                                color = KtBg,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(colorScheme.onPrimary)
-                                    .padding(horizontal = 4.dp, vertical = 1.dp)
+                                    .background(KtHighlight)
+                                    .padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
                     }
                 }
             }
-
             IconButton(
                 onClick = onInfoClick,
                 modifier = Modifier.size(28.dp)
@@ -349,7 +328,7 @@ private fun GameTopInfo(
                 Icon(
                     imageVector = Icons.Default.Info,
                     contentDescription = "Game Info",
-                    tint = colorScheme.onPrimary,
+                    tint = KtOnBgMuted,
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -365,45 +344,33 @@ private fun CenterContent(
     modifier: Modifier = Modifier
 ) {
     val isMyTurn = uiState.turn == currentUser.userId
-
     Box(
         modifier = modifier,
         contentAlignment = Alignment.Center
     ) {
         when (uiState.state) {
-            RoomDto.State.BIDDING.name -> {
-                BiddingContent(
-                    uiState = uiState,
-                    currentUser = currentUser,
-                    onBid = viewModel::placeBid,
-                    onPass = viewModel::passBid
-                )
-            }
-
-            RoomDto.State.VOTING.name -> {
-                VotingContent(
-                    uiState = uiState,
-                    currentUser = currentUser,
-                    onVote = viewModel::castVote
-                )
-            }
-
-            RoomDto.State.TRUMP_SELECTION.name -> {
-                TrumpSelectionContent(
-                    uiState = uiState,
-                    currentUser = currentUser,
-                    onConfirm = viewModel::setTrumpSuitAndPlayer,
-                    onError = { viewModel.showToast(AppToast.StringResource(it)) }
-                )
-            }
-
-            else -> {
-                TableContent(
-                    uiState = uiState,
-                    isMyTurn = isMyTurn,
-                    currentUsername = currentUser.username,
-                )
-            }
+            RoomDto.State.BIDDING.name -> BiddingContent(
+                uiState = uiState,
+                currentUser = currentUser,
+                onBid = viewModel::placeBid,
+                onPass = viewModel::passBid
+            )
+            RoomDto.State.VOTING.name -> VotingContent(
+                uiState = uiState,
+                currentUser = currentUser,
+                onVote = viewModel::castVote
+            )
+            RoomDto.State.TRUMP_SELECTION.name -> TrumpSelectionContent(
+                uiState = uiState,
+                currentUser = currentUser,
+                onConfirm = viewModel::setTrumpSuitAndPlayer,
+                onError = { viewModel.showToast(com.vraj.kaaditiri.util.AppToast.StringResource(it)) }
+            )
+            else -> TableContent(
+                uiState = uiState,
+                isMyTurn = isMyTurn,
+                currentUsername = currentUser.username
+            )
         }
     }
 }
@@ -423,34 +390,33 @@ private fun GameScreenBottomBar(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, top = 8.dp)
+                .padding(start = 4.dp, end = 4.dp, top = 8.dp)
         ) {
             Text(
                 text = stringResource(R.string.txt_your_hand),
-                color = colorScheme.onPrimary,
-                style = typography.titleMedium
+                color = KtOnBg,
+                style = KtType.bodyBold
             )
             Text(
                 text = stringResource(R.string.txt_my_score, score),
-                color = colorScheme.onPrimary,
-                style = typography.labelSmall,
-                fontWeight = FontWeight.Bold
+                color = KtOnBgMuted,
+                style = KtType.caption
             )
         }
         LazyRow(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 16.dp)
-                .height(160.dp),
-            horizontalArrangement = Arrangement.spacedBy((-45).dp),
-            contentPadding = PaddingValues(horizontal = 16.dp)
+                .padding(top = 10.dp, bottom = 12.dp)
+                .height(108.dp),
+            horizontalArrangement = Arrangement.spacedBy((-22).dp),
+            contentPadding = PaddingValues(horizontal = 12.dp)
         ) {
             items(cards) { card ->
                 val yOffset by animateDpAsState(
-                    if (selectedCard == card) (-30).dp else 0.dp,
-                    label = stringResource(R.string.lbl_card_lift)
+                    targetValue = if (selectedCard == card) (-10).dp else 0.dp,
+                    animationSpec = tween(durationMillis = 200, easing = EaseOut),
+                    label = "card_lift"
                 )
-
                 PlayingCard(
                     card = card,
                     modifier = Modifier.offset(y = yOffset),
@@ -467,8 +433,7 @@ private fun WinnerOverlay(
     username: String,
     modifier: Modifier = Modifier
 ) {
-    if (!isVisible)
-        return
+    if (!isVisible) return
 
     AnimatedVisibility(
         visible = true,
@@ -479,35 +444,30 @@ private fun WinnerOverlay(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.2f)),
+                .background(Color.Black.copy(alpha = 0.4f)),
             contentAlignment = Alignment.Center
         ) {
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = colorScheme.secondary
-                ),
-                modifier = Modifier.padding(32.dp),
-                elevation = CardDefaults.cardElevation(8.dp)
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier
+                    .padding(32.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(KtSurface)
+                    .border(1.dp, KtBorder, RoundedCornerShape(20.dp))
+                    .padding(32.dp)
             ) {
-                Column(
-                    modifier = Modifier.padding(32.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.txt_winner),
-                        style = typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = colorScheme.onPrimary
-                    )
-
-                    Text(
-                        text = stringResource(R.string.txt_player_won_this_round, username),
-                        style = typography.titleLarge,
-                        textAlign = TextAlign.Center,
-                        color = colorScheme.onPrimary
-                    )
-                }
+                Text(
+                    text = stringResource(R.string.txt_winner),
+                    style = KtType.h2,
+                    color = KtAccent
+                )
+                Text(
+                    text = stringResource(R.string.txt_player_won_this_round, username),
+                    style = KtType.body,
+                    color = KtOnBg,
+                    textAlign = TextAlign.Center
+                )
             }
         }
     }

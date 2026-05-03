@@ -6,19 +6,25 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.vraj.kaaditiri.ui.theme.KtBorder
+import com.vraj.kaaditiri.ui.theme.KtOnBg
+import com.vraj.kaaditiri.ui.theme.KtSurface
+import com.vraj.kaaditiri.ui.theme.KtType
 
 @Composable
 fun CommunicationOverlay(
@@ -37,30 +43,19 @@ fun CommunicationOverlay(
     ) {
         Box(
             modifier = Modifier
-                .background(
-                    color = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.9f),
-                    shape = RoundedCornerShape(12.dp)
-                )
+                .clip(RoundedCornerShape(12.dp))
+                .background(KtSurface)
+                .border(1.dp, KtBorder, RoundedCornerShape(12.dp))
                 .padding(horizontal = 16.dp, vertical = 10.dp)
         ) {
+            val truncatedName = if (senderName.length > 15) "${senderName.take(10)}..." else senderName
             Text(
                 text = buildAnnotatedString {
-                    val truncatedName = if (senderName.length > 15) {
-                        "${senderName.take(10)}..."
-                    } else {
-                        senderName
-                    }
-                    withStyle(
-                        style = MaterialTheme.typography.bodyMedium.toSpanStyle()
-                            .copy(fontWeight = FontWeight.Bold)
-                    ) {
-                        append("$truncatedName: ")
-                    }
-                    withStyle(style = MaterialTheme.typography.bodyMedium.toSpanStyle()) {
-                        append(message)
-                    }
+                    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append("$truncatedName: ") }
+                    append(message)
                 },
-                color = MaterialTheme.colorScheme.inverseSurface,
+                style = KtType.body,
+                color = KtOnBg,
                 textAlign = TextAlign.Center
             )
         }

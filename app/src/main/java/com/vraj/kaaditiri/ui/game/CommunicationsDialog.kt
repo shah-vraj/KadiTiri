@@ -12,17 +12,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme.colorScheme
-import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import com.vraj.kaaditiri.R
+import com.vraj.kaaditiri.ui.base.KtButton
+import com.vraj.kaaditiri.ui.base.KtButtonVariant
+import com.vraj.kaaditiri.ui.theme.KtBorder
+import com.vraj.kaaditiri.ui.theme.KtOnBg
+import com.vraj.kaaditiri.ui.theme.KtSurface
+import com.vraj.kaaditiri.ui.theme.KtType
 
 @Composable
 fun CommunicationsDialog(
@@ -31,17 +36,21 @@ fun CommunicationsDialog(
     onDismiss: () -> Unit,
     onMessageSelected: (String) -> Unit
 ) {
-    AlertDialog(
-        modifier = modifier,
-        onDismissRequest = onDismiss,
-        title = {
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .background(KtSurface)
+                .border(1.dp, KtBorder, RoundedCornerShape(20.dp))
+                .padding(20.dp)
+        ) {
             Text(
                 text = stringResource(R.string.txt_send_a_message),
-                style = typography.titleLarge,
-                color = colorScheme.onPrimary
+                style = KtType.h3,
+                color = KtOnBg
             )
-        },
-        text = {
             LazyColumn(modifier = Modifier.fillMaxWidth()) {
                 items(messages) { message ->
                     Column(
@@ -50,36 +59,30 @@ fun CommunicationsDialog(
                     ) {
                         Text(
                             text = message,
-                            style = typography.labelMedium,
-                            color = colorScheme.onPrimary,
+                            style = KtType.body,
+                            color = KtOnBg,
                             textAlign = TextAlign.Center,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable(onClick = { onMessageSelected(message) })
-                                .padding(vertical = 8.dp)
+                                .clickable { onMessageSelected(message) }
+                                .padding(vertical = 10.dp)
                         )
-
-                        if (messages.indexOf(message) != messages.lastIndex)
+                        if (messages.indexOf(message) != messages.lastIndex) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(1.dp)
-                                    .background(colorScheme.onPrimary.copy(alpha = 0.1f))
+                                    .background(KtBorder)
                             )
+                        }
                     }
                 }
             }
-        },
-        confirmButton = {
-            Text(
+            KtButton(
                 text = stringResource(R.string.txt_cancel),
-                style = typography.labelMedium,
-                color = colorScheme.onPrimary,
-                modifier = Modifier
-                    .border(1.dp, colorScheme.onPrimary, RoundedCornerShape(8.dp))
-                    .padding(10.dp)
-                    .clickable { onDismiss() },
+                onClick = { onDismiss() },
+                variant = KtButtonVariant.Secondary
             )
         }
-    )
+    }
 }

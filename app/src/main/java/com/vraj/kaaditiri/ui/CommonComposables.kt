@@ -1,18 +1,12 @@
 package com.vraj.kaaditiri.ui
 
 import android.widget.Toast
-import androidx.compose.foundation.border
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.vraj.kaaditiri.R
-import com.vraj.kaaditiri.ui.base.BaseButton
 import com.vraj.kaaditiri.ui.base.BaseConfirmationDialog
 import com.vraj.kaaditiri.ui.model.AlertDialogData
 import com.vraj.kaaditiri.util.AlertDialogType
@@ -74,44 +68,5 @@ fun getAlertDialogDataFor(type: AlertDialogType): AlertDialogData = when (type) 
         message = stringResource(R.string.txt_forgot_password_dialog_message),
         subMessage = type.email,
         onConfirmAction = type.onForgotPassword
-    )
-}
-
-@Composable
-fun OnPrimarySolidButton(
-    text: String,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    isLoading: Boolean = false,
-    onButtonClicked: @Composable () -> Unit
-) {
-    BaseButton(
-        text = text,
-        backgroundColor = colorScheme.onPrimary,
-        textColor = colorScheme.primary,
-        modifier = modifier,
-        enabled = enabled,
-        isLoading = isLoading,
-        onButtonClicked = onButtonClicked
-    )
-}
-
-@Composable
-fun OnPrimaryStrokeButton(
-    text: String,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    isLoading: Boolean = false,
-    onButtonClicked: @Composable () -> Unit
-) {
-    BaseButton(
-        text = text,
-        backgroundColor = colorScheme.primary,
-        textColor = colorScheme.onPrimary,
-        modifier = modifier
-            .border(1.dp, colorScheme.onPrimary, RoundedCornerShape(10.dp)),
-        enabled = enabled,
-        isLoading = isLoading,
-        onButtonClicked = onButtonClicked
     )
 }

@@ -58,7 +58,6 @@ fun HomeScreen(
     val user by viewModel.user.collectAsState()
     val lifecycleState by lifecycleOwner.lifecycle.currentStateAsState()
 
-
     val bottomNavigationItems = listOf(
         BottomNavigationItemData(
             type = AvailableRooms,
@@ -120,7 +119,8 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(16.dp)
+                .padding(horizontal = 20.dp)
+                .padding(top = 12.dp)
         ) {
             when (currentHomeScreenType) {
                 AvailableRooms -> OpenRoomsScreen(

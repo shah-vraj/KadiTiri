@@ -8,14 +8,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme.colorScheme
-import androidx.compose.material3.MaterialTheme.typography
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,18 +21,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.models.Card
 import com.vraj.kaaditiri.data.models.Rank
 import com.vraj.kaaditiri.data.models.Suit
-import com.vraj.kaaditiri.ui.OnPrimarySolidButton
-import com.vraj.kaaditiri.ui.OnPrimaryStrokeButton
-import com.vraj.kaaditiri.ui.game.PlayingCard
+import com.vraj.kaaditiri.ui.components.KtPlayingCard
 import com.vraj.kaaditiri.ui.theme.KadiTiriTheme
+import com.vraj.kaaditiri.ui.theme.KtAccent
+import com.vraj.kaaditiri.ui.theme.KtBorder
+import com.vraj.kaaditiri.ui.theme.KtOnBg
+import com.vraj.kaaditiri.ui.theme.KtOnBgMuted
+import com.vraj.kaaditiri.ui.theme.KtSuitRed
+import com.vraj.kaaditiri.ui.theme.KtSurface
 
 @Composable
 fun OnboardingBidWinnerScreen(
@@ -45,75 +47,50 @@ fun OnboardingBidWinnerScreen(
 ) {
     var selectedSuit by remember { mutableStateOf(Suit.SPADES) }
 
-    Scaffold(
-        containerColor = colorScheme.primary,
-        modifier = Modifier.fillMaxSize()
-    ) { innerPadding ->
-        Box(
-            contentAlignment = Alignment.Center,
+    OnboardingScaffold(
+        stepIndex = 3,
+        title = stringResource(R.string.txt_onboarding_bid_winner_title),
+        subtitle = stringResource(R.string.txt_onboarding_bid_winner_subtitle),
+        nextButtonText = stringResource(R.string.txt_next),
+        onNext = onNext,
+        onSkip = onSkip
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(16.dp)
+                .fillMaxWidth()
+                .padding(vertical = 12.dp)
         ) {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.txt_onboarding_bid_winner_title),
-                    style = typography.headlineLarge,
-                    color = colorScheme.onPrimary
-                )
-
-                Text(
-                    text = stringResource(R.string.txt_onboarding_bid_winner_subtitle),
-                    style = typography.labelMedium,
-                    textAlign = TextAlign.Center,
-                    color = colorScheme.onPrimary
-                )
-
-                Spacer(modifier = Modifier.weight(1f))
-
-                PlayingCard(card = Card(selectedSuit, Rank.ACE))
-
-                Spacer(modifier = Modifier.weight(1f))
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Suit.entries.forEach { suit ->
-                        Text(
-                            text = suit.symbol(),
-                            style = typography.headlineLarge,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier
-                                .size(60.dp)
-                                .clip(CircleShape)
-                                .background(if (suit == selectedSuit) colorScheme.onPrimary else colorScheme.primary)
-                                .border(1.dp, colorScheme.onPrimary, CircleShape)
-                                .padding(8.dp)
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null
-                                ) { selectedSuit = suit }
-                        )
+            KtPlayingCard(card = Card(selectedSuit, Rank.ACE), width = 70.dp, height = 100.dp)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Suit.entries.forEach { suit ->
+                    val isSel = suit == selectedSuit
+                    val glyphColor = when (suit) {
+                        Suit.HEARTS, Suit.DIAMONDS -> KtSuitRed
+                        Suit.CLUBS, Suit.SPADES -> KtOnBg
                     }
+                    Text(
+                        text = suit.symbol(),
+                        color = glyphColor,
+                        fontSize = 22.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(if (isSel) KtAccent.copy(alpha = 0.18f) else KtSurface)
+                            .border(
+                                width = if (isSel) 2.dp else 1.dp,
+                                color = if (isSel) KtAccent else KtBorder,
+                                shape = CircleShape
+                            )
+                            .clickable(
+                                interactionSource = remember(suit) { MutableInteractionSource() },
+                                indication = null
+                            ) { selectedSuit = suit }
+                            .padding(8.dp)
+                    )
                 }
-
-                Spacer(modifier = Modifier.weight(1f))
-
-                OnPrimarySolidButton(
-                    text = stringResource(R.string.txt_next),
-                    onButtonClicked = { onNext() }
-                )
-
-                OnPrimaryStrokeButton(
-                    text = stringResource(R.string.txt_skip),
-                    onButtonClicked = { onSkip() }
-                )
             }
         }
     }

@@ -1,23 +1,20 @@
 package com.vraj.kaaditiri.ui.waiting
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,17 +26,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.models.User
 import com.vraj.kaaditiri.ui.HandleToast
 import com.vraj.kaaditiri.ui.TopBannerAd
-import com.vraj.kaaditiri.ui.base.BaseButton
-import com.vraj.kaaditiri.ui.model.ProfileUiState.Companion.getImageId
+import com.vraj.kaaditiri.ui.base.KtButton
+import com.vraj.kaaditiri.ui.base.KtButtonVariant
+import com.vraj.kaaditiri.ui.components.Avatar
+import com.vraj.kaaditiri.ui.theme.KtAccent
+import com.vraj.kaaditiri.ui.theme.KtBorder
+import com.vraj.kaaditiri.ui.theme.KtOnBg
+import com.vraj.kaaditiri.ui.theme.KtOnBgMuted
+import com.vraj.kaaditiri.ui.theme.KtSurface
+import com.vraj.kaaditiri.ui.theme.KtType
 import com.vraj.kaaditiri.viewmodel.MainViewModel
 
 @Composable
@@ -62,22 +65,34 @@ fun WaitingScreen(viewModel: MainViewModel, onPopBackStack: () -> Unit) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(horizontal = 20.dp)
+                .padding(top = 16.dp, bottom = 24.dp)
         ) {
             RoomCodeBlock(roomCode = uiState.roomCode)
 
-            ParticipantsListBlock(
+            Spacer(modifier = Modifier.height(28.dp))
+
+            Text(
+                text = stringResource(R.string.txt_participants_count, uiState.participants.size),
+                style = KtType.h3,
+                color = KtOnBg,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            ParticipantsList(
                 participants = uiState.participants,
                 hostId = uiState.host,
                 currentUserId = user.userId,
                 modifier = Modifier
-                    .padding(top = 32.dp)
                     .weight(1f)
+                    .fillMaxWidth()
             )
 
-            StartLeaveRoomBlock(
+            Spacer(modifier = Modifier.height(16.dp))
+
+            StartLeaveBlock(
                 isUserHost = isUserHost,
                 canStartGame = uiState.participants.size >= 4,
                 isLoading = uiState.isProcessing,
@@ -85,76 +100,103 @@ fun WaitingScreen(viewModel: MainViewModel, onPopBackStack: () -> Unit) {
                 onLeaveRoom = {
                     viewModel.leaveRoom(uiState.roomCode)
                     onPopBackStack()
-                },
+                }
             )
         }
     }
 }
 
 @Composable
-private fun RoomCodeBlock(
-    roomCode: String,
-    modifier: Modifier = Modifier
-) {
+private fun RoomCodeBlock(roomCode: String) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
+        modifier = Modifier.fillMaxWidth()
     ) {
         Text(
             text = stringResource(R.string.txt_room_code),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onPrimary
+            style = KtType.caption,
+            color = KtOnBgMuted
         )
+        Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = roomCode,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onPrimary,
+            style = KtType.tabularH1.copy(
+                fontSize = 36.sp,
+                lineHeight = 44.sp,
+                letterSpacing = 0.08.sp
+            ),
+            color = KtOnBg,
             textAlign = TextAlign.Center
         )
     }
 }
 
 @Composable
-private fun ParticipantsListBlock(
+private fun ParticipantsList(
     participants: List<User>,
     hostId: String,
     currentUserId: String,
     modifier: Modifier = Modifier
 ) {
-    val otherParticipants = participants.filter { it.userId != hostId }
-    val host = participants.find { it.userId == hostId } ?: User()
+    val ordered = remember(participants, hostId) {
+        val host = participants.firstOrNull { it.userId == hostId }
+        val rest = participants.filter { it.userId != hostId }
+        if (host != null) listOf(host) + rest else rest
+    }
 
-    Column(
+    LazyColumn(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier
     ) {
-        Text(
-            text = stringResource(R.string.txt_participants_count, participants.size),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onPrimary,
-            modifier = Modifier.fillMaxWidth()
+        items(ordered, key = { it.userId.ifEmpty { it.username } }) { p ->
+            ParticipantItem(
+                user = p,
+                isHost = p.userId == hostId,
+                isMe = p.userId == currentUserId
+            )
+        }
+    }
+}
+
+@Composable
+private fun ParticipantItem(user: User, isHost: Boolean, isMe: Boolean) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(KtSurface)
+            .border(1.dp, KtBorder, RoundedCornerShape(14.dp))
+            .padding(12.dp)
+    ) {
+        Avatar(
+            profilePictureIndex = user.profilePicture,
+            size = 40.dp,
+            ringColor = if (isHost) KtAccent else null
         )
 
-        LazyColumn(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            item {
-                ParticipantItem(
-                    user = host,
-                    isHost = true,
-                    isMe = hostId == currentUserId
+        Column(modifier = Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = user.username,
+                    style = KtType.bodyBold,
+                    color = KtOnBg
                 )
+                if (isMe) {
+                    Spacer(modifier = Modifier.padding(start = 4.dp))
+                    Text(
+                        text = "(${stringResource(R.string.txt_you)})",
+                        style = KtType.body,
+                        color = KtOnBgMuted
+                    )
+                }
             }
-
-            items(otherParticipants) { participant ->
-                ParticipantItem(
-                    user = participant,
-                    isHost = false,
-                    isMe = participant.userId == currentUserId
+            if (isHost) {
+                Text(
+                    text = stringResource(R.string.txt_host),
+                    style = KtType.caption,
+                    color = KtAccent
                 )
             }
         }
@@ -162,102 +204,62 @@ private fun ParticipantsListBlock(
 }
 
 @Composable
-fun StartLeaveRoomBlock(
+private fun StartLeaveBlock(
     isUserHost: Boolean,
     canStartGame: Boolean,
     isLoading: Boolean,
     onStartGame: () -> Unit,
-    onLeaveRoom: () -> Unit,
-    modifier: Modifier = Modifier
+    onLeaveRoom: () -> Unit
 ) {
     Column(
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.fillMaxWidth()
     ) {
         if (isUserHost) {
             if (canStartGame) {
-                BaseButton(
+                KtButton(
                     text = stringResource(R.string.txt_start_game),
-                    isLoading = isLoading
-                ) { onStartGame() }
+                    onClick = { onStartGame() },
+                    isLoading = isLoading,
+                    variant = KtButtonVariant.Primary
+                )
             } else {
-                Text(
-                    text = stringResource(R.string.txt_need_at_least_4_players_to_start),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
-            }
-        } else {
-            Text(
-                text = stringResource(R.string.txt_waiting_for_host_to_start),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimary
-            )
-        }
-
-        BaseButton(
-            text = stringResource(R.string.txt_leave_room),
-            backgroundColor = MaterialTheme.colorScheme.primary,
-            isLoading = isLoading,
-            modifier = Modifier
-                .border(1.dp, MaterialTheme.colorScheme.onPrimary, RoundedCornerShape(10.dp))
-        ) { onLeaveRoom() }
-    }
-}
-
-@Composable
-private fun ParticipantItem(
-    user: User,
-    isHost: Boolean,
-    isMe: Boolean
-) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = if (isMe)
-                MaterialTheme.colorScheme.onPrimary
-            else MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.65f)
-        ),
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Image(
-                    painter = painterResource(id = getImageId(user.profilePicture)),
-                    contentDescription = "User Avatar",
+                Box(
+                    contentAlignment = Alignment.Center,
                     modifier = Modifier
-                        .size(50.dp)
-                        .clip(CircleShape)
-                        .padding(5.dp)
-                )
-            }
-
-            Column {
-                Text(
-                    text = user.username,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                if (isHost || isMe) {
+                        .fillMaxWidth()
+                        .height(40.dp)
+                ) {
                     Text(
-                        text = when {
-                            isHost && isMe -> stringResource(R.string.txt_host_you)
-                            isHost -> stringResource(R.string.txt_host)
-                            else -> stringResource(R.string.txt_you)
-                        },
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
+                        text = stringResource(R.string.txt_need_at_least_4_players_to_start),
+                        style = KtType.body,
+                        color = KtOnBgMuted,
+                        textAlign = TextAlign.Center
                     )
                 }
             }
+        } else {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(40.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.txt_waiting_for_host_to_start),
+                    style = KtType.body,
+                    color = KtOnBgMuted,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
+
+        KtButton(
+            text = stringResource(R.string.txt_leave_room),
+            onClick = { onLeaveRoom() },
+            isLoading = isLoading,
+            variant = KtButtonVariant.Secondary
+        )
     }
 }
+

@@ -15,14 +15,13 @@ data class ConfettiParticle(
     val isCircle: Boolean = Random.nextBoolean()
 ) {
     companion object {
+        // Redesign palette: accent / highlight / success / danger / white.
         private val confettiColors = listOf(
-            Color(0xFFDD600B),
-            Color(0xFFFFD700),
-            Color(0xFFE53935),
-            Color(0xFF4CAF50),
-            Color(0xFF2196F3),
-            Color(0xFFFF9800),
-            Color(0xFFE91E63)
+            Color(0xFFFF6A1F), // KtAccent
+            Color(0xFFFFD66B), // KtHighlight
+            Color(0xFF5DD39E), // KtSuccess
+            Color(0xFFF25C54), // KtDanger
+            Color(0xFFFFFFFF)
         )
     }
 }
