@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.stringResource
@@ -13,7 +14,7 @@ import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.models.Card
 import com.vraj.kaaditiri.data.models.Rank
 import com.vraj.kaaditiri.data.models.Suit
-import com.vraj.kaaditiri.ui.components.KtPlayingCard
+import com.vraj.kaaditiri.ui.game.PlayingCard
 import com.vraj.kaaditiri.ui.theme.KadiTiriTheme
 
 @Composable
@@ -35,29 +36,28 @@ fun OnboardingBiddingScreen(
 
 @Composable
 internal fun FannedCards(modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxSize()) {
-        KtPlayingCard(
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier.fillMaxSize()
+    ) {
+        // Three full-size cards centered in the illustration with gentle rotation —
+        // the same 90×130 dimension used in-game so the cards look consistent everywhere.
+        PlayingCard(
             card = Card(Suit.HEARTS, Rank.ACE),
-            width = 84.dp,
-            height = 120.dp,
             modifier = Modifier
-                .offset(x = 60.dp, y = 70.dp)
+                .offset(x = (-70).dp, y = 12.dp)
                 .rotate(-12f)
         )
-        KtPlayingCard(
+        PlayingCard(
             card = Card(Suit.SPADES, Rank.KING),
-            width = 84.dp,
-            height = 120.dp,
             modifier = Modifier
-                .offset(x = 130.dp, y = 50.dp)
+                .offset(x = 0.dp, y = (-8).dp)
                 .rotate(-2f)
         )
-        KtPlayingCard(
+        PlayingCard(
             card = Card(Suit.DIAMONDS, Rank.JACK),
-            width = 84.dp,
-            height = 120.dp,
             modifier = Modifier
-                .offset(x = 200.dp, y = 70.dp)
+                .offset(x = 70.dp, y = 12.dp)
                 .rotate(10f)
         )
     }

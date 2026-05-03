@@ -1,8 +1,20 @@
 package com.vraj.kaaditiri.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -139,14 +151,16 @@ fun ResultsScreen(viewModel: MainViewModel, onPopBackStack: () -> Unit) {
                         TeamCard(
                             team = bidderTeam,
                             isWinner = bidderTeamWon,
-                            originalBid = if (bidderTeamWon) uiState.currentBid else null
+                            originalBid = if (bidderTeamWon) uiState.currentBid else null,
+                            initiallyExpanded = true
                         )
                     }
                     item {
                         TeamCard(
                             team = nonBidderTeam,
                             isWinner = !bidderTeamWon,
-                            originalBid = null
+                            originalBid = null,
+                            initiallyExpanded = true
                         )
                     }
                 }
@@ -193,54 +207,83 @@ private fun TrophyCircle() {
 private fun TeamCard(
     team: TeamDetails,
     isWinner: Boolean,
-    originalBid: Int?
+    originalBid: Int?,
+    initiallyExpanded: Boolean = false
 ) {
     val bg = if (isWinner) KtSuccessTint else KtDangerTint
-    val accentBorder = if (isWinner) KtSuccess else KtDanger
+    val accentStripe = if (isWinner) KtSuccess else KtDanger
     val scoreColor = if (isWinner) KtSuccess else KtDanger
 
+    var expanded by remember { mutableStateOf(initiallyExpanded) }
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = tween(200),
+        label = "chevron_rotation"
+    )
+
     Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(bg)
             .border(1.dp, KtBorder, RoundedCornerShape(14.dp))
-            .padding(start = 14.dp, top = 14.dp, end = 14.dp, bottom = 14.dp)
-            .padding(start = 4.dp) // visual indent for the accent stripe
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null
+            ) { expanded = !expanded }
+            .padding(14.dp)
     ) {
+        // Header: accent stripe + team name on the left, score + chevron on the right
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = team.name, style = KtType.bodyBold, color = KtOnBg)
-            Text(
-                text = stringResource(R.string.txt_player_pts, team.score),
-                style = KtType.tabularH3,
-                color = scoreColor
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(width = 4.dp, height = 18.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(accentStripe)
+                )
+                Text(text = team.name, style = KtType.bodyBold, color = KtOnBg)
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.txt_player_pts, team.score),
+                    style = KtType.tabularH3,
+                    color = scoreColor
+                )
+                Icon(
+                    imageVector = Icons.Default.KeyboardArrowDown,
+                    contentDescription = if (expanded) "Collapse" else "Expand",
+                    tint = KtOnBgMuted,
+                    modifier = Modifier
+                        .size(20.dp)
+                        .rotate(chevronRotation)
+                )
+            }
         }
-        // Avatar + names row
+        // Always-visible avatar row — names live in the per-player rows below,
+        // which only appear when the card is expanded.
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
             team.players.forEach { p ->
                 Avatar(
                     profilePictureIndex = p.user.profilePicture,
-                    size = 36.dp
+                    size = 32.dp
                 )
             }
-            Spacer(modifier = Modifier.size(0.dp))
-            Text(
-                text = team.players.joinToString(" · ") { it.user.username },
-                style = KtType.caption,
-                color = KtOnBgMuted,
-                modifier = Modifier.weight(1f),
-                textAlign = TextAlign.End
-            )
         }
         if (originalBid != null) {
             Text(
@@ -249,14 +292,48 @@ private fun TeamCard(
                 color = KtOnBgMuted
             )
         }
-        // Accent stripe at the start (using a side border via separate Box would be cleaner;
-        // here we settle for the tinted background for color cue)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(accentBorder.copy(alpha = 0.4f))
-        )
+
+        AnimatedVisibility(
+            visible = expanded,
+            enter = fadeIn(tween(160)) + expandVertically(tween(200)),
+            exit = fadeOut(tween(120)) + shrinkVertically(tween(180))
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                HorizontalDivider(
+                    color = KtBorder,
+                    modifier = Modifier.padding(vertical = 2.dp)
+                )
+                team.players
+                    .sortedByDescending { it.score }
+                    .forEach { player ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Avatar(
+                                    profilePictureIndex = player.user.profilePicture,
+                                    size = 28.dp
+                                )
+                                Text(
+                                    text = player.user.username,
+                                    style = KtType.body,
+                                    color = KtOnBg
+                                )
+                            }
+                            Text(
+                                text = stringResource(R.string.txt_player_pts, player.score),
+                                style = KtType.tabularBodyBold,
+                                color = scoreColor
+                            )
+                        }
+                    }
+            }
+        }
     }
 }
 

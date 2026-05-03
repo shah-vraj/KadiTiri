@@ -31,7 +31,7 @@ import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.models.Card
 import com.vraj.kaaditiri.data.models.Rank
 import com.vraj.kaaditiri.data.models.Suit
-import com.vraj.kaaditiri.ui.components.KtPlayingCard
+import com.vraj.kaaditiri.ui.game.PlayingCard
 import com.vraj.kaaditiri.ui.theme.KadiTiriTheme
 import com.vraj.kaaditiri.ui.theme.KtAccent
 import com.vraj.kaaditiri.ui.theme.KtBorder
@@ -62,7 +62,7 @@ fun OnboardingBidWinnerScreen(
                 .fillMaxWidth()
                 .padding(vertical = 12.dp)
         ) {
-            KtPlayingCard(card = Card(selectedSuit, Rank.ACE), width = 70.dp, height = 100.dp)
+            PlayingCard(card = Card(selectedSuit, Rank.ACE))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Suit.entries.forEach { suit ->
                     val isSel = suit == selectedSuit

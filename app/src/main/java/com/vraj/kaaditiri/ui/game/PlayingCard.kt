@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -28,8 +29,8 @@ import com.vraj.kaaditiri.ui.theme.KtSuitRed
 import com.vraj.kaaditiri.ui.theme.PoppinsFontFamily
 
 /**
- * Existing in-game playing card. Restyled per the redesign tokens (60×84dp white face,
- * 8dp radius, 6dp shadow, top-left rank/suit + centered suit glyph).
+ * In-game playing card. 90×130dp, white face, 8dp radius, top-left + bottom-right
+ * (mirrored) rank/suit, large centered suit glyph.
  */
 @Composable
 fun PlayingCard(
@@ -44,16 +45,18 @@ fun PlayingCard(
 
     Box(
         modifier = modifier
-            .width(60.dp)
-            .height(84.dp)
-            .shadow(elevation = 6.dp, shape = RoundedCornerShape(8.dp))
-            .clip(RoundedCornerShape(8.dp))
+            .width(90.dp)
+            .height(130.dp)
+            .shadow(elevation = 6.dp, shape = RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(KtCardFace)
+            .border(1.dp, Color(0xFFE5E5E5), RoundedCornerShape(10.dp))
             .clickable { onClick(card) }
-            .padding(horizontal = 6.dp, vertical = 5.dp)
+            .padding(horizontal = 8.dp, vertical = 6.dp)
     ) {
+        // Top-left rank + suit
         Column(
-            horizontalAlignment = Alignment.Start,
+            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.align(Alignment.TopStart)
         ) {
             Text(
@@ -61,24 +64,50 @@ fun PlayingCard(
                 color = color,
                 fontFamily = PoppinsFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
-                lineHeight = 14.sp
+                fontSize = 18.sp,
+                lineHeight = 18.sp
             )
             Text(
                 text = card.suit.symbol(),
                 color = color,
                 fontFamily = PoppinsFontFamily,
-                fontSize = 12.sp,
-                lineHeight = 12.sp
+                fontSize = 14.sp,
+                lineHeight = 14.sp
             )
         }
+
+        // Center suit glyph
         Text(
             text = card.suit.symbol(),
             color = color,
             fontFamily = PoppinsFontFamily,
-            fontSize = 26.sp,
+            fontSize = 48.sp,
             modifier = Modifier.align(Alignment.Center)
         )
+
+        // Bottom-right mirror (rotated 180°)
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .rotate(180f)
+        ) {
+            Text(
+                text = card.rank.shortName(),
+                color = color,
+                fontFamily = PoppinsFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp,
+                lineHeight = 18.sp
+            )
+            Text(
+                text = card.suit.symbol(),
+                color = color,
+                fontFamily = PoppinsFontFamily,
+                fontSize = 14.sp,
+                lineHeight = 14.sp
+            )
+        }
     }
 }
 
@@ -87,11 +116,11 @@ fun DummyCard(modifier: Modifier = Modifier) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .width(60.dp)
-            .height(84.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .width(90.dp)
+            .height(130.dp)
+            .clip(RoundedCornerShape(10.dp))
             .background(Color.White.copy(alpha = 0.06f))
-            .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(8.dp))
+            .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(10.dp))
     ) {
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -101,7 +130,7 @@ fun DummyCard(modifier: Modifier = Modifier) {
                 text = "?",
                 color = Color.White.copy(alpha = 0.45f),
                 fontFamily = PoppinsFontFamily,
-                fontSize = 28.sp,
+                fontSize = 48.sp,
                 fontWeight = FontWeight.Bold
             )
         }

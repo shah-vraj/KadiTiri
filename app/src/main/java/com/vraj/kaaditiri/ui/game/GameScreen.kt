@@ -407,13 +407,13 @@ private fun GameScreenBottomBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 10.dp, bottom = 12.dp)
-                .height(108.dp),
-            horizontalArrangement = Arrangement.spacedBy((-22).dp),
-            contentPadding = PaddingValues(horizontal = 12.dp)
+                .height(160.dp),
+            horizontalArrangement = Arrangement.spacedBy((-45).dp),
+            contentPadding = PaddingValues(horizontal = 16.dp)
         ) {
             items(cards) { card ->
                 val yOffset by animateDpAsState(
-                    targetValue = if (selectedCard == card) (-10).dp else 0.dp,
+                    targetValue = if (selectedCard == card) (-24).dp else 0.dp,
                     animationSpec = tween(durationMillis = 200, easing = EaseOut),
                     label = "card_lift"
                 )

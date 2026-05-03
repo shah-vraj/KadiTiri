@@ -98,66 +98,74 @@ fun TableContent(
         )
 
         Box(
-            contentAlignment = Alignment.Center,
             modifier = Modifier
                 .fillMaxSize()
                 .clip(RoundedCornerShape(20.dp))
                 .background(KtFelt)
                 .border(2.dp, KtSurface2, RoundedCornerShape(20.dp))
-                .padding(14.dp)
         ) {
-            if (roundPlayerOrder.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.txt_table_empty),
-                    style = KtType.h3,
-                    color = KtOnBg.copy(alpha = 0.5f)
-                )
-            } else {
-                LazyRow(
-                    state = lazyListState,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    items(roundPlayerOrder) { player ->
-                        val card = playedCardsMap[player.userId]
-                        val isActive = uiState.turn == player.userId
-                        val isYou = player.username == currentUsername
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Avatar(
-                                profilePictureIndex = player.profilePicture,
-                                size = 42.dp,
-                                ringColor = if (isActive) KtHighlight else null,
-                                modifier = if (isActive) {
-                                    Modifier.pulse()
-                                } else Modifier
-                            )
-                            card?.let {
-                                PlayingCard(card = it, onClick = { })
-                            } ?: DummyCard()
-                            Text(
-                                text = player.username,
-                                color = KtOnBg,
-                                style = if (isActive) KtType.bodyBold else KtType.caption,
-                                modifier = Modifier.alpha(if (isYou || isActive) 1f else 0.6f)
-                            )
+            // Inner padded content — felt outer keeps no padding so the score chip can
+            // sit flush against the top-end corner.
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(14.dp)
+            ) {
+                if (roundPlayerOrder.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.txt_table_empty),
+                        style = KtType.h3,
+                        color = KtOnBg.copy(alpha = 0.5f)
+                    )
+                } else {
+                    LazyRow(
+                        state = lazyListState,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        items(roundPlayerOrder) { player ->
+                            val card = playedCardsMap[player.userId]
+                            val isActive = uiState.turn == player.userId
+                            val isYou = player.username == currentUsername
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Avatar(
+                                    profilePictureIndex = player.profilePicture,
+                                    size = 42.dp,
+                                    ringColor = if (isActive) KtHighlight else null,
+                                    modifier = if (isActive) Modifier.pulse() else Modifier
+                                )
+                                card?.let {
+                                    PlayingCard(card = it, onClick = { })
+                                } ?: DummyCard()
+                                Text(
+                                    text = player.username,
+                                    color = KtOnBg,
+                                    style = if (isActive) KtType.bodyBold else KtType.caption,
+                                    modifier = Modifier.alpha(if (isYou || isActive) 1f else 0.6f)
+                                )
+                            }
                         }
                     }
                 }
+            }
 
-                if (currentGamePoints > 0) {
+            if (currentGamePoints > 0) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .clip(RoundedCornerShape(topEnd = 20.dp, bottomStart = 16.dp))
+                        .background(KtHighlight)
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                ) {
                     Text(
                         text = currentGamePoints.toString(),
                         style = KtType.tabularBodyBold,
-                        color = KtFelt,
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .clip(RoundedCornerShape(topEnd = 20.dp, bottomStart = 16.dp))
-                            .background(KtHighlight)
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                        color = KtFelt
                     )
                 }
             }

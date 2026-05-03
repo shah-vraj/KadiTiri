@@ -24,7 +24,7 @@ import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.data.models.Card
 import com.vraj.kaaditiri.data.models.Rank
 import com.vraj.kaaditiri.data.models.Suit
-import com.vraj.kaaditiri.ui.components.KtPlayingCard
+import com.vraj.kaaditiri.ui.game.PlayingCard
 import com.vraj.kaaditiri.ui.theme.KadiTiriTheme
 import com.vraj.kaaditiri.ui.theme.KtFelt
 import com.vraj.kaaditiri.ui.theme.KtHighlight
@@ -48,40 +48,36 @@ fun OnboardingPlayRoundScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
                 .fillMaxSize()
-                .padding(14.dp)
+                .padding(12.dp)
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(140.dp)
+                    .height(160.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(KtFelt)
             ) {
-                KtPlayingCard(
+                // Same 90×130 PlayingCard the in-game table uses, just rotated and offset
+                // around centre to suggest a played round.
+                PlayingCard(
                     card = Card(Suit.HEARTS, Rank.QUEEN),
-                    width = 56.dp,
-                    height = 80.dp,
                     modifier = Modifier
                         .align(Alignment.Center)
-                        .offset(x = (-44).dp, y = 4.dp)
+                        .offset(x = (-58).dp, y = 6.dp)
                         .rotate(-12f)
                 )
-                KtPlayingCard(
+                PlayingCard(
                     card = Card(Suit.SPADES, Rank.KING),
-                    width = 56.dp,
-                    height = 80.dp,
                     modifier = Modifier
                         .align(Alignment.Center)
-                        .offset(x = 0.dp, y = (-12).dp)
+                        .offset(x = 0.dp, y = (-10).dp)
                         .rotate(2f)
                 )
-                KtPlayingCard(
+                PlayingCard(
                     card = Card(Suit.DIAMONDS, Rank.ACE),
-                    width = 56.dp,
-                    height = 80.dp,
                     modifier = Modifier
                         .align(Alignment.Center)
-                        .offset(x = 44.dp, y = 4.dp)
+                        .offset(x = 58.dp, y = 6.dp)
                         .rotate(14f)
                 )
             }
