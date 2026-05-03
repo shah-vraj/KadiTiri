@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.vraj.kaaditiri.R
 import com.vraj.kaaditiri.ui.base.BaseButton
 import com.vraj.kaaditiri.ui.base.BaseTextField
+import com.vraj.kaaditiri.ui.components.BrandMark
 import com.vraj.kaaditiri.ui.theme.KtAccent
 import com.vraj.kaaditiri.ui.theme.KtBg
 import com.vraj.kaaditiri.ui.theme.KtOnBg
