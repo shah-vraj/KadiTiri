@@ -75,6 +75,13 @@ fun getAlertDialogDataFor(type: AlertDialogType): AlertDialogData = when (type) 
         subMessage = type.email,
         onConfirmAction = type.onForgotPassword
     )
+
+    is AlertDialogType.DeleteAccount -> AlertDialogData(
+        title = stringResource(R.string.txt_delete_account),
+        message = stringResource(R.string.txt_delete_account_message),
+        subMessage = type.email,
+        onConfirmAction = type.onDeleteAccount
+    )
 }
 
 @Composable

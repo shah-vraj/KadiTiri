@@ -153,6 +153,16 @@ class ProfileViewModel @Inject constructor(
         gameRepository.removeAllListeners()
     }
 
+    fun deleteAccount() {
+        viewModelScope.launch {
+            startLoading()
+            authRepository.deleteAccount().collect { result ->
+                stopLoading()
+                result.onFailure { onFailure(it) }
+            }
+        }
+    }
+
     private fun onLoadCurrentUserSuccess(user: User) {
         userData = user
         _uiState.update {

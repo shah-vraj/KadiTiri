@@ -26,4 +26,6 @@ interface AuthRepository {
     fun getCurrentUserEmail(): String?
 
     fun sendPasswordResetEmail(email: String): Flow<Result<Unit>>
+
+    fun deleteAccount(): Flow<Result<Unit>>
 }

@@ -277,6 +277,21 @@ fun ProfileScreen(
                             }
                         }
                     )
+
+                    OnPrimaryStrokeButton(
+                        text = stringResource(R.string.txt_delete_account),
+                        enabled = !uiState.isLoading,
+                        onButtonClicked = {
+                            if (uiState.isLoading.not()) {
+                                getAlertDialogDataFor(
+                                    AlertDialogType.DeleteAccount(uiState.email) {
+                                        profileViewModel.showAlertDialog(null)
+                                        profileViewModel.deleteAccount()
+                                    }
+                                ).apply { profileViewModel.showAlertDialog(this) }
+                            }
+                        }
+                    )
                 }
             }
         }
