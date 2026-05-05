@@ -109,4 +109,19 @@ class AuthRepositoryImpl @Inject constructor(
     }.catch {
         emit(Result.failure(it))
     }
+
+    override fun deleteAccount(): Flow<Result<Unit>> = flow {
+        val user = auth.currentUser
+        if (user == null) {
+            emit(Result.failure(Exception("User not logged in")))
+            return@flow
+        }
+        removeAllListeners(user.uid)
+        auth.signOut()
+        usersRef.child(user.uid).removeValue()
+        user.delete().await()
+        emit(Result.success(Unit))
+    }.catch {
+        emit(Result.failure(it))
+    }
 }

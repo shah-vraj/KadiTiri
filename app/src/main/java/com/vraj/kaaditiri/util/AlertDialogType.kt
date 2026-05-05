@@ -15,4 +15,9 @@ sealed class AlertDialogType {
         val email: String,
         val onForgotPassword: () -> Unit
     ) : AlertDialogType()
+
+    data class DeleteAccount(
+        val email: String,
+        val onDeleteAccount: () -> Unit
+    ) : AlertDialogType()
 }

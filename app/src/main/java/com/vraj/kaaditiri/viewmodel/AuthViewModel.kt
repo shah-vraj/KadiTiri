@@ -156,11 +156,16 @@ class AuthViewModel @Inject constructor(
 
     private fun onLoginSuccess() {
         setAuthState(AuthState.Success(R.string.txt_login_successful))
+        _loginEmail.value = ""
+        _loginPassword.value = ""
     }
 
     private fun onSignUpSuccess() {
         showToast(AppToast.StringResource(R.string.txt_signup_successful))
         setAuthState(AuthState.Idle)
+        _signUpUsername.value = ""
+        _signUpEmail.value = ""
+        _signUpPassword.value = ""
     }
 
     private fun isEmailValid(email: String): Boolean =
