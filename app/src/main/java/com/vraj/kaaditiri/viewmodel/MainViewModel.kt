@@ -212,7 +212,7 @@ class MainViewModel @Inject constructor(
             val participantsSize = shuffledParticipants.size
             val deck = DeckGenerator.generateDeck(participantsSize)
             val initialBid = DeckGenerator.getInitialBid(participantsSize)
-            val playerHands = distributeCards(deck, shuffledParticipants.map { it.userId })
+            val playerHands = DeckGenerator.distributeCards(deck, shuffledParticipants.map { it.userId })
             runCatchingWithProcessing {
                 with(gameRepository) {
                     updateParticipants(uiState.roomCode, shuffledParticipants)
@@ -476,7 +476,7 @@ class MainViewModel @Inject constructor(
                     when {
                         bidVotes.isEmpty() -> {
                             val deck = DeckGenerator.generateDeck(participantsId.size)
-                            val playerHands = distributeCards(deck, participantsId)
+                            val playerHands = DeckGenerator.distributeCards(deck, participantsId)
                             setPlayerHands(state.roomCode, playerHands)
                             initializeBidding(state.roomCode, state.participants, state.currentBid)
                         }
@@ -493,19 +493,6 @@ class MainViewModel @Inject constructor(
                     }
                 }
             }
-        }
-    }
-
-    private fun distributeCards(
-        deck: List<Card>,
-        participants: List<String>
-    ): Map<String, List<Card>> = buildMap {
-        val cardsPerPlayer = deck.size / participants.size
-        participants.forEachIndexed { index, player ->
-            val start = index * cardsPerPlayer
-            val end = start + cardsPerPlayer
-            this[player] = deck.subList(start, end)
-                .sortedWith(compareBy({ it.suit }, { it.rank.value }))
         }
     }
 

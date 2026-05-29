@@ -24,7 +24,8 @@ object DeckGenerator {
                 }
             }
         }
-        return thoroughShuffle(removeExtraCards(deck, playerCount))
+        // Shuffle first, then remove extra, then thorough shuffle
+        return thoroughShuffle(removeExtraCards(deck.shuffled(), playerCount))
     }
 
     fun getInitialBid(playerCount: Int): Int {
@@ -58,5 +59,56 @@ object DeckGenerator {
             return cards
         return cards.sortedBy { it.rank.value }
             .subList(remainder, cards.size)
+    }
+
+    /**
+     * Distributes cards using a "Batch Round-Robin" approach.
+     * 1. Mid-level point cards (10s, Jacks, and Queens) are spread out evenly.
+     * 2. The rest (Aces, Kings, 5s, Spades 3) are dealt in batches to allow bidding spikes.
+     * 3. Guarantees every player receives exactly the same number of cards.
+     */
+    fun distributeCards(deck: List<Card>, participants: List<String>): Map<String, List<Card>> {
+        val playerHands = participants.associateWith { mutableListOf<Card>() }
+        val cardsPerPlayer = deck.size / participants.size
+
+        // Separate point-baseline cards from the power/batch pool
+        val (pointCards, remainingCards) = deck.shuffled().partition {
+            it.rank == Rank.TEN || it.rank == Rank.JACK || it.rank == Rank.QUEEN
+        }
+
+        val pointPool = pointCards.toMutableList()
+        val remainingPool = remainingCards.toMutableList()
+        var playerIndex = 0
+
+        // Phase 1: Distribute Point Cards 1-by-1
+        while (pointPool.isNotEmpty()) {
+            val player = participants[playerIndex % participants.size]
+            val hand = playerHands[player]!!
+            if (hand.size < cardsPerPlayer) {
+                hand.add(pointPool.removeAt(0))
+            }
+            playerIndex++
+            if (playerHands.values.all { it.size >= cardsPerPlayer }) break
+        }
+
+        // Phase 2: Distribute remaining cards in batches of 2
+        // Shared playerIndex ensures the round-robin continues seamlessly
+        while (remainingPool.isNotEmpty()) {
+            val player = participants[playerIndex % participants.size]
+            val hand = playerHands[player]!!
+            
+            repeat(2) { 
+                if (remainingPool.isNotEmpty() && hand.size < cardsPerPlayer) {
+                    hand.add(remainingPool.removeAt(0))
+                }
+            }
+            playerIndex++
+            if (playerHands.values.all { it.size >= cardsPerPlayer }) break
+        }
+
+        // Sort for UI and return
+        return playerHands.mapValues { (_, hand) ->
+            hand.sortedWith(compareBy({ it.suit }, { it.rank.value }))
+        }
     }
 }
