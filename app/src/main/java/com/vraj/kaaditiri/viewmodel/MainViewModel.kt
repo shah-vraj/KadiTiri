@@ -46,6 +46,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.reflect.KClass
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 @HiltViewModel
@@ -127,6 +128,7 @@ class MainViewModel @Inject constructor(
 
     var isPlayingCard = false
     private var floatingButtonExpandJob: Job? = null
+    private var watchdogJob: Job? = null
 
     private val authStateListener = FirebaseAuth.AuthStateListener { firebaseAuth ->
         val user = firebaseAuth.currentUser
@@ -155,6 +157,7 @@ class MainViewModel @Inject constructor(
         super.onCleared()
         authRepository.removeAuthStateListener(authStateListener)
         textToSpeechHelper.release()
+        stopHostWatchdog()
     }
 
     fun addTextToSpeechInitListener(listener: () -> Unit) {
@@ -198,6 +201,7 @@ class MainViewModel @Inject constructor(
 
     fun removeCurrentRoomListener() {
         gameRepository.removeRoomListener()
+        stopHostWatchdog()
         exitGame()
     }
 
@@ -225,17 +229,9 @@ class MainViewModel @Inject constructor(
 
     fun placeBid(amount: Int) {
         viewModelScope.launch {
-            val roomCode = uiState.value.roomCode
-            val isCurrentUserOnlyBidder = uiState.value.activeBidders.let { activeBidders ->
-                activeBidders.size == 1 && activeBidders.first() == user.value.userId
-            }
             runCatchingWithProcessing {
                 with(gameRepository) {
-                    placeBid(roomCode, user.value.userId, amount)
-                    if (isCurrentUserOnlyBidder) {
-                        updateTurn(roomCode, user.value.userId)
-                        updateState(roomCode, RoomDto.State.TRUMP_SELECTION.name)
-                    }
+                    placeBid(uiState.value.roomCode, user.value.userId, amount)
                 }
             }
         }
@@ -243,29 +239,9 @@ class MainViewModel @Inject constructor(
 
     fun passBid() {
         viewModelScope.launch {
-            val currentRoomCode = uiState.value.roomCode
-            val remainingBidders = uiState.value.activeBidders - user.value.userId
-            val didAllPassedWithoutBidding =
-                remainingBidders.isEmpty() && uiState.value.bidWinner == null
-            val didAllPassedWithOneBidding =
-                remainingBidders.size == 1 && uiState.value.bidWinner != null
-
+            val state = uiState.value
             runCatchingWithProcessing {
-                with(gameRepository) {
-                    when {
-                        didAllPassedWithoutBidding -> {
-                            passBid(currentRoomCode, user.value.userId)
-                            initializeVoting(currentRoomCode)
-                        }
-
-                        didAllPassedWithOneBidding -> {
-                            updateTurn(currentRoomCode, remainingBidders.first())
-                            updateState(currentRoomCode, RoomDto.State.TRUMP_SELECTION.name)
-                        }
-
-                        else -> passBid(currentRoomCode, user.value.userId)
-                    }
-                }
+                gameRepository.passBid(state.roomCode, user.value.userId)
             }
         }
     }
@@ -275,8 +251,6 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             runCatchingWithProcessing {
                 gameRepository.castReshuffleVote(state.roomCode, user.value.userId, vote)
-                if (uiState.value.reshuffleVotes.size == state.participants.size)
-                    resolveVoting()
             }
         }
     }
@@ -336,7 +310,7 @@ class MainViewModel @Inject constructor(
         floatingButtonExpandJob?.cancel()
         floatingButtonExpandJob = viewModelScope.launch(mainDispatcher) {
             _isFloatingButtonExtended.value = true
-            delay(3000)
+            delay(3000.milliseconds)
             _isFloatingButtonExtended.value = false
         }
     }
@@ -363,7 +337,7 @@ class MainViewModel @Inject constructor(
             var retryCount = 0
             var didSendInRetry = false
             while (retryCount <= 3) {
-                delay(2000)
+                delay(2000.milliseconds)
                 if (uiState.value.currentCommunication == null) {
                     runSendCommunicationJob(communication)
                     didSendInRetry = true
@@ -388,7 +362,7 @@ class MainViewModel @Inject constructor(
                             countryCode = it.countryCode
                         )
                     }
-                    delay(300)
+                    delay(300.milliseconds)
                 }
 
                 speak(communication.message)
@@ -427,7 +401,7 @@ class MainViewModel @Inject constructor(
 
     private suspend fun runSendCommunicationJob(communication: Communication?) {
         gameRepository.sendCommunication(uiState.value.roomCode, communication)
-        delay(3500)
+        delay(3500.milliseconds)
         gameRepository.sendCommunication(uiState.value.roomCode, null)
     }
 
@@ -466,34 +440,42 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    private fun resolveVoting() {
-        val state = uiState.value
-        val participantsId = state.participants.map { it.userId }
-        val bidVotes = state.reshuffleVotes.filter { it.value == VOTE_BID }
-        viewModelScope.launch {
-            runCatchingWithProcessing {
-                with(gameRepository) {
-                    when {
-                        bidVotes.isEmpty() -> {
-                            val deck = DeckGenerator.generateDeck(participantsId.size)
-                            val playerHands = DeckGenerator.distributeCards(deck, participantsId)
-                            setPlayerHands(state.roomCode, playerHands)
-                            initializeBidding(state.roomCode, state.participants, state.currentBid)
-                        }
+    private fun startHostWatchdog() {
+        if (watchdogJob?.isActive == true) return
+        watchdogJob = viewModelScope.launch(mainDispatcher) {
+            while (true) {
+                val state = uiState.value
+                if (state.host == user.value.userId)
+                    checkGameInconsistency(state)
+                delay(10000.milliseconds)
+            }
+        }
+    }
 
-                        bidVotes.size == 1 -> {
-                            val winnerId = bidVotes.keys.first()
-                            placeBid(state.roomCode, winnerId, state.currentBid)
-                            updateTurn(state.roomCode, winnerId)
-                            updateState(state.roomCode, RoomDto.State.TRUMP_SELECTION.name)
-                        }
-
-                        else ->
-                            initializeBidding(state.roomCode, state.participants, state.currentBid)
+    private suspend fun checkGameInconsistency(state: GameUiState) {
+        when (state.state) {
+            RoomDto.State.BIDDING.name -> {
+                if (state.activeBidders.isEmpty() && state.bidWinner == null) {
+                    gameRepository.initializeVoting(state.roomCode)
+                } else if (state.activeBidders.size == 1 && state.bidWinner != null) {
+                    gameRepository.updateTurn(state.roomCode, state.bidWinner)
+                    gameRepository.updateState(state.roomCode, RoomDto.State.TRUMP_SELECTION.name)
+                }
+            }
+            RoomDto.State.VOTING.name -> {
+                if (state.reshuffleVotes.size == state.participants.size) {
+                    val hostVote = state.reshuffleVotes[user.value.userId]
+                    if (hostVote != null) {
+                        gameRepository.castReshuffleVote(state.roomCode, user.value.userId, hostVote)
                     }
                 }
             }
         }
+    }
+
+    private fun stopHostWatchdog() {
+        watchdogJob?.cancel()
+        watchdogJob = null
     }
 
     private fun isValidMove(card: Card): Boolean {
@@ -520,10 +502,10 @@ class MainViewModel @Inject constructor(
                     val newTable = addCardToCurrentTable(card)
 
                     if (newTable.size == state.participants.size) {
-                        delay(3000)
+                        delay(3000.milliseconds)
                         val winner = determineWinner(newTable)
 
-                        delay(3000)
+                        delay(3000.milliseconds)
                         setRoundWinner(state.roomCode, null)
 
                         val cardsOnTable = newTable.map { it.toPlayedCard().second }
@@ -582,6 +564,8 @@ class MainViewModel @Inject constructor(
 
     private fun onObserveRoomSuccess(roomCode: String, roomDto: RoomDto) {
         _uiState.value = roomDto.toUiState(roomCode)
+        if (roomDto.host == _user.value.userId)
+            startHostWatchdog()
     }
 
     private suspend fun removeCardFromPlayerHand(card: Card): List<Card> {

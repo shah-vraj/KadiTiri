@@ -15,6 +15,8 @@ import com.vraj.kaaditiri.data.models.Suit
 import com.vraj.kaaditiri.data.models.User
 import com.vraj.kaaditiri.domain.repository.GameRepository
 import com.vraj.kaaditiri.util.CardSerializer
+import com.vraj.kaaditiri.util.DeckGenerator
+import com.vraj.kaaditiri.viewmodel.MainViewModel
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -182,7 +184,18 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
         roomRef.runTransactionAwait { currentData ->
             val room = currentData.getValue(RoomDto::class.java)
                 ?: return@runTransactionAwait Transaction.success(currentData)
-            val updatedRoom = room.copy(currentBid = bidAmount, bidWinner = userId)
+            val isCurrentUserOnlyBidder = room.activeBidders.let { activeBidders ->
+                activeBidders.size == 1 && activeBidders.first() == userId
+            }
+            val updatedRoom = when {
+                isCurrentUserOnlyBidder -> room.copy(
+                    currentBid = bidAmount,
+                    bidWinner = userId,
+                    turn = userId,
+                    state = RoomDto.State.TRUMP_SELECTION.name
+                )
+                else -> room.copy(currentBid = bidAmount, bidWinner = userId, turn = userId)
+            }
             currentData.value = updatedRoom
             return@runTransactionAwait Transaction.success(currentData)
         }
@@ -194,8 +207,33 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
         roomRef.runTransactionAwait { currentData ->
             val room = currentData.getValue(RoomDto::class.java)
                 ?: return@runTransactionAwait Transaction.success(currentData)
-            val updatedBidders = room.activeBidders - userId
-            currentData.value = room.copy(activeBidders = updatedBidders)
+            val remainingBidders = room.activeBidders - userId
+            val didAllPassedWithoutBidding = remainingBidders.isEmpty() && room.bidWinner == null
+            val didAllPassedWithOneBidding = remainingBidders.size == 1 && room.bidWinner != null
+
+            val updatedRoom = when {
+                didAllPassedWithoutBidding -> {
+                    room.copy(
+                        activeBidders = remainingBidders,
+                        state = RoomDto.State.VOTING.name,
+                        reshuffleVotes = emptyMap()
+                    )
+                }
+
+                didAllPassedWithOneBidding -> {
+                    room.copy(
+                        activeBidders = remainingBidders,
+                        turn = remainingBidders.first(),
+                        state = RoomDto.State.TRUMP_SELECTION.name
+                    )
+                }
+
+                else -> room.copy(
+                    activeBidders = remainingBidders,
+                    turn = userId
+                )
+            }
+            currentData.value = updatedRoom
             return@runTransactionAwait Transaction.success(currentData)
         }
     }
@@ -262,22 +300,68 @@ class GameRepositoryImpl @Inject constructor(db: DatabaseReference) : GameReposi
 
     override suspend fun castReshuffleVote(roomCode: String, userId: String, vote: String) {
         if (roomCode.isBlank()) return
-        roomsRef.child(roomCode)
-            .child("reshuffleVotes")
-            .child(userId)
-            .setValue(vote)
-            .await()
-    }
-
-    override suspend fun sendCommunication(roomCode: String, communication: Communication?) {
-        if (roomCode.isBlank()) return
         val roomRef = roomsRef.child(roomCode)
         roomRef.runTransactionAwait { currentData ->
             val room = currentData.getValue(RoomDto::class.java)
                 ?: return@runTransactionAwait Transaction.success(currentData)
-            currentData.value = room.copy(currentCommunication = communication)
+
+            val updatedVotes = room.reshuffleVotes + (userId to vote)
+            var updatedRoom = room.copy(reshuffleVotes = updatedVotes)
+
+            if (updatedVotes.size == room.participants.size) {
+                val bidVotes = updatedVotes.filter { it.value == MainViewModel.VOTE_BID }
+                val participantsId = room.participants.map { it.userId }
+
+                updatedRoom = when {
+                    bidVotes.isEmpty() -> {
+                        val deck = DeckGenerator.generateDeck(participantsId.size)
+                        val playerHands = DeckGenerator.distributeCards(deck, participantsId)
+                        updatedRoom.copy(
+                            state = RoomDto.State.BIDDING.name,
+                            playingCards = playerHands.mapValues { CardSerializer.toJsonList(it.value) },
+                            currentBid = room.currentBid,
+                            turn = participantsId.first(),
+                            activeBidders = participantsId,
+                            bidWinner = null,
+                            reshuffleVotes = emptyMap()
+                        )
+                    }
+
+                    bidVotes.size == 1 -> {
+                        val winnerId = bidVotes.keys.first()
+                        updatedRoom.copy(
+                            state = RoomDto.State.TRUMP_SELECTION.name,
+                            turn = winnerId,
+                            bidWinner = winnerId,
+                            reshuffleVotes = emptyMap()
+                        )
+                    }
+
+                    else -> {
+                        val deck = DeckGenerator.generateDeck(participantsId.size)
+                        val playerHands = DeckGenerator.distributeCards(deck, participantsId)
+                        updatedRoom.copy(
+                            state = RoomDto.State.BIDDING.name,
+                            playingCards = playerHands.mapValues { CardSerializer.toJsonList(it.value) },
+                            currentBid = DeckGenerator.getInitialBid(participantsId.size),
+                            turn = participantsId.first(),
+                            activeBidders = participantsId,
+                            bidWinner = null,
+                            reshuffleVotes = emptyMap()
+                        )
+                    }
+                }
+            }
+
+            currentData.value = updatedRoom
             return@runTransactionAwait Transaction.success(currentData)
         }
+    }
+
+    override suspend fun sendCommunication(roomCode: String, communication: Communication?) {
+        if (roomCode.isBlank()) return
+        val updates = mapOf("currentCommunication" to communication)
+        roomsRef.child(roomCode).updateChildren(updates).await()
     }
 
     override fun removeRoomListener() {

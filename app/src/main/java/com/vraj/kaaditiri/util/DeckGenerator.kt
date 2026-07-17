@@ -76,16 +76,16 @@ object DeckGenerator {
             it.rank == Rank.TEN || it.rank == Rank.JACK || it.rank == Rank.QUEEN
         }
 
-        val pointPool = pointCards.toMutableList()
-        val remainingPool = remainingCards.toMutableList()
+        val pointPool = pointCards.shuffled().toMutableList()
+        val remainingPool = remainingCards.shuffled().toMutableList()
         var playerIndex = 0
 
         // Phase 1: Distribute Point Cards 1-by-1
         while (pointPool.isNotEmpty()) {
             val player = participants[playerIndex % participants.size]
-            val hand = playerHands[player]!!
-            if (hand.size < cardsPerPlayer) {
-                hand.add(pointPool.removeAt(0))
+            playerHands[player]?.let { hand ->
+                if (hand.size < cardsPerPlayer)
+                    hand.add(pointPool.removeAt(0))
             }
             playerIndex++
             if (playerHands.values.all { it.size >= cardsPerPlayer }) break
@@ -95,13 +95,14 @@ object DeckGenerator {
         // Shared playerIndex ensures the round-robin continues seamlessly
         while (remainingPool.isNotEmpty()) {
             val player = participants[playerIndex % participants.size]
-            val hand = playerHands[player]!!
-            
-            repeat(2) { 
-                if (remainingPool.isNotEmpty() && hand.size < cardsPerPlayer) {
-                    hand.add(remainingPool.removeAt(0))
+            playerHands[player]?.let { hand ->
+                repeat(2) {
+                    if (remainingPool.isNotEmpty() && hand.size < cardsPerPlayer) {
+                        hand.add(remainingPool.removeAt(0))
+                    }
                 }
             }
+
             playerIndex++
             if (playerHands.values.all { it.size >= cardsPerPlayer }) break
         }

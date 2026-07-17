@@ -22,3 +22,4 @@ app/google-services.json
 
 # release
 app/release
+.artifacts
